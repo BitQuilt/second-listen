@@ -107,7 +107,9 @@ cadences, the six recordings of each by name with their sizes and MD5s, so the r
 itself says which bytes a slice is and a star published later is read without a new copy of this repository: the
 loop takes the cadence from the tracker, holds it to the hash the problem names it by, and the fetch goes for the
 bytes only to an archive the manifest's `archives` allows. A slice that cannot be read is handed back for another
-machine, and whatever stops the loop, it first reveals what it still holds.
+machine, and whatever stops the loop, it first reveals what it still holds. With `--partner` the loop reads only a
+slice one other machine has read or sealed and no second has taken, and posts its reading to that slice without
+asking Quilt for one: it is how the maintainers' machine gives a volunteer's slice its pair and reads none first.
 
 ## The site
 

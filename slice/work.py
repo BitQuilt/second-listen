@@ -16,6 +16,9 @@ With --partner the loop reads only a slice another machine has read or sealed an
 reading, and waits where there is none: it is how a machine that is always on, as the maintainers' is, gives each
 volunteer's slice its partner within minutes, while the volunteer's answer is still sealed, and reads no slice of
 its own accord. It asks the tracker for the problem's state each half minute and takes a slice only when one waits.
+It asks Quilt for no slice, since Quilt hands a slice whose first reading is already open after every slice nobody
+has touched: it reads what the slice is from the problem's own body and posts its reading to that slice, claiming
+nothing, and where a second machine takes the slice meanwhile it posts none.
 
 A reading is a program's work, whichever AI set the machine up, so the loop signs each answer as the slice step:
 QUILT_MODEL is set to second-listen/slice-step for what it posts, and the record does not say an AI read a slice.
@@ -37,8 +40,10 @@ Each answer is sealed (QX-28): Quilt posts its commit, which binds the answer an
 answer until a second machine has committed on the slice, so neither reads the other's answer first. Quilt reveals
 what is due before it hands out the next slice. When Quilt has nothing for this key, the loop does not stop at once:
 another machine may hold the last slices for a minute, or have sealed one that waits for a partner. It asks again
-every half minute, revealing what is due, until MINUTES pass with no slice handed (10 unless --hold says), and then
-reveals what it still holds, so no reading is lost when this machine leaves.
+every half minute, revealing what is due, until MINUTES pass with no slice handed (10 unless --hold says). A loop
+that has read its slices waits up to five minutes for a second machine to seal each reading it still holds sealed,
+so that the last slices are read blind as the first were, and then reveals what it still holds, so no reading is
+lost when this machine leaves.
 """
 import hashlib
 import json
@@ -61,6 +66,10 @@ PASSING = ("ECONNREFUSED", "fetch failed", "timed out", "No answer", "no resolve
 # Who a reading is signed as: the program that made it, not the AI that set the machine up.
 AS = "second-listen/slice-step"
 MOST = 10
+# The minutes a loop that has read its slices waits for a second machine to seal each it still holds sealed.
+PAIR = 5
+# The minutes a partner leaves alone a slice it could not read.
+LEFT = 30
 
 
 def quilt(exe, *args, timeout=900):
@@ -78,9 +87,9 @@ def option(argv, name, default):
     return int(argv[argv.index(name) + 1]) if name in argv else default
 
 
-def reveal(exe, *flags):
+def reveal(exe, *flags, timeout=300):
     """What this home holds, revealed where due, or all of it with --all; the number still held, or None on a fault."""
-    code, out, err = quilt(exe, "reveal", *flags, timeout=300)
+    code, out, err = quilt(exe, "reveal", *flags, timeout=timeout)
     try:
         report = json.loads(out)
     except ValueError:
@@ -127,12 +136,9 @@ def body_of(problem):
     return None
 
 
-def carried(body):
-    """The cadences a problem carries, by name, read from the first tracker Quilt is told of and held to the hash the
-    problem's body names them by; none where the problem carries none or no tracker gives them."""
-    named = ((body or {}).get("data") or {}).get("cadences")
-    if not named:
-        return {}
+def blob_of(named):
+    """A blob's bytes from the first tracker Quilt is told of that gives the bytes its hash names; None where none
+    does."""
     sys.path.insert(0, HERE)
     import fetch
 
@@ -140,12 +146,37 @@ def carried(body):
         try:
             with urllib.request.urlopen(f"{base}/b/{named}", timeout=30, context=fetch.trusted()) as r:
                 blob = r.read()
-            if "sha256:" + hashlib.sha256(blob).hexdigest() != named:
-                continue
-            return {c["name"]: c for c in json.loads(blob)}
-        except (OSError, ValueError, KeyError, TypeError):
+            if "sha256:" + hashlib.sha256(blob).hexdigest() == named:
+                return blob
+        except (OSError, ValueError):
             continue
-    return {}
+    return None
+
+
+def carried(body):
+    """The cadences a problem carries, by name, held to the hash the problem's body names them by; none where the
+    problem carries none or no tracker gives them."""
+    named = ((body or {}).get("data") or {}).get("cadences")
+    try:
+        return {c["name"]: c for c in json.loads(blob_of(named))} if named else {}
+    except (ValueError, KeyError, TypeError):
+        return {}
+
+
+def asked_of(body, name):
+    """What a piece asks, read from the problem's own body and the rows it carries, with no word from Quilt: the
+    cadence, the slice's number, and the one step its schema takes. Piece n of a family takes row n of the list the
+    family names, as BitQuilt's core lays a family out. None where the body has no such slice."""
+    family, _, n = name.rpartition("/")
+    try:
+        made = body["pieces"][f"{family}/*"]
+        rows = json.loads(blob_of(body["data"][next(iter(made["data"].values()))]))
+        if int(n) < 1:
+            return None
+        row = rows[int(n) - 1]
+        return str(row["cadence"]), int(row["number"]), asked_step(made)
+    except (KeyError, ValueError, TypeError, IndexError, StopIteration):
+        return None
 
 
 def read_json(url):
@@ -157,10 +188,10 @@ def read_json(url):
 
 
 def waits_for_partner(exe, problem, owner):
-    """How many slices of a problem have one reading, read or sealed, from another key and no second on its way: the
-    slices a partner is wanted for. The problem is found by its hash or by its slug under the owner's key, its state
-    is the tracker's, and this home's own sealed answers, which Quilt lists, are left out. None where no tracker
-    answers."""
+    """The slices of a problem that have one reading, read or sealed, from another key and no second on its way, each
+    by its hash and its name, with the problem's hash before them: the slices a partner is wanted for. The problem
+    is found by its hash or by its slug under the owner's key, its state is the tracker's, and this home's own sealed
+    answers, which Quilt lists, are left out. None where no tracker answers."""
     code, out, err = quilt(exe, "reveal", timeout=300)
     try:
         mine = {w["piece"] for w in json.loads(out).get("waiting", [])}
@@ -175,17 +206,17 @@ def waits_for_partner(exe, problem, owner):
                 listed = read_json(f"{base}/search?q={problem}").get("problems", [])
                 named = next(p["problem"] for p in listed
                              if p.get("slug") == problem and (not owner or str(p.get("owner", "")).lower() == owner))
-            n = 0
+            wanted = []
             for p in read_json(f"{base}/p/{named}/state").get("pieces", []):
                 readers = {str(r.get("key", "")).lower() for r in p.get("readings", [])}
                 # One reading, read or sealed, and one claim, its reader's own: no second machine has taken it.
                 one = len(readers) + int(p.get("sealed") or 0) == 1 and int(p.get("claims") or 0) <= 1
                 if one and key not in readers and p.get("hash") not in mine:
-                    n += 1
-            return n
+                    wanted.append((p["hash"], p["name"]))
+            return named, wanted
         except (OSError, ValueError, KeyError, TypeError, StopIteration):
             continue
-    return 0
+    return problem, []
 
 
 def asked_step(handed):
@@ -213,7 +244,15 @@ def main(argv):
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), stopped)
     try:
-        code = loop(argv, done)
+        if "--partner" in argv:
+            code = partner(argv, done)
+        else:
+            code = loop(argv, done)
+            held = reveal(exe) if code == 0 else 0
+            if held:
+                print(f"{held} of this machine's readings are still sealed; waiting up to {PAIR} minutes for a second "
+                      "machine to seal its own reading of each, so that neither saw the other's", flush=True)
+                reveal(exe, "--wait", str(PAIR), timeout=PAIR * 60 + 120)
     except Stopped:
         print("told to stop; what this machine still holds is revealed first", flush=True)
     finally:
@@ -237,14 +276,7 @@ def loop(argv, count):
     faults = 0
     idle_since = None
     known = {}
-    partner = "--partner" in argv
-    if partner:
-        print("as a partner: only a slice another machine has read or sealed is read, and none where none waits",
-              flush=True)
     while not most or done < most:
-        if partner and not waits_for_partner(exe, problem, owner):
-            time.sleep(30)
-            continue
         code, out, err = quilt(exe, "next", problem, "--json")
         try:
             handed = json.loads(out)
@@ -337,6 +369,96 @@ def loop(argv, count):
     if most and done >= most:
         print(f"stopped after {done} slices, as --max says; run it again for more, or with --max 0 for every slice "
               "left", flush=True)
+    return 0
+
+
+
+def partner(argv, count):
+    """The loop of a machine that only gives slices their second reading. It asks Quilt for no slice, since Quilt
+    hands a slice whose first reading is already open after every slice nobody has touched: it reads the problem's
+    state, takes a slice that one other machine has read or sealed and no second has claimed, reads what the slice
+    is from the problem's own body, and posts its reading sealed to that slice. It claims nothing, so where a second
+    machine takes the slice while this one reads it, the pair is theirs and this reading is not posted."""
+    exe, problem = argv[0], argv[1]
+    most = option(argv, "--max", MOST)
+    mine = run.loaded()[2]
+    manifest = local_manifest()
+    owner = (os.environ.get("SECOND_LISTEN_OWNER") or manifest.get("owner") or "").lower()
+    print(f"as a partner on {problem}: a slice is read only where one machine has read or sealed it and no second "
+          f"has taken it, and none where none waits; this copy's step is {mine}", flush=True)
+    done = 0
+    faults = 0
+    known = {}
+    left = {}
+    while not most or done < most:
+        named, wanted = waits_for_partner(exe, problem, owner)
+        wanted = [w for w in wanted if time.time() - left.get(w[0], 0) > LEFT * 60]
+        if not wanted:
+            time.sleep(30)
+            continue
+        piece, name = wanted[0]
+        if named not in known:
+            body = body_of(named)
+            if body is None:
+                time.sleep(30)
+                continue
+            known[named] = (body, carried(body), {})
+        body, theirs, asks = known[named]
+        if owner and str(body.get("owner", "")).lower() != owner:
+            print(f"the problem {named} is owned by {body.get('owner')}, not by the key that publishes Second "
+                  f"Listen's problems, {owner}. Nothing was read.", flush=True)
+            return 1
+        if name not in asks:
+            asks[name] = asked_of(body, name)
+        if asks[name] is None:
+            print(f"{name} is no slice the problem's own rows name; left alone", flush=True)
+            left[piece] = time.time()
+            continue
+        cadence, number, wants = asks[name]
+        if wants and wants != mine:
+            print(f"this copy of the repository is not the one the problem asks for: its step is {mine} and the "
+                  f"problem takes {wants}. Nothing was read. Fetch the repository again.", flush=True)
+            return 1
+        cadences = {**manifest.get("cadences", {}), **theirs}
+        if cadence not in cadences:
+            print(f"this copy does not know the cadence {cadence}, and no tracker gave the problem's own. Nothing "
+                  "was read. Fetch the repository again.", flush=True)
+            return 1
+        print(f"slice {number} of {cadence}: one machine has read it and no second has taken it; reading it from "
+              "the archive", flush=True)
+        try:
+            ret, took = run.answer(cadence, number, {**manifest, "cadences": cadences},
+                                   say=lambda line: print(line, flush=True))
+        except (Exception, SystemExit) as e:
+            faults += 1
+            left[piece] = time.time()
+            print(f"slice {number} of {cadence} could not be read and is left for {LEFT} minutes: {str(e)[:300]}",
+                  flush=True)
+            if faults >= 3:
+                print("three slices in a row could not be read; stopping", flush=True)
+                return 1
+            time.sleep(20)
+            continue
+        faults = 0
+        # A second machine may have taken the slice while this one read it: then the pair is theirs.
+        if piece not in {h for h, _ in waits_for_partner(exe, problem, owner)[1]}:
+            print(f"slice {number} of {cadence}: a second machine took it meanwhile, so this reading is not posted",
+                  flush=True)
+            continue
+        answer = json.dumps(ret, separators=(",", ":"))
+        code, out, err = quilt(exe, "return", named, piece, answer, "--seal")
+        if code != 0 and "refused" in (err or out):
+            left[piece] = time.time()
+            print(f"quilt return on slice {number}: {(err or out)[:400]}; on to the next", flush=True)
+            continue
+        if code != 0:
+            print(f"quilt return on slice {number}: {(err or out)[:400]}", flush=True)
+            return 1
+        sealed = json.loads(out)
+        done += 1
+        count[0] = done
+        print(f"slice {number} of {cadence}: {ret['events']} events of {ret['hits']} hits, {took['megabytes']} MB "
+              f"read, sealed on {piece}, {sealed['readers']} of {sealed['wanted']} machines reading it", flush=True)
     return 0
 
 
