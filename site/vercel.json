@@ -1,0 +1,26 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/join.txt", "destination": "/api/join" },
+    { "source": "/llms.txt", "destination": "/api/join" }
+  ],
+  "functions": {
+    "api/summary.js": { "includeFiles": "config.json", "maxDuration": 20 },
+    "api/join.js": { "includeFiles": "{config.json,join.template.txt,data/step.json}", "maxDuration": 20 }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    },
+    {
+      "source": "/second-listen.tar.gz",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, s-maxage=300" }]
+    }
+  ]
+}

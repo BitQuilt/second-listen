@@ -1,0 +1,3 @@
+#!/bin/sh
+# The check of the blinking piece: search/blinking.py against the pinned search, on signals planted from a seed anyone can read.
+exec python3 "$(dirname "$0")/run_check.py" blinking 411

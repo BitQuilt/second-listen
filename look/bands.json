@@ -1,0 +1,33 @@
+{
+  "what": "Bands of radio transmitters a closer look checks an event's frequency against: where transmitters on the ground, in aircraft or in orbit send, and where none is allowed. The edges are approximate, and the allocations are the United States' where countries differ. A signal in a band of transmitters is most likely one of them; a protected band has no licensed transmitter, so a narrow line there is unusual either way.",
+  "bands": [
+    {"low_mhz": 960, "high_mhz": 1215, "kind": "transmitters", "name": "aircraft navigation beacons (DME and TACAN), with transponders asked at 1030 MHz and replying at 1090 MHz"},
+    {"low_mhz": 1164, "high_mhz": 1189, "kind": "transmitters", "name": "GPS L5, Galileo E5a and BeiDou B2a"},
+    {"low_mhz": 1189, "high_mhz": 1214, "kind": "transmitters", "name": "Galileo E5b, BeiDou B2b and GLONASS L3"},
+    {"low_mhz": 1215, "high_mhz": 1240, "kind": "transmitters", "name": "GPS L2"},
+    {"low_mhz": 1215, "high_mhz": 1390, "kind": "transmitters", "name": "air route surveillance radars"},
+    {"low_mhz": 1237, "high_mhz": 1254, "kind": "transmitters", "name": "GLONASS L2"},
+    {"low_mhz": 1260, "high_mhz": 1300, "kind": "transmitters", "name": "Galileo E6 and BeiDou B3"},
+    {"low_mhz": 1400, "high_mhz": 1427, "kind": "protected", "name": "the hydrogen line's band, kept for radio astronomy"},
+    {"low_mhz": 1525, "high_mhz": 1559, "kind": "transmitters", "name": "Inmarsat and other mobile satellites, down to Earth"},
+    {"low_mhz": 1559, "high_mhz": 1610, "kind": "transmitters", "name": "GPS L1, Galileo E1 and BeiDou B1"},
+    {"low_mhz": 1598, "high_mhz": 1606, "kind": "transmitters", "name": "GLONASS L1"},
+    {"low_mhz": 1610, "high_mhz": 1618.725, "kind": "transmitters", "name": "Globalstar phones, up to the satellites"},
+    {"low_mhz": 1610.6, "high_mhz": 1613.8, "kind": "protected", "name": "the hydroxyl line at 1612 MHz, kept for radio astronomy"},
+    {"low_mhz": 1616, "high_mhz": 1626.5, "kind": "transmitters", "name": "Iridium satellite phones"},
+    {"low_mhz": 1626.5, "high_mhz": 1660.5, "kind": "transmitters", "name": "Inmarsat and other mobile satellite terminals, up to the satellites"},
+    {"low_mhz": 1660, "high_mhz": 1670, "kind": "protected", "name": "the hydroxyl lines at 1665 and 1667 MHz, kept for radio astronomy"},
+    {"low_mhz": 1673.5, "high_mhz": 1710, "kind": "transmitters", "name": "weather satellites (GOES and NOAA), down to Earth"},
+    {"low_mhz": 1710, "high_mhz": 1780, "kind": "transmitters", "name": "mobile phones, up to the towers (AWS)"},
+    {"low_mhz": 1850, "high_mhz": 1915, "kind": "transmitters", "name": "mobile phones, up to the towers (PCS)"},
+    {"low_mhz": 1930, "high_mhz": 1995, "kind": "transmitters", "name": "mobile phones, down from the towers (PCS)"},
+    {"low_mhz": 2025, "high_mhz": 2110, "kind": "transmitters", "name": "commands up to spacecraft and Earth-watching satellites"},
+    {"low_mhz": 2110, "high_mhz": 2200, "kind": "transmitters", "name": "mobile phones, down from the towers (AWS)"},
+    {"low_mhz": 2200, "high_mhz": 2290, "kind": "transmitters", "name": "spacecraft and satellites, down to Earth"},
+    {"low_mhz": 2305, "high_mhz": 2360, "kind": "transmitters", "name": "satellite radio and wireless broadband (SiriusXM and WCS)"},
+    {"low_mhz": 2360, "high_mhz": 2395, "kind": "transmitters", "name": "aircraft telemetry"},
+    {"low_mhz": 2400, "high_mhz": 2483.5, "kind": "transmitters", "name": "Wi-Fi, Bluetooth and microwave ovens"},
+    {"low_mhz": 2483.5, "high_mhz": 2500, "kind": "transmitters", "name": "Globalstar, down to Earth"},
+    {"low_mhz": 2496, "high_mhz": 2690, "kind": "transmitters", "name": "mobile broadband (LTE band 41)"}
+  ]
+}

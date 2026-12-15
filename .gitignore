@@ -1,0 +1,10 @@
+__pycache__/
+*.npz
+*.h5
+!checks/noise.h5
+!checks/real/*.h5
+site/second-listen.tar.gz
+site/join.template.txt
+site/data/step.json
+site/data/bands.json
+.vercel/

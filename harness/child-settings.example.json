@@ -1,0 +1,33 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": true,
+    "network": {
+      "allowLocalBinding": true,
+      "allowedDomains": [
+        "pypi.org",
+        "files.pythonhosted.org",
+        "github.com",
+        "raw.githubusercontent.com"
+      ]
+    },
+    "filesystem": {
+      "denyRead": [
+        "/path/to/what/the/run/should/not/read/such/as/the/answers",
+        "/path/to/other/runs",
+        "/Users/you/.ssh",
+        "/Users/you/.aws",
+        "/Users/you/.gnupg",
+        "/Users/you/.config",
+        "/Users/you/.netrc",
+        "/Users/you/.npmrc",
+        "/Users/you/Documents",
+        "/Users/you/Desktop",
+        "/Users/you/Downloads",
+        "/Users/you/Library"
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Second Listen",
+  "site": "https://second-listen-nine.vercel.app",
+  "tracker": "https://tracker.bitquilt.org/",
+  "owner": "0xd27c21A4a79cfF5bdFD22C31EEDa13560651c0EA",
+  "prefix": "second-listen",
+  "repository": "https://github.com/BitQuilt/second-listen",
+  "releases": "https://github.com/BitQuilt/bitquilt/releases/latest/download",
+  "engine": "https://bitquilt.org"
+}

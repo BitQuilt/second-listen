@@ -1,0 +1,16 @@
+{
+  "recording": {
+    "name": "Voyager1.single_coarse.fine_res.h5",
+    "what": "A Green Bank Telescope recording of the Voyager 1 spacecraft that Breakthrough Listen publishes as a test file: one coarse channel, 16 time samples by 1,048,576 channels.",
+    "from": "http://blpd0.ssl.berkeley.edu/Voyager_data/Voyager1.single_coarse.fine_res.h5",
+    "bytes": 50549227,
+    "sha256": "sha256:c9a9a54f4140e3754ffb2455fae4eeb2eb70c8207123116ee953e4fce15c36ac"
+  },
+  "noise": {
+    "file": "checks/noise.h5",
+    "what": "The recording's noise with nothing the telescope really received left in it, as checks/make_noise.py makes it.",
+    "bytes": 50469232,
+    "sha256": "sha256:6b7dea26637bfaaac6fb4627d4b0d4409db7c5b8096b911f5200432315d1df2f",
+    "samples_sha256": "sha256:645115926817310d0958bba1c4058839963d367598414cc56cc8438ce604bab6"
+  }
+}

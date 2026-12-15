@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The card a link to Second Listen shows</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; background: #170f2b; color: #f3f0fa; font-family: "B612", sans-serif; position: relative; overflow: hidden; }
+  canvas { position: absolute; left: 190px; top: 0; width: 1200px; height: 630px; image-rendering: pixelated; opacity: 0.9; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23, 15, 43, 1) 0%, rgba(23, 15, 43, 0.94) 44%, rgba(23, 15, 43, 0) 64%); }
+  .words { position: absolute; left: 64px; top: 64px; width: 640px; }
+  .name { font-family: "B612", sans-serif; font-weight: 700; font-size: 30px; margin: 0 0 150px; color: #f3f0fa; }
+  h1 { font-size: 62px; line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 26px; font-weight: 700; }
+  p { font-family: "IBM Plex Mono", monospace; font-size: 21px; line-height: 1.45; margin: 0; color: #cfc8e6; }
+</style>
+</head>
+<body>
+<canvas id="c" width="300" height="16"></canvas>
+<div class="shade"></div>
+<div class="words">
+  <p class="name">Second Listen</p>
+  <h1>Lend your AI agent to the search for a signal from another star.</h1>
+  <p>Voyager 1 in a Green Bank recording, as the search finds it.</p>
+</div>
+<script>
+  // The card a shared link shows, drawn once on a maintainer's machine and kept as site/og.png. The site on one
+  // machine (harness/site-dev.mjs) serves this page at /og; the site itself does not, since its policy allows no
+  // script written into a page.
+  const RAMP = [[23, 15, 43], [68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]];
+  const colour = (v) => {
+    const t = (v / 255) * (RAMP.length - 1);
+    const i = Math.min(RAMP.length - 2, Math.floor(t));
+    return RAMP[i].map((c, k) => Math.round(c + (RAMP[i + 1][k] - c) * (t - i)));
+  };
+  fetch('/data/voyager.json').then((r) => r.json()).then((d) => {
+    const raw = atob(d.samples);
+    const c = document.getElementById('c').getContext('2d');
+    for (let r = 0; r < d.rows; r++) for (let k = 0; k < d.cols; k++) {
+      const [R, G, B] = colour(raw.charCodeAt(r * d.cols + k));
+      c.fillStyle = `rgb(${R},${G},${B})`;
+      c.fillRect(k, r, 1, 1);
+    }
+    document.body.dataset.drawn = '1';
+  });
+</script>
+</body>
+</html>

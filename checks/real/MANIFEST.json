@@ -1,0 +1,217 @@
+{
+ "what": "Windows of real recordings from Breakthrough Listen's open archive, cut by tools/windows.py where the pinned searches found the most hits, for the search check to count the events a search reports there.",
+ "windows": [
+  {
+   "file": "hip17147-a-1-735232.h5",
+   "sha256": "sha256:98e14c19c856fb7dd81e340bf14a97f8333e7a5144d8341e54dfe5c0669eb09a",
+   "cadence": "hip17147-a",
+   "slice": 1,
+   "slice_samples": "sha256:c46958ead86d3d754e6bcc51cefd9ec3d1be4e41e124e2b0d7b73ea8bdd9cbff",
+   "first_channel": 735232,
+   "channels": 16384,
+   "recordings": [
+    "spliced_blc0001020304050607_guppi_57523_69379_HIP17147_0015.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_69728_HIP16229_0016.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70077_HIP17147_0017.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70423_HIP16299_0018.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70769_HIP17147_0019.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_71116_HIP16341_0020.gpuspec.0000.h5"
+   ],
+   "archive": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_192/holding",
+   "hits_in_first_scan_on_target": 134
+  },
+  {
+   "file": "hip17147-a-1-126976.h5",
+   "sha256": "sha256:bf3e01d95315d0cb68d29f4aca3aa6c48774fd62635eb65cb0584d1f6da3531d",
+   "cadence": "hip17147-a",
+   "slice": 1,
+   "slice_samples": "sha256:c46958ead86d3d754e6bcc51cefd9ec3d1be4e41e124e2b0d7b73ea8bdd9cbff",
+   "first_channel": 126976,
+   "channels": 16384,
+   "recordings": [
+    "spliced_blc0001020304050607_guppi_57523_69379_HIP17147_0015.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_69728_HIP16229_0016.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70077_HIP17147_0017.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70423_HIP16299_0018.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70769_HIP17147_0019.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_71116_HIP16341_0020.gpuspec.0000.h5"
+   ],
+   "archive": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_192/holding",
+   "hits_in_first_scan_on_target": 128
+  },
+  {
+   "file": "hip17147-a-80-617472.h5",
+   "sha256": "sha256:0c6582a28006d63fb63105af340079a443055e1ab508ecd99db91836a9d50b65",
+   "cadence": "hip17147-a",
+   "slice": 80,
+   "slice_samples": "sha256:c6056ca4c9837863a377b3abb0ec4619980b898a0e14ecf8ad9ffb92d023befc",
+   "first_channel": 617472,
+   "channels": 16384,
+   "recordings": [
+    "spliced_blc0001020304050607_guppi_57523_69379_HIP17147_0015.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_69728_HIP16229_0016.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70077_HIP17147_0017.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70423_HIP16299_0018.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70769_HIP17147_0019.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_71116_HIP16341_0020.gpuspec.0000.h5"
+   ],
+   "archive": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_192/holding",
+   "hits_in_first_scan_on_target": 63
+  },
+  {
+   "file": "hip17147-a-80-705536.h5",
+   "sha256": "sha256:8d226d8710af1e327a00f1175a796a13402420d1e80d8d7e6cdff64e903da87f",
+   "cadence": "hip17147-a",
+   "slice": 80,
+   "slice_samples": "sha256:c6056ca4c9837863a377b3abb0ec4619980b898a0e14ecf8ad9ffb92d023befc",
+   "first_channel": 705536,
+   "channels": 16384,
+   "recordings": [
+    "spliced_blc0001020304050607_guppi_57523_69379_HIP17147_0015.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_69728_HIP16229_0016.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70077_HIP17147_0017.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70423_HIP16299_0018.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70769_HIP17147_0019.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_71116_HIP16341_0020.gpuspec.0000.h5"
+   ],
+   "archive": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_192/holding",
+   "hits_in_first_scan_on_target": 63
+  },
+  {
+   "file": "hip17147-a-108-497664.h5",
+   "sha256": "sha256:0b09538831e8189eae69465d35cc9f73cf5f3472c04393743112cd20558e96ab",
+   "cadence": "hip17147-a",
+   "slice": 108,
+   "slice_samples": "sha256:b219619f36779ec461a0ff9e2392ed32dec2d565e5e9431b19389b94954dbef0",
+   "first_channel": 497664,
+   "channels": 16384,
+   "recordings": [
+    "spliced_blc0001020304050607_guppi_57523_69379_HIP17147_0015.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_69728_HIP16229_0016.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70077_HIP17147_0017.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70423_HIP16299_0018.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70769_HIP17147_0019.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_71116_HIP16341_0020.gpuspec.0000.h5"
+   ],
+   "archive": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_192/holding",
+   "hits_in_first_scan_on_target": 134
+  },
+  {
+   "file": "hip17147-a-108-528384.h5",
+   "sha256": "sha256:8e80a1d730089a1f1e75bdcab5e3221fe772175c5573b0767ce60f951ec6d1df",
+   "cadence": "hip17147-a",
+   "slice": 108,
+   "slice_samples": "sha256:b219619f36779ec461a0ff9e2392ed32dec2d565e5e9431b19389b94954dbef0",
+   "first_channel": 528384,
+   "channels": 16384,
+   "recordings": [
+    "spliced_blc0001020304050607_guppi_57523_69379_HIP17147_0015.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_69728_HIP16229_0016.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70077_HIP17147_0017.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70423_HIP16299_0018.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70769_HIP17147_0019.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_71116_HIP16341_0020.gpuspec.0000.h5"
+   ],
+   "archive": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_192/holding",
+   "hits_in_first_scan_on_target": 133
+  },
+  {
+   "file": "hip17147-a-127-775168.h5",
+   "sha256": "sha256:26c71896aad08aadd3cc7bdc9e92793a2d25097bc25e094ed8325edb9508ebf7",
+   "cadence": "hip17147-a",
+   "slice": 127,
+   "slice_samples": "sha256:557b60c3ef745185fcd84fb9551622cc2ce07e1808bb0f49877a3d224b644804",
+   "first_channel": 775168,
+   "channels": 16384,
+   "recordings": [
+    "spliced_blc0001020304050607_guppi_57523_69379_HIP17147_0015.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_69728_HIP16229_0016.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70077_HIP17147_0017.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70423_HIP16299_0018.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70769_HIP17147_0019.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_71116_HIP16341_0020.gpuspec.0000.h5"
+   ],
+   "archive": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_192/holding",
+   "hits_in_first_scan_on_target": 130
+  },
+  {
+   "file": "hip17147-a-127-747520.h5",
+   "sha256": "sha256:9e6ced32ad71e9b90b6b6c241bbf31952c2538ab254b661c7293b0b31c0dc227",
+   "cadence": "hip17147-a",
+   "slice": 127,
+   "slice_samples": "sha256:557b60c3ef745185fcd84fb9551622cc2ce07e1808bb0f49877a3d224b644804",
+   "first_channel": 747520,
+   "channels": 16384,
+   "recordings": [
+    "spliced_blc0001020304050607_guppi_57523_69379_HIP17147_0015.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_69728_HIP16229_0016.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70077_HIP17147_0017.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70423_HIP16299_0018.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70769_HIP17147_0019.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_71116_HIP16341_0020.gpuspec.0000.h5"
+   ],
+   "archive": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_192/holding",
+   "hits_in_first_scan_on_target": 120
+  },
+  {
+   "file": "hip17147-a-81-373446.h5",
+   "sha256": "sha256:ec56ff103f0b2ef4632c291e6ac8924f075dc24b7169b5f8f4dc7c120a4b6fdb",
+   "cadence": "hip17147-a",
+   "slice": 81,
+   "slice_samples": "sha256:b9ccda8ae4c5b935abb0d34fbc4fb207762c022ced97638aef95c12335ea6468",
+   "first_channel": 373446,
+   "channels": 16384,
+   "recordings": [
+    "spliced_blc0001020304050607_guppi_57523_69379_HIP17147_0015.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_69728_HIP16229_0016.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70077_HIP17147_0017.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70423_HIP16299_0018.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70769_HIP17147_0019.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_71116_HIP16341_0020.gpuspec.0000.h5"
+   ],
+   "archive": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_192/holding",
+   "hits_in_first_scan_on_target": 4,
+   "around_mhz": 1684.354888
+  },
+  {
+   "file": "hip17147-a-84-681593.h5",
+   "sha256": "sha256:283b7744aaed45b06f086b0e6e22957a162f51c16131e824c4ed5d188ca69d86",
+   "cadence": "hip17147-a",
+   "slice": 84,
+   "slice_samples": "sha256:01017a3e5996d19d7ecbdeb325c2bc3c28c322fa6ea9a5517e8c478728f3b341",
+   "first_channel": 681593,
+   "channels": 16384,
+   "recordings": [
+    "spliced_blc0001020304050607_guppi_57523_69379_HIP17147_0015.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_69728_HIP16229_0016.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70077_HIP17147_0017.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70423_HIP16299_0018.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70769_HIP17147_0019.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_71116_HIP16341_0020.gpuspec.0000.h5"
+   ],
+   "archive": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_192/holding",
+   "hits_in_first_scan_on_target": 25,
+   "around_mhz": 1674.561414
+  },
+  {
+   "file": "hip17147-a-186-473752.h5",
+   "sha256": "sha256:a7065236957b868fc6f26a654869601ea7a847fede6921125b9c4e8c688d4b43",
+   "cadence": "hip17147-a",
+   "slice": 186,
+   "slice_samples": "sha256:a3c52aea8ae5147059119b2ef9aa565a5f1fc16d8d1abdf1cc025a4860bb5fd8",
+   "first_channel": 473752,
+   "channels": 16384,
+   "recordings": [
+    "spliced_blc0001020304050607_guppi_57523_69379_HIP17147_0015.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_69728_HIP16229_0016.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70077_HIP17147_0017.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70423_HIP16299_0018.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_70769_HIP17147_0019.gpuspec.0000.h5",
+    "spliced_blc0001020304050607_guppi_57523_71116_HIP16341_0020.gpuspec.0000.h5"
+   ],
+   "archive": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_192/holding",
+   "hits_in_first_scan_on_target": 1,
+   "around_mhz": 1371.880183
+  }
+ ]
+}

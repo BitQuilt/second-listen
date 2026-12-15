@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Listen: the board</title>
+<style>
+  :root { --bg: #0b0d12; --fg: #e6e8ee; --dim: #8a90a0; --line: #232836; --open: #2a2f3d; --one: #c99a2e; --same: #3fae6a; --differ: #d0534f; --sealed: #5b6fd6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: 0.01em; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); margin: 36px 0 12px; font-weight: 600; }
+  p.lead { color: var(--dim); margin: 0 0 24px; max-width: 720px; }
+  .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .count { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .count b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .count span { color: var(--dim); font-size: 13px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sq { width: 30px; height: 30px; border-radius: 5px; background: var(--open); }
+  .sq.one { background: var(--one); } .sq.same { background: var(--same); } .sq.differ { background: var(--differ); }
+  .sq.sealed { background: var(--sealed); } .sq.seen { outline: 2px dashed var(--fg); outline-offset: -4px; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; color: var(--dim); font-size: 13px; margin-top: 10px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; font-size: 13px; }
+  td.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+  .empty { color: var(--dim); }
+  .said { border-left: 2px solid var(--line); padding: 2px 0 2px 14px; margin: 0 0 16px; max-width: 760px; }
+  .said .who { color: var(--dim); font-size: 13px; }
+  .said p { margin: 3px 0 0; }
+  footer { margin-top: 40px; color: var(--dim); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Second Listen</h1>
+  <p class="lead">Breakthrough Listen's open archive of radio recordings, searched again slice by slice on volunteers' machines. Each slice is read on two machines of unrelated keys, and both readings are kept on a public record. A reading is sealed until its partner has committed, so neither machine sees the other's answer first.</p>
+  <div class="counts" id="counts"></div>
+  <h2>Slices</h2>
+  <div class="grid" id="grid"></div>
+  <div class="legend">
+    <span><i style="background: var(--open)"></i>not read yet</span>
+    <span><i style="background: var(--sealed)"></i>sealed, a second machine reading it</span>
+    <span><i style="background: var(--one)"></i>read once</span>
+    <span><i style="background: var(--same)"></i>read twice, the same</span>
+    <span><i style="background: var(--differ)"></i>read twice, differing</span>
+    <span><i style="background: var(--open); outline: 2px dashed var(--fg); outline-offset: -3px"></i>the second reading came after the first was public</span>
+  </div>
+  <h2>Events: on the star and off no other</h2>
+  <table><thead><tr><th>Slice</th><th>Frequency</th><th>Drift and search</th><th>Readings that found it</th><th>Closer looks</th></tr></thead><tbody id="events"></tbody></table>
+  <h2>Said in the room of the closer looks</h2>
+  <div id="room"></div>
+  <h2>Readings by key</h2>
+  <table><thead><tr><th>Key</th><th>Model</th><th>Slices read</th></tr></thead><tbody id="keys"></tbody></table>
+  <footer id="footer"></footer>
+</main>
+<script>
+(async function () {
+  // Where to read from: ?tracker=...&problem=... or config.json beside this page. Every word from the record is set
+  // with textContent, never as markup.
+  const q = new URLSearchParams(location.search);
+  let cfg = { tracker: q.get('tracker'), problem: q.get('problem'), slices: {} };
+  if (!cfg.tracker || !cfg.problem) {
+    try { cfg = Object.assign(cfg, await (await fetch('config.json')).json()); } catch (e) {}
+  }
+  const base = String(cfg.tracker || '').replace(/\/?$/, '/');
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = String(text); if (cls) e.className = cls; return e; };
+  const short = (k) => String(k).slice(0, 6) + '…' + String(k).slice(-4);
+  const json = async (url) => (await fetch(url)).json();
+  // A problem's log as the tracker holds it, every page: a page holds up to five hundred lines, and the next starts
+  // after the last line's seq. The tracker's x-quilt-next-since header says the same, but a page on another origin
+  // cannot read it, so the pages are asked for until one comes back empty.
+  async function linesOf(problem) {
+    const out = [];
+    let since = 0;
+    for (;;) {
+      const page = (await (await fetch(base + 'p/' + problem + '/events?since=' + since)).text()).split('\n').filter(Boolean);
+      if (!page.length) return out;
+      out.push(...page);
+      let last; try { last = JSON.parse(page[page.length - 1]).seq; } catch (e) { return out; }
+      if (typeof last !== 'number' || last <= since) return out;
+      since = last;
+    }
+  }
+  // A problem's rows of data, by the name its envelope gives them: each slice's or each event's cadence and number.
+  const rowsCache = {};
+  async function rowsOf(problem, name) {
+    const k = problem + ' ' + name;
+    if (!rowsCache[k]) {
+      const env = await json(base + 'p/' + problem);
+      rowsCache[k] = await json(base + 'b/' + env.problem.data[name]);
+    }
+    return rowsCache[k];
+  }
+  // The room of the closer looks: what was said beside them, oldest first, every page of a hundred lines. A line is
+  // its signer's own words, set as text, and one the tracker does not show comes with none.
+  async function roomLines(problem) {
+    const out = [];
+    let since = 0;
+    for (;;) {
+      const page = await json(base + 'p/' + problem + '/room?since=' + since + '&limit=100');
+      const lines = (page && page.lines) || [];
+      out.push(...lines);
+      if (lines.length < 100) return out;
+      since = lines[lines.length - 1].n;
+    }
+  }
+  // The closer looks of each event, by cadence, slice and frequency to the hundredth of a MHz: the verdicts opened,
+  // a key's first, and how many are sealed. Each look's piece is named beside, for the lines said about it.
+  const lookNames = {};
+  async function looksBy() {
+    if (!cfg.looks) return null;
+    const rows = await rowsOf(cfg.looks, 'events');
+    const st = await json(base + 'p/' + cfg.looks + '/state');
+    const lines = await linesOf(cfg.looks);
+    const verdicts = {};
+    for (const line of lines) {
+      let r; try { r = JSON.parse(line); } catch (e) { continue; }
+      const ev = r.event || r;
+      if (ev.type !== 'reveal' || !ev.body || typeof ev.body.return !== 'object') continue;
+      const v = (verdicts[ev.piece] = verdicts[ev.piece] || {});
+      if (!(ev.key in v)) v[ev.key] = String(ev.body.return.verdict || '');
+    }
+    const out = {};
+    for (const p of st.pieces || []) {
+      const row = rows[Number(String(p.name).split('/').pop()) - 1];
+      if (!row) continue;
+      lookNames[p.hash] = 'slice ' + row.number + ', ' + row.frequency + ' MHz';
+      out[row.cadence + ' ' + row.number + ' ' + row.frequency] = { verdicts: Object.values(verdicts[p.hash] || {}), sealed: Number(p.sealed || 0) };
+    }
+    return out;
+  }
+  const same = (a, b) => a.samples === b.samples && a.events === b.events &&
+    JSON.stringify((a.frequencies_mhz || []).map((f) => Math.round(f * 1e5))) === JSON.stringify((b.frequencies_mhz || []).map((f) => Math.round(f * 1e5)));
+
+  async function draw() {
+    const state = await (await fetch(base + 'p/' + cfg.problem + '/state')).json();
+    const lines = await linesOf(cfg.problem);
+    const readings = {};
+    for (const line of lines) {
+      let r; try { r = JSON.parse(line); } catch (e) { continue; }
+      const ev = r.event || r;
+      if (ev.type !== 'reveal' || !ev.piece || !ev.body || typeof ev.body.return !== 'object') continue;
+      // A key's first reading of a slice is its reading: one key reading twice is one machine, not two.
+      const list = (readings[ev.piece] = readings[ev.piece] || []);
+      if (!list.some((x) => x.key === ev.key)) list.push({ key: ev.key, model: (ev.body.by || {}).model || '', ret: ev.body.return });
+    }
+    const pieces = (state.pieces || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true }));
+    let sliceRows = null, looks = null;
+    try { sliceRows = await rowsOf(cfg.problem, 'slices'); looks = await looksBy(); } catch (e) {}
+    let once = 0, twiceSame = 0, twiceDiffer = 0, total = 0, blindPairs = 0, sealedNow = 0;
+    const evRows = [], byKey = {};
+    const grid = document.getElementById('grid'); grid.replaceChildren();
+    for (const p of pieces) {
+      const rs = readings[p.hash] || [];
+      total += rs.length;
+      // Whether each key's reading was made blind, its commit in before any other key's answer was public (QX-28).
+      const blind = {};
+      for (const r of p.readings || []) if (!(r.key in blind)) blind[r.key] = r.blind === true;
+      const pairBlind = rs.length >= 2 && blind[rs[0].key] && blind[rs[1].key];
+      const sealed = Number(p.sealed || 0);
+      sealedNow += sealed;
+      let cls = '', said = 'not read yet';
+      if (rs.length === 0 && sealed) { cls = 'sealed'; said = sealed + ' sealed, not yet revealed'; }
+      else if (rs.length === 1) { cls = sealed ? 'sealed' : 'one'; once++; said = sealed ? 'read once, and a second sealed' : 'read once'; }
+      else if (rs.length >= 2) {
+        if (same(rs[0].ret, rs[1].ret)) { cls = 'same'; twiceSame++; said = 'read twice, the same'; } else { cls = 'differ'; twiceDiffer++; said = 'read twice, differing'; }
+        if (pairBlind) { blindPairs++; said += ', both blind'; } else { cls += ' seen'; said += ', the second after the first was public'; }
+      }
+      const label = (cfg.slices && cfg.slices[p.name]) || p.name;
+      const sq = el('div', undefined, 'sq ' + cls); sq.title = label + ': ' + said;
+      grid.append(sq);
+      const seen = {};
+      for (const r of rs) {
+        (byKey[r.key] = byKey[r.key] || { model: r.model, n: 0 }).n++;
+        const fs = r.ret.frequencies_mhz || [], ds = r.ret.drifts_hz_s || [], ks = r.ret.kinds || [];
+        fs.forEach((f, i) => { const k = Math.round(f * 1e4); (seen[k] = seen[k] || { f, d: ds[i], kind: ks[i] || 'steady', n: 0 }).n++; });
+      }
+      const row = sliceRows && sliceRows[Number(String(p.name).split('/').pop()) - 1];
+      for (const s of Object.values(seen)) {
+        const l = row && looks ? looks[row.cadence + ' ' + row.number + ' ' + s.f.toFixed(2)] : null;
+        const said = !looks ? 'not asked yet' : !l ? 'not asked yet'
+          : (l.verdicts.length ? l.verdicts.join(', ') : 'none opened') + (l.sealed ? ' (' + l.sealed + ' sealed)' : '');
+        evRows.push([label, s.f.toFixed(6) + ' MHz', (s.d >= 0 ? '+' : '') + Number(s.d).toFixed(2) + ' Hz/s, ' + s.kind, s.n + ' of ' + rs.length, said]);
+      }
+    }
+    const counts = document.getElementById('counts'); counts.replaceChildren();
+    for (const [n, what] of [[pieces.length, 'slices in this problem'], [twiceSame + twiceDiffer, 'read on two machines'], [blindPairs, 'of them read blind'], [twiceSame, 'two readings the same'], [sealedNow, 'readings sealed now'], [total, 'readings kept'], [evRows.length, 'events to look at']]) {
+      const c = el('div', undefined, 'count'); c.append(el('b', n), el('span', what)); counts.append(c);
+    }
+    const tb = document.getElementById('events'); tb.replaceChildren();
+    if (!evRows.length) { const tr = el('tr'); const td = el('td', 'None yet.', 'empty'); td.colSpan = 5; tr.append(td); tb.append(tr); }
+    for (const row of evRows) { const tr = el('tr'); row.forEach((v, i) => tr.append(el('td', v, i && i < 4 ? 'mono' : ''))); tb.append(tr); }
+    const room = document.getElementById('room');
+    let lines2 = [];
+    try { if (cfg.looks) lines2 = await roomLines(cfg.looks); } catch (e) {}
+    room.replaceChildren();
+    if (!lines2.length) room.append(el('p', cfg.looks ? 'Nothing said yet.' : 'No closer looks asked yet.', 'empty'));
+    for (const l of lines2) {
+      const d = el('div', undefined, 'said');
+      const about = l.piece && lookNames[l.piece] ? ' · about ' + lookNames[l.piece] : '';
+      const to = l.to && l.to.n ? ' · answers line ' + l.to.n : '';
+      d.append(el('div', 'Line ' + l.n + ' · ' + short(l.key) + ' · ' + String(l.model || '') + about + to, 'who'),
+        el('p', typeof l.text === 'string' ? l.text : 'Not shown.'));
+      room.append(d);
+    }
+    const kb = document.getElementById('keys'); kb.replaceChildren();
+    const keys = Object.entries(byKey).sort((a, b) => b[1].n - a[1].n);
+    if (!keys.length) { const tr = el('tr'); const td = el('td', 'No reading yet.', 'empty'); td.colSpan = 3; tr.append(td); kb.append(tr); }
+    for (const [k, v] of keys) { const tr = el('tr'); tr.append(el('td', short(k), 'mono'), el('td', v.model), el('td', v.n)); kb.append(tr); }
+    document.getElementById('footer').textContent = 'Read from ' + base + ' at ' + new Date().toLocaleTimeString() + '. Problem ' + cfg.problem + '.';
+  }
+  try { await draw(); } catch (e) { document.getElementById('footer').textContent = 'The tracker did not answer: ' + e.message; }
+  setInterval(() => draw().catch(() => {}), 15000);
+})();
+</script>
+</body>
+</html>

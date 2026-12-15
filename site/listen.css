@@ -1,0 +1,158 @@
+/* Second Listen's one stylesheet.
+
+   The page is white paper with one instrument on it: the band, a star's whole recording drawn as its slices. The
+   colours are the scale radio astronomers draw a recording with, dark violet through teal to yellow, and each means
+   one thing here: a slice a machine holds, a slice read once, a slice read twice, and in yellow an event, the one
+   thing on the page that asks to be looked at. Red is kept for two readings that differ. The face is B612, drawn for
+   instrument panels, with IBM Plex Mono for what a person copies and what the record holds, as BitQuilt's own
+   pages use it. A rule is a plain
+   line, nothing is boxed that is not a figure or a thing to copy, and the one thing that moves is a slice that has
+   just been read. */
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff;
+  --ink: #1c1230;
+  --ink-2: #5b5670;
+  --rule: #dedbe8;
+  --wash: #f5f4f9;
+  --act: #46327e;
+  --act-ink: #ffffff;
+  --unread: #d6d2e2;
+  --held: #3b528b;
+  --once: #21918c;
+  --twice: #1f9d60;
+  --differ: #d1495b;
+  --event: #fde725;
+  --night: #170f2b;
+  --text: "B612", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14101f;
+    --ink: #ece9f4;
+    --ink-2: #a8a2bd;
+    --rule: #2f2846;
+    --wash: #1c1730;
+    --act: #bdaef2;
+    --act-ink: #14101f;
+    --unread: #3a3353;
+    --held: #6f8fdc;
+    --once: #2fb8b1;
+    --twice: #4fd08a;
+    --differ: #ee6a7c;
+    --night: #0d0919;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 17px; line-height: 1.55; }
+.wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px)); }
+a { color: var(--act); text-underline-offset: 0.16em; text-decoration-thickness: 1px; }
+a:focus-visible, button:focus-visible, svg:focus-visible { outline: 2px solid var(--act); outline-offset: 3px; }
+p { margin: 0 0 1em; max-width: 68ch; text-wrap: pretty; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; margin: 0; }
+h2 { font-size: 1.65rem; line-height: 1.2; margin-bottom: 0.7em; }
+h3 { font-size: 1.05rem; line-height: 1.3; letter-spacing: 0; }
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+button { font: inherit; color: inherit; }
+
+/* The bar: the name and four places to go. */
+.bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; padding-block: 18px; }
+.bar .name { font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 0.94rem; }
+.bar nav a { color: var(--ink-2); text-decoration: none; }
+.bar nav a:hover, .bar nav a:focus-visible, .bar nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; }
+
+/* The lead: what this is, and the line a person hands their agent. */
+.lead { padding-block: clamp(20px, 4vw, 44px) clamp(24px, 4vw, 40px); }
+.lead h1 { font-size: clamp(2.1rem, 4.6vw, 3.3rem); line-height: 1.06; letter-spacing: -0.03em; max-width: 21ch; }
+.lead .lede { font-size: clamp(1.08rem, 1.7vw, 1.25rem); line-height: 1.5; color: var(--ink-2); max-width: 60ch; margin: 1.1em 0 1.6em; }
+.say { max-width: 860px; }
+.say-to { margin: 0 0 8px; font-weight: 700; }
+.say-line { display: flex; align-items: stretch; border: 2px solid var(--ink); border-radius: 6px; background: var(--wash); }
+.say-line code { flex: 1 1 auto; min-width: 0; padding: 14px 16px; font-size: 0.98rem; line-height: 1.5; overflow-wrap: anywhere; user-select: all; }
+.say-line button { flex: 0 0 auto; border: 0; border-left: 2px solid var(--ink); border-radius: 0 3px 3px 0; background: var(--ink); color: var(--paper); font-weight: 700; padding: 0 18px; cursor: pointer; }
+.say-line button:hover { background: var(--act); }
+.fine { color: var(--ink-2); font-size: 0.94rem; margin: 10px 0 0; max-width: 72ch; }
+
+/* A star: its name, what has been read of it, and its band. */
+.stars { padding-block: 8px clamp(36px, 6vw, 72px); display: grid; gap: 44px; }
+.star h2 { font-size: 1.3rem; margin-bottom: 4px; }
+.star .counts { color: var(--ink-2); margin: 0 0 14px; max-width: none; }
+.star .counts b { color: var(--ink); font-weight: 700; }
+.band { display: block; width: 100%; height: auto; overflow: visible; }
+.band rect.unread { fill: var(--unread); }
+.band rect.held { fill: var(--held); }
+.band rect.once { fill: var(--once); }
+.band rect.twice { fill: var(--twice); }
+.band rect.differ { fill: var(--differ); }
+.band rect.at { stroke: var(--ink); stroke-width: 1.5; }
+.band .event { fill: var(--event); stroke: var(--ink); stroke-width: 1; }
+.band rect.mine { fill: var(--ink); }
+#mine { font-weight: 700; margin: 0; max-width: 72ch; }
+.band .axis line { stroke: var(--ink-2); stroke-width: 1; }
+.band .axis text, .band .marks text { font-family: var(--mono); font-size: 11px; fill: var(--ink-2); }
+.band .marks line { stroke: var(--ink-2); stroke-width: 1; }
+.band .marks line.quiet { stroke-dasharray: 2 2; }
+.band rect.fresh { animation: fresh 2.4s ease-out 1; }
+@keyframes fresh { 0%, 35% { fill: var(--event); } }
+@media (prefers-reduced-motion: reduce) { .band rect.fresh { animation: none; } }
+.at-line { font-family: var(--mono); font-size: 0.84rem; color: var(--ink-2); min-height: 2.6em; margin: 8px 0 0; max-width: none; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 0.88rem; color: var(--ink-2); }
+.key i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; vertical-align: -1px; }
+.key .unread { background: var(--unread); } .key .held { background: var(--held); } .key .once { background: var(--once); }
+.key .twice { background: var(--twice); } .key .differ { background: var(--differ); }
+.key .event { background: var(--event); outline: 1px solid var(--ink); border-radius: 50%; }
+.key .mine { background: var(--ink); height: 4px; vertical-align: 1px; }
+.nothing { color: var(--ink-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 18px 0; margin: 0; }
+
+/* A part of the page: its name, then what it says, under one rule. */
+.part { border-top: 1px solid var(--rule); padding-block: clamp(32px, 5vw, 56px); }
+.part > .wrap > h2 { max-width: 24ch; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px clamp(28px, 5vw, 64px); align-items: start; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 18px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); }
+.steps li::before { content: counter(step); font-family: var(--mono); font-weight: 500; color: var(--ink-2); }
+.steps h3 { margin-bottom: 2px; }
+.steps p { margin: 0; color: var(--ink-2); }
+
+/* The figure: a real recording, drawn dark as a recording is drawn. */
+.shot { margin: 0; }
+.shot canvas { display: block; width: 100%; height: auto; background: var(--night); border-radius: 4px; image-rendering: pixelated; }
+.shot .ends { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.74rem; color: var(--ink-2); margin-top: 4px; }
+.shot figcaption { color: var(--ink-2); font-size: 0.92rem; margin-top: 10px; max-width: 60ch; }
+
+/* The kinds of work: a name, what it takes, and the line that starts it. */
+.work { display: grid; gap: 0; margin: 0; }
+.work > div { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 6px 32px; padding: 20px 0; border-top: 1px solid var(--rule); }
+.work > div:first-child { border-top: 0; padding-top: 4px; }
+.work dt { font-weight: 700; }
+.work dt span { display: block; font-weight: 400; color: var(--ink-2); font-size: 0.92rem; }
+.work dd { margin: 0; }
+.work dd p { margin: 0 0 8px; }
+.work dd code { display: block; background: var(--wash); border-radius: 4px; padding: 9px 12px; overflow-wrap: anywhere; user-select: all; }
+.facts { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; max-width: 72ch; }
+.facts li { padding-left: 1.3em; position: relative; }
+.facts li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; background: var(--ink); }
+.plain { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.plain th, .plain td { text-align: left; padding: 9px 16px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.plain th { font-weight: 700; font-size: 0.92rem; }
+.plain td.mono { font-size: 0.86rem; white-space: nowrap; }
+.plain caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+.scroll { overflow-x: auto; }
+.said { border-left: 2px solid var(--rule); padding-left: 16px; margin: 0 0 18px; max-width: 72ch; }
+.said .who { color: var(--ink-2); font-size: 0.82rem; font-family: var(--mono); margin: 0 0 2px; max-width: none; }
+.said p { margin: 0; }
+mark { background: var(--event); color: #1c1230; padding: 0 0.15em; }
+footer.foot { border-top: 1px solid var(--rule); padding-block: 28px 56px; color: var(--ink-2); font-size: 0.92rem; }
+footer.foot p { max-width: 80ch; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .work > div { grid-template-columns: minmax(0, 1fr); }
+  .say-line { flex-direction: column; }
+  .say-line button { border-left: 0; border-top: 2px solid var(--ink); border-radius: 0 0 3px 3px; padding: 12px 18px; }
+}
