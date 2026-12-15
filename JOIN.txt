@@ -20,6 +20,9 @@ nothing and charges nothing: what a reading earns is its place on the record. Sa
 - Each slice reads some 300 MB from Berkeley's public archive, by byte ranges, and keeps none of it on disk.
 - It talks to the archive, to the tracker that keeps the record, {TRACKER}, and to nothing else. Where the machine's
   resolver cannot find the archive's name, it asks dns.google and cloudflare-dns.com for the address.
+- Quilt and the fetch connect to those hosts themselves and go through no proxy. A shell that is kept off the
+  network, or that reaches it only through a proxy that lets some names by, cannot run them: there the person lets
+  these commands reach the network, or runs the loop in a terminal of their own.
 - It writes inside one folder of its own, and a key in `~/.config/quilt` unless `QUILT_HOME` names another place. The
   key signs this machine's readings and holds no money.
 - The loop stops after ten slices unless it is told another number.

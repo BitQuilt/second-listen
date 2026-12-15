@@ -100,7 +100,10 @@ pinned, and the next is held to it. `checks/README.md` says how a search is run 
 slices unless it is told another number, each answer sealed and signed as the program that made it, and its own code
 held to the step the problem names before anything is fetched. Anyone may publish a problem under any name, so the
 loop reads a slice only for a problem owned by the key `MANIFEST.json` names as `owner`, and hands any other back
-unread. A problem carries its cadences, the six recordings of each by name with their sizes and MD5s, so the record
+unread. Whose a problem is it reads from the problem's own body, held to the hash that names the problem
+(`slice/envelope.py`, which `python3 slice/envelope_test.py` holds to canonical JSON as BitQuilt's core writes it):
+Quilt hands a piece with its owner's name where the key has taken one, and a name is no key. A problem carries its
+cadences, the six recordings of each by name with their sizes and MD5s, so the record
 itself says which bytes a slice is and a star published later is read without a new copy of this repository: the
 loop takes the cadence from the tracker, holds it to the hash the problem names it by, and the fetch goes for the
 bytes only to an archive the manifest's `archives` allows. A slice that cannot be read is handed back for another

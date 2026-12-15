@@ -25,11 +25,13 @@ holds its own code to that name, and where they differ it hands the slice back a
 the repository is older or newer than the one the problem asks for.
 
 It reads a slice only for a problem owned by the key MANIFEST.json names as `owner`, since anyone may publish a
-problem under any name: a slice of another key's problem is handed back unread and the loop stops. SECOND_LISTEN_OWNER
-names another key, for a tracker of one's own. A problem carries its cadences, the six recordings of each by name, so
-a star published after this copy was fetched is read without a new copy: the loop asks the tracker for the problem's
-cadences, holds what it is given to the hash the problem names it by, and hands it to the fetch, which goes for the
-bytes only to an archive this copy's own manifest allows.
+problem under any name: a slice of another key's problem is handed back unread and the loop stops. Whose a problem is
+it reads from the problem's own body, which it asks a tracker for and holds to the hash that names the problem
+(envelope.py), since Quilt hands a piece with its owner's name where the key has taken one, and a name is no key.
+SECOND_LISTEN_OWNER names another key, for a tracker of one's own. A problem carries its cadences, the six recordings
+of each by name, so a star published after this copy was fetched is read without a new copy: the loop takes the hash
+of the problem's cadences from that body, holds what a tracker gives to it, and hands it to the fetch, which goes for
+the bytes only to an archive this copy's own manifest allows.
 
 Each answer is sealed (QX-28): Quilt posts its commit, which binds the answer and says nothing of it, and keeps the
 answer until a second machine has committed on the slice, so neither reads the other's answer first. Quilt reveals
@@ -42,6 +44,7 @@ import hashlib
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -106,32 +109,43 @@ def local_manifest():
         return json.load(f)
 
 
-def carried(problem):
+def trackers():
+    return [t.strip().rstrip("/") for t in os.environ.get("QUILT_TRACKERS", "").split(",") if t.strip()]
+
+
+def body_of(problem):
+    """A problem's own body, from the first tracker Quilt is told of that serves one that hashes to the problem's
+    name (envelope.py); None where none does. Its owner is a key's address, and what it carries is named by hash."""
+    sys.path.insert(0, HERE)
+    import envelope
+    import fetch
+
+    for base in trackers():
+        body = envelope.read(base, problem, context=fetch.trusted())
+        if body is not None:
+            return body
+    return None
+
+
+def carried(body):
     """The cadences a problem carries, by name, read from the first tracker Quilt is told of and held to the hash the
-    problem names them by; none where the problem carries none or no tracker gives them."""
-    for base in [t.strip().rstrip("/") for t in os.environ.get("QUILT_TRACKERS", "").split(",") if t.strip()]:
+    problem's body names them by; none where the problem carries none or no tracker gives them."""
+    named = ((body or {}).get("data") or {}).get("cadences")
+    if not named:
+        return {}
+    sys.path.insert(0, HERE)
+    import fetch
+
+    for base in trackers():
         try:
-            sys.path.insert(0, HERE)
-            import fetch
-
-            def get(path):
-                with urllib.request.urlopen(f"{base}/{path}", timeout=30, context=fetch.trusted()) as r:
-                    return r.read()
-
-            named = (json.loads(get(f"p/{problem}")).get("problem", {}).get("data") or {}).get("cadences")
-            if not named:
-                return {}
-            body = get(f"b/{named}")
-            if "sha256:" + hashlib.sha256(body).hexdigest() != named:
+            with urllib.request.urlopen(f"{base}/b/{named}", timeout=30, context=fetch.trusted()) as r:
+                blob = r.read()
+            if "sha256:" + hashlib.sha256(blob).hexdigest() != named:
                 continue
-            return {c["name"]: c for c in json.loads(body)}
+            return {c["name"]: c for c in json.loads(blob)}
         except (OSError, ValueError, KeyError, TypeError):
             continue
     return {}
-
-
-def trackers():
-    return [t.strip().rstrip("/") for t in os.environ.get("QUILT_TRACKERS", "").split(",") if t.strip()]
 
 
 def read_json(url):
@@ -180,13 +194,28 @@ def asked_step(handed):
     return named[0] if len(named) == 1 else None
 
 
+class Stopped(BaseException):
+    """The machine was told to stop: its terminal closed, or the loop was sent a signal to end."""
+
+
+def stopped(*_):
+    raise Stopped()
+
+
 def main(argv):
     """The loop, and then its end whatever stopped it: what this home still holds is revealed, so no reading is
-    lost to a fault, and the board's page for this key is said."""
+    lost to a fault, and the board's page for this key is said. A loop told to stop by a signal ends the same way,
+    where the signal is one a program can answer."""
     exe = argv[0]
     done = [0]
+    code = 1
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), stopped)
     try:
         code = loop(argv, done)
+    except Stopped:
+        print("told to stop; what this machine still holds is revealed first", flush=True)
     finally:
         ok = reveal(exe, "--all") is not None
         where = board(exe)
@@ -240,9 +269,25 @@ def loop(argv, count):
             print(f"the piece handed, {handed.get('name')}, is no slice", flush=True)
             return 1
         cadence, number = m.group(1), int(m.group(2))
-        if owner and str(handed.get("owner", "")).lower() != owner:
+        if handed["problem"] not in known:
+            # The problem's own body, asked for three times where a tracker is slow to give it.
+            body = None
+            for attempt in range(3):
+                body = body_of(handed["problem"])
+                if body is not None:
+                    break
+                time.sleep(10)
+            if body is not None:
+                known[handed["problem"]] = (body, carried(body))
+        body, theirs = known.get(handed["problem"], (None, {}))
+        if owner and body is None:
             quilt(exe, "decline", handed["problem"], handed["piece"], "cannot")
-            print(f"the problem {handed['problem']} is owned by {handed.get('owner')}, not by the key that publishes "
+            print(f"no tracker gave the problem {handed['problem']} as its name holds it, so whose it is could not be "
+                  f"read. Slice {number} was handed back unread.", flush=True)
+            return 1
+        if owner and str(body.get("owner", "")).lower() != owner:
+            quilt(exe, "decline", handed["problem"], handed["piece"], "cannot")
+            print(f"the problem {handed['problem']} is owned by {body.get('owner')}, not by the key that publishes "
                   f"Second Listen's problems, {owner}. Slice {number} was handed back unread.", flush=True)
             return 1
         wants = asked_step(handed)
@@ -252,9 +297,7 @@ def loop(argv, count):
                   f"problem takes {wants}. Slice {number} was handed back unread. Fetch the repository again.",
                   flush=True)
             return 1
-        if handed["problem"] not in known:
-            known[handed["problem"]] = carried(handed["problem"])
-        cadences = {**manifest.get("cadences", {}), **known[handed["problem"]]}
+        cadences = {**manifest.get("cadences", {}), **theirs}
         if cadence not in cadences:
             quilt(exe, "decline", handed["problem"], handed["piece"], "cannot")
             print(f"this copy does not know the cadence {cadence}, and no tracker gave the problem's own. Slice "
