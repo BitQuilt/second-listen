@@ -209,14 +209,15 @@
       return p;
     }
     say(c.read_twice, `of ${count(c.slices)} slices read twice`);
+    // The pairs read blind are always counted, since a pair is blind only where neither reading could see the other.
     if (c.read_twice)
       p.append(
         document.createTextNode(
           c.differ
-            ? `, ${count(c.differ)} of them with readings that differ. `
+            ? `, ${count(c.differ)} of them with readings that differ and ${count(c.blind)} read blind. `
             : c.blind === c.read_twice
               ? ', every pair the same and read blind. '
-              : `, every pair the same, ${count(c.blind)} read blind. `,
+              : `, every pair the same and ${count(c.blind)} of them read blind. `,
         ),
       );
     else p.append(document.createTextNode('. '));
@@ -282,7 +283,7 @@
         tall: opts.tall,
         mine,
         resting:
-          'A bar is a slice, about 3 MHz of the band. Its height is how many narrow lines the search found there. Nearly all of them are ours: phones, radar, satellites.',
+          'A bar is a slice, about 3 MHz of the band. Its height is how many narrow lines the search found there. The names under the band are the transmitters of ours that send there, phones, radar and satellites, and the one stretch kept quiet.',
       });
     }
   }
@@ -335,6 +336,32 @@
   let last = null;
   let width = 0;
 
+  /* Whose readings the record holds now, as a sentence or two. The maintainers' keys are the ones the page names
+     under "Who runs it", by the links there. The summary lists the two hundred keys with the most work, so where it
+     may have left one out the sentence stays as the page wrote it. */
+  function drawWhose(s) {
+    const p = document.getElementById('whose');
+    if (!p || s.keys.length >= 200) return;
+    const ours = new Set();
+    for (const a of document.querySelectorAll('#who a[href*="key="]'))
+      ours.add((new URL(a.href).searchParams.get('key') || '').toLowerCase());
+    const t = s.totals;
+    let mine = 0;
+    let others = 0;
+    for (const k of s.keys) {
+      if (ours.has(k.key.toLowerCase())) mine += k.slices;
+      else if (k.slices) others++;
+    }
+    const held = `It holds ${plural(t.readings, 'reading', 'readings')} now, of ${plural(t.read_twice + t.read_once, 'slice', 'slices')}`;
+    if (!t.readings) p.textContent = 'It holds no reading yet.';
+    else if (mine === t.readings)
+      p.textContent = `${held}, all from the maintainers' own keys. No volunteer's machine has a reading on it yet.`;
+    else if (!mine)
+      p.textContent = `${held}, from ${plural(others, 'key', 'keys')}, none of them the maintainers' own.`;
+    else
+      p.textContent = `${held}: ${count(mine)} from the maintainers' own keys and ${count(t.readings - mine)} from ${plural(others, 'other key', 'other keys')}.`;
+  }
+
   /* The home page: the stars, and the line to hand an agent only while there is a star to read. */
   function drawHome(s) {
     const open = s.stars.length > 0;
@@ -342,6 +369,10 @@
     document.getElementById('closed').hidden = open;
     starsHost.hidden = !open;
     if (open) drawStars(starsHost, s, { tall: false });
+    drawWhose(s);
+    // The sentence that says the problem of better searches is not published goes once it is.
+    const closed = document.getElementById('searches-closed');
+    if (closed) closed.hidden = Boolean(s.searches);
   }
 
   /* The key a volunteer's own link names, as `?key=0x...`: its slices are underlined and counted. */
@@ -356,13 +387,13 @@
       const looks = k && k.looks ? ' and taken ' + plural(k.looks, 'closer look', 'closer looks') : '';
       mine.hidden = false;
       mine.textContent = k
-        ? `The key ${shortKey(k.key)} has read ${plural(k.slices, 'slice', 'slices')}${looks}. Its slices are underlined below. A reading still sealed shows once its partner has committed.`
-        : `The key ${shortKey(mineKey)} has no reading opened on the record yet. A sealed reading shows once a second machine has committed on its slice.`;
+        ? `The key ${shortKey(k.key)} has read ${plural(k.slices, 'slice', 'slices')}${looks}. Its slices are underlined below. A reading still sealed shows once it is opened.`
+        : `The key ${shortKey(mineKey)} has no reading opened on the record yet. A sealed reading shows once it is opened: when a second machine has committed on its slice, or when its own machine's wait ends.`;
     }
     const t = s.totals;
     const totals = document.getElementById('totals');
     totals.textContent = t.readings
-      ? `${plural(t.readings, 'reading', 'readings')} kept, from ${plural(t.keys, 'key', 'keys')}. ${plural(t.read_twice, 'slice', 'slices')} of ${count(t.slices)} read twice, across ${plural(t.stars, 'star', 'stars')}. ${plural(t.events, 'event', 'events')}.`
+      ? `${plural(t.readings, 'reading', 'readings')} kept, from ${plural(t.keys, 'key', 'keys')}. ${plural(t.read_twice, 'slice', 'slices')} of ${count(t.slices)} read twice, across ${plural(t.stars, 'star', 'stars')}${t.read_twice ? `, ${count(t.blind)} of those pairs blind` : ''}. ${plural(t.events, 'event', 'events')}.`
       : 'No reading is on the record yet.';
     const events = document.getElementById('events');
     events.replaceChildren();

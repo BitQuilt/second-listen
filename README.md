@@ -46,10 +46,15 @@ blinking line found again. The slice step asks how wide a curved or blinking hit
 sixty-four channels wide than in its search's own sum is a burst and no line, counted wide and left out, and no hit
 is found again in one. `python3 slice/wide_test.py` tries that rule on bursts planted in noise. Read again with the
 step as it now stands, the first whole cadence has 1,738 of its 32,723 hits counted wide, in the bands of satellite
-phones, navigation satellites and aircraft transponders, and one event in place of three.
+phones, navigation satellites and aircraft transponders, and one event in place of three. The first whole cadence,
+wherever this page names it, is the maintainers' own run before the opening: its readings are not on the public
+record, which held six readings of three slices on 19 December 2026, so its numbers cannot be checked there.
 
-    pip install numpy scipy h5py hdf5plugin certifi
+    pip install "numpy>=2" scipy h5py hdf5plugin certifi
     python3 slice/run.py hip17147-a 168
+
+The first line asks for numpy 2 or later because numpy 1 gives these searches different values than numpy 2 does,
+and two machines that read the same bytes are to give the same answer.
 
 ## The archive
 
