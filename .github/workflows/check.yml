@@ -1,0 +1,84 @@
+# The public check: on every push and pull request, the slice step's known answers on four kinds of machine.
+#
+# Two machines' readings of a slice stand beside each other only where the two compute the same numbers. Each job
+# here installs the numerical stack, names the code, and holds the step to its known answers (known/README.md):
+# every sum it makes over the recordings kept in the repository, the Voyager 1 spacecraft's carrier, and the tests of
+# the slice step, the closer look, the reduction, the judgment and the reading. Nothing is read from the archive or
+# from any tracker. A job that is red on a push that changed no code says that machine's numbers are not the others'.
+#
+# Eight jobs pin numpy and scipy to the versions the known answers were written with. The ninth takes the newest of
+# both, which is what a machine that joins today installs, so a release that changes the numbers shows here first.
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The name of the code that makes an answer, as `python slice/run.py --step` prints it. A change to the fetch, the
+  # step across the cadence or a search is a new step: this line and known/digests.json change with it.
+  STEP: sha256:b6228e77f4ca3b0e5f46267bf1bdf6d14de28d229c94d881e23ca83f11083cd2
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  known:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}, ${{ matrix.stack }}
+    runs-on: ${{ matrix.os }}
+    # The whole job took some seven minutes on a laptop when this was written, five of them one test of the judgment.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # x86-64 Linux, arm64 Linux, arm64 macOS and x86-64 Windows.
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        python: ["3.11", "3.13"]
+        stack: ["numpy==2.4.6 scipy==1.17.1"]
+        include:
+          - os: ubuntu-latest
+            python: "3.13"
+            stack: "numpy scipy"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the numerical stack
+        run: python -m pip install ${{ matrix.stack }} h5py hdf5plugin certifi
+      - name: What this machine is
+        run: >
+          python -c "import platform, numpy, scipy, h5py, hdf5plugin;
+          print(platform.platform(), platform.machine(), 'Python', platform.python_version(),
+          'numpy', numpy.__version__, 'scipy', scipy.__version__, 'h5py', h5py.__version__,
+          'hdf5plugin', hdf5plugin.version)"
+      - name: The step's name
+        run: |
+          got="$(python slice/run.py --step | tr -d '\r')"
+          echo "this copy's step: $got"
+          echo "the step expected: $STEP"
+          test "$got" = "$STEP"
+      - name: Every value the step computes, against the known answers
+        run: python known/digest.py --check
+      - name: Voyager 1's carrier
+        run: python known/voyager_test.py
+      - name: The envelope
+        run: python slice/envelope_test.py
+      - name: A line that has not moved
+        run: python slice/still_test.py
+      - name: A burst wider than a line
+        run: python slice/wide_test.py
+      - name: Planted lines kept as events
+        run: python slice/kept_test.py
+      - name: The track of a closer look
+        run: python look/track_test.py
+      - name: The reduction, the judgment and the reading
+        run: python known/all.py
