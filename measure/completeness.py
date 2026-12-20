@@ -5,10 +5,35 @@ that are full of interference, and in real slices.
     python3 measure/completeness.py --windows               the eleven windows of real recordings in checks/real
     python3 measure/completeness.py --slice 186             a real slice, read as slice/fetch.py reads one
     python3 measure/completeness.py --summary               the table as kept, printed again
+    python3 measure/completeness.py --take FILE             the sets a run kept in another file, added to this one
 
 Any of the first three may be given together. Each adds its sets to measure/completeness.json, or to the file
 --out names, and prints the summary. --rounds N changes how many rounds a set is given. A slice is read through
 SECOND_LISTEN_ARCHIVE or from the archive itself, some 300 MB: it is asked for by name and never by default.
+
+How to read a count. Every count is printed with its exact 95% interval, measure/exact.py's: 3 of 3 says no more
+than that over 29% are recovered, and 0 of 3 that under 71% are. The interval is the count's alone: lines of one
+slice share its interference, so the truth is wider. Three kinds of data are measured and each has its own tables:
+the noise, the windows, and each slice by itself. They are different populations and are never added into one
+number. A table beside each, `slow`, takes the drifts up to SLOW Hz/s together for each strength, since the cells
+are small; it is the one place two cells are added, and the cells stay beside it.
+
+What each kind of data is.
+    noise     checks/noise.h5, a recording at 8.4 GHz (its first channel is at 8421.39 MHz and a channel is 2.794
+              Hz wide), not this receiver's band. The review of 19 December 2026 found about 52 separate samples
+              in one of its time samples where the HIP 17147 slices have 91 to 98, and a more lopsided scatter.
+              Its table stands in strengths and says nothing in watts.
+    windows   eleven windows of HIP 17147's first cadence, cut where the interference is thickest and around the
+              events the slice step found (tools/searches.py). Nine of the eleven held 47 hits or more before any
+              planting. They say what the step does there and are not a sample of the band.
+    slices    whole slices of HIP 17147's first cadence, 1.1 to 1.9 GHz, each named with its number.
+measure/limits.py's watts are for the slices of HIP 17147 alone.
+
+How good a strength is. The noise a strength is counted in is reduce/inject.py's: 1.4826 times the median absolute
+deviation of the 2,000 channels either side, a time sample at a time. The review of 19 December 2026 set a planted
+10 against the scatter of a scan's sums with the band's slope taken out. In two quiet windows it stood at 9.93 and
+9.96. In two windows full of interference it stood at 8.9 and 11.2. So a strength is good to about 1% in quiet data
+and to about 12% either way in the windows. No test here holds those four numbers: they are the review's.
 
 The step measured is the live one, imported and not edited: slice/cadence.py's `searched` for each scan and
 `judged` over the six, which is all `events(scans, heads)` does. Lines of reduce/inject.py's ladder, six strengths by
@@ -65,9 +90,11 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
+sys.path.insert(0, HERE)
 for folder in ("slice", "reduce", "checks"):
     sys.path.insert(0, os.path.join(ROOT, folder))
 import cadence  # noqa: E402
+import exact  # noqa: E402
 import inject  # noqa: E402
 import kept_test  # noqa: E402
 import plant  # noqa: E402
@@ -78,7 +105,20 @@ AROUND = 700  # channels either side of a line's whole track that its hits are c
 EDGE = 2200  # channels from a window's ends that no line begins in
 WINDOW = 16384  # channels of a window cut from a slice about a line
 DRIFT_WITHIN = 0.05  # Hz/s between a line's drift and its event's for the event to have the line's drift
+SLOW = 0.2  # Hz/s: the drifts up to this are taken together in the table `slow`
 ROUNDS = {"noise": 10, "windows": 16, "slices": 3}
+NOISE_IS = ("checks/noise.h5: a recording at 8.4 GHz, its first channel at 8421.39 MHz and a channel 2.794 Hz wide. "
+            "It is not this receiver's band, and its table says nothing in watts.")
+WINDOWS_ARE = ("eleven windows of HIP 17147's first cadence, cut where the interference is thickest and around the "
+               "events the slice step found: what the step does there, and no sample of the band")
+STRENGTH_GOOD_TO = ("about 1% in quiet data and about 12% either way in the windows full of interference, by the "
+                    "review of 19 December 2026: a planted 10 stood at 9.93 and 9.96 against the slope-free scatter "
+                    "of a scan's sums in two quiet windows, and at 8.9 and 11.2 in two windows full of interference")
+WATTS_APPLY_TO = "the slices of HIP 17147 alone: measure/limits.py reads no other table"
+INTERVALS_ARE = ("exact 95% intervals (Clopper-Pearson) of the share recovered, measure/exact.py's, for the count "
+                 "alone: lines of one slice share its interference, so the truth is wider")
+NEVER_POOLED = ("the noise, the windows and each slice are different populations: each has its own tables and no "
+                "number here adds two of them")
 FATES = ("still", "wide", "off_target_too", "not_again")
 OUT = os.path.join(HERE, "completeness.json")
 
@@ -271,6 +311,7 @@ def table(lines):
                     fates[r["fate"]] = fates.get(r["fate"], 0) + 1
             out.append({"strength": strength, "drift_hz_s": drift, "planted": len(cell),
                         "recovered": sum(r["recovered"] for r in cell),
+                        "interval_95": exact.interval(sum(r["recovered"] for r in cell), len(cell)),
                         "with_its_drift": sum(bool(r.get("with_its_drift")) for r in cell),
                         "set_aside": sum(not r["counted"] and r["strength"] == strength
                                          and abs(abs(r["drift_hz_s"]) - drift) < 0.01 for r in lines),
@@ -278,17 +319,34 @@ def table(lines):
     return out
 
 
-def tables(sets):
-    """A table for each group taken together, and one for each slice."""
+def slow_of(rows):
+    """A table's cells with the drifts up to SLOW taken together: planted and recovered for each strength, with
+    the interval of the share. The one place two cells are added, and never two kinds of data."""
+    out = []
+    for strength in inject.STRENGTHS:
+        cells = [r for r in rows if r["strength"] == strength and r["drift_hz_s"] <= SLOW]
+        planted, recovered = sum(r["planted"] for r in cells), sum(r["recovered"] for r in cells)
+        out.append({"strength": strength, "drifts_up_to_hz_s": SLOW, "planted": planted, "recovered": recovered,
+                    "interval_95": exact.interval(recovered, planted)})
+    return out
+
+
+def grouped(sets):
+    """The lines of each group taken together, and of each slice by itself: never two kinds of data as one."""
     out = {}
     for group in ("noise", "windows"):
         lines = [r for s in sets.values() if s["group"] == group for r in s["lines"]]
         if lines:
-            out[group] = table(lines)
+            out[group] = lines
     for name, s in sets.items():
         if s["group"] == "slices":
-            out[name] = table(s["lines"])
+            out[name] = s["lines"]
     return out
+
+
+def tables(sets):
+    """A table for each group taken together, and one for each slice."""
+    return {name: table(lines) for name, lines in grouped(sets).items()}
 
 
 def summary(kept):
@@ -296,12 +354,15 @@ def summary(kept):
     the lines not recovered, and what the planting changed elsewhere."""
     text = []
     for name, rows in kept["tables"].items():
-        text.append(f"{name}: recovered / planted, strength down, drift in Hz/s across")
-        text.append("  strength " + "".join(f"{d:>10}" for d in inject.DRIFTS_HZ_S))
+        text.append(f"{name}: recovered / planted (95% interval of the share), strength down, drift in Hz/s "
+                    "across")
+        text.append("  strength " + "".join(f"{d:>22}" for d in inject.DRIFTS_HZ_S))
         for strength in inject.STRENGTHS:
             cells = [r for r in rows if r["strength"] == strength]
-            text.append(f"  {strength:>8g} " + "".join(f"{str(r['recovered']) + '/' + str(r['planted']):>10}"
+            text.append(f"  {strength:>8g} " + "".join(f"{exact.said(r['recovered'], r['planted']):>22}"
                                                         for r in cells))
+        text.append(f"  drifts up to {SLOW} Hz/s together: " + "; ".join(
+            f"{r['strength']:g}: {exact.said(r['recovered'], r['planted'])}" for r in slow_of(rows)))
         fates = {}
         for r in rows:
             for f, k in r["not_recovered"].items():
@@ -314,12 +375,15 @@ def summary(kept):
             for n, s in kept["sets"].items():
                 if s["group"] == name:
                     counted = [r for r in s["lines"] if r["counted"]]
-                    text.append(f"    {n}: {sum(r['recovered'] for r in counted)}/{len(counted)}, with "
+                    text.append(f"    {n}: {exact.said(sum(r['recovered'] for r in counted), len(counted))}, with "
                                 f"{s['before']['hits']} hits and {s['events_before']} events before the planting")
         text.append(f"  with its drift: {sum(r['with_its_drift'] for r in rows)} of "
                     f"{sum(r['recovered'] for r in rows)} recovered; real events lost: "
                     f"{sum(s['real_events_lost'] for s in sets)}; events elsewhere: "
                     f"{sum(s['events_elsewhere'] for s in sets)}")
+    text.append("The noise, the windows and each slice are different populations: no two are added. The noise is an "
+                "8.4 GHz recording, not this receiver's band. A strength is good to about 1% in quiet data and about "
+                "12% in the windows. An interval is the count's alone.")
     return "\n".join(text)
 
 
@@ -331,9 +395,13 @@ def main(argv):
     p.add_argument("--cadence", default="hip17147-a")
     p.add_argument("--rounds", type=int)
     p.add_argument("--summary", action="store_true")
+    p.add_argument("--take", action="append", default=[])
     p.add_argument("--out", default=OUT)
     a = p.parse_args(argv)
     kept = json.load(open(a.out)) if os.path.exists(a.out) else {"sets": {}}
+    for file in a.take:
+        with open(file) as f:
+            kept["sets"].update(json.load(f)["sets"])
 
     def say(text):
         sys.stderr.write(text + "\n")
@@ -352,9 +420,14 @@ def main(argv):
                 "see measure/completeness.py.",
         "step": step_file.step(), "numpy": np.__version__,
         "strength_is": "the sum over a scan, in units of its noise, of a line that stayed in one channel",
+        "strength_is_good_to": STRENGTH_GOOD_TO,
         "recovered_is": f"a new event within {PAD} channels of where the line runs in the first scan on the target",
-        "tables": tables(kept["sets"]), "sets": kept["sets"]}
-    if a.noise or a.windows or a.slice:
+        "noise_is": NOISE_IS, "windows_are": WINDOWS_ARE, "watts_apply_to": WATTS_APPLY_TO,
+        "intervals_are": INTERVALS_ARE, "never_pooled": NEVER_POOLED,
+        "tables": tables(kept["sets"]),
+        "slow": {name: slow_of(rows) for name, rows in tables(kept["sets"]).items()},
+        "sets": kept["sets"]}
+    if a.noise or a.windows or a.slice or a.take:
         with open(a.out, "w") as f:
             json.dump(kept, f, indent=1)
     print(summary(kept))
