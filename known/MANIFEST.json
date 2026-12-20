@@ -1,0 +1,20 @@
+{
+ "what": "A window of a real recording with a real transmitter in it, which the searches are held to finding: known/voyager_test.py.",
+ "window": {
+  "file": "known/voyager.h5",
+  "what": "Sixteen time samples by 16,384 channels of the recording, unchanged, with the Voyager 1 spacecraft's carrier crossing the middle and its two sidebands near the edges.",
+  "bytes": 790440,
+  "sha256": "sha256:4bf64d114bac0fabe8ddb7065bac571aede49b43033dc1ba11e8e08f27923c66",
+  "samples_sha256": "sha256:e3e1ceb842549b2156eb4fae4adfed3df8d605408c176440b45a544cac6e7a7b",
+  "recording": "Voyager1.single_coarse.fine_res.h5",
+  "recording_sha256": "sha256:c9a9a54f4140e3754ffb2455fae4eeb2eb70c8207123116ee953e4fce15c36ac",
+  "from": "http://blpd0.ssl.berkeley.edu/Voyager_data/Voyager1.single_coarse.fine_res.h5",
+  "first_channel": 739736,
+  "channels": 16384,
+  "time_samples": 16,
+  "fch1": 8419.319918844849,
+  "foff": -2.7939677238464355e-06,
+  "tsamp": 18.253611008,
+  "tstart": 57650.78209490741
+ }
+}

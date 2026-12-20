@@ -16,6 +16,13 @@ The schema names the one step whose answers the problem takes: the name `slice/r
 tree, as the answer's `step`. The door holds an answer to the schema, so a reading made by other code is refused
 there. A better search changes the step, and the pattern written from that tree is the problem's next version, which
 asks for every slice again.
+
+    python3 tools/pattern.py --reading <cadence> [<cadence> ...] [--first N] [--count N] > pattern.json
+
+writes the pattern of a problem whose slices are read the new way, by reading.py: read once, reduced once to a small
+product kept by its hash, and judged from the product. Its schema names the one reduction whose products the problem
+takes, as the answer's `reduce`, so a reading made by another reduction is refused at the door. READING_SCHEMA says
+why it names the one judge too. Without --reading the output is what it was, byte for byte.
 """
 import json
 import os
@@ -56,6 +63,71 @@ SCHEMA = {
         "not_again": {"type": "integer"},
     },
 }
+READING_BRIEF = (
+    "Slice {s.number} of the cadence {s.cadence}: the six scans the Green Bank Telescope took for Breakthrough Listen "
+    "on {s.date}, three on the star {s.target} and three on other stars, each cut to the same run of fine channels, "
+    "from {s.top} down to {s.bottom} MHz. In a clone of Second Listen's repository, run python3 reading.py "
+    "{s.cadence} {s.number}, which first shows that this machine's numbers are every other machine's, then reads only "
+    "this slice from the archive, some 300 MB, reduces it to a product of at most a megabyte and judges the product, "
+    "and hand back the one line of JSON it prints, as it was printed. The answer names the slice by the hash of its "
+    "samples, the bytes of the archive it was read from by its source, and what was found in it by its product. It "
+    "names the reduction that made the product, which is the one reduction this problem takes products from, and the "
+    "judge that read it. Each slice is read on two machines of unrelated keys, and both readings are kept."
+)
+# The schema of a reading made by reading.py. A name is `sha256:` and sixty-four hex characters, 71 in all.
+#
+# `reduce` is fixed: a product is what one reduction makes of a slice, and two products stand beside each other only
+# where the same reduction made both, so the door refuses a reading made by any other.
+#
+# `judge` is fixed too. The events and the counts of a reading are one judge's word on its product, and two readings
+# of a slice are compared field by field, so both are to be the same judge's: with the judge left open, a reading by
+# a changed judge would be taken at the door and stand beside an honest one as a reading that differs. Fixing it
+# costs a later judge nothing. A later judge is no new reading and no new version of the problem: it is run over the
+# products already kept, each named by a reading's `product`, and what it says is published beside the record. A
+# pattern written from a tree with a later judge is another schema, so other pieces, and would ask for every slice
+# again: write a problem's next version only for a new reduction.
+#
+# No number carries a tolerance: two machines that pass the self test make the same product, so every field is the
+# same on both, and `agree` is every field.
+#
+# `crowded` and `unjudged` are what a slice too full for its product leaves unsaid: the places that can never be
+# events whose fate is not told apart, and the places that could have been events and were not judged. A reading
+# whose `unjudged` is not 0 says itself that it may hold fewer events than the slice does.
+READING_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["reduce", "judge", "samples", "source", "product", "events", "frequencies_mhz", "drifts_hz_s",
+                 "kinds", "hits", "still", "wide", "off_target", "not_again", "crowded", "unjudged", "planted",
+                 "planted_found", "planted_faint", "planted_still", "planted_wide", "planted_off_target",
+                 "planted_not_again", "planted_crowded", "planted_unjudged"],
+    "properties": {
+        "reduce": {"enum": ["<the reduction of this tree>"]},
+        "judge": {"enum": ["<the judge of this tree>"]},
+        "samples": {"type": "string", "minLength": 71, "maxLength": 71},
+        "source": {"type": "string", "minLength": 71, "maxLength": 71},
+        "product": {"type": "string", "minLength": 71, "maxLength": 71},
+        "events": {"type": "integer"},
+        "frequencies_mhz": {"type": "array", "maxItems": 50, "items": {"type": "number"}},
+        "drifts_hz_s": {"type": "array", "maxItems": 50, "items": {"type": "number"}},
+        "kinds": {"type": "array", "maxItems": 50, "items": {"enum": ["steady", "curved", "blinking"]}},
+        "hits": {"type": "integer"},
+        "still": {"type": "integer"},
+        "wide": {"type": "integer"},
+        "off_target": {"type": "integer"},
+        "not_again": {"type": "integer"},
+        "crowded": {"type": "integer"},
+        "unjudged": {"type": "integer"},
+        "planted": {"type": "integer"},
+        "planted_found": {"type": "array", "maxItems": 6, "items": {"type": "integer"}},
+        "planted_faint": {"type": "integer"},
+        "planted_still": {"type": "integer"},
+        "planted_wide": {"type": "integer"},
+        "planted_off_target": {"type": "integer"},
+        "planted_not_again": {"type": "integer"},
+        "planted_crowded": {"type": "integer"},
+        "planted_unjudged": {"type": "integer"},
+    },
+}
 MONTHS = "January February March April May June July August September October November December".split()
 
 
@@ -74,6 +146,20 @@ def date(mjd):
     return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
 
 
+def reading_schema(names=None):
+    """The schema of a reading with the two names filled in: the ones handed in, {"reduce": ..., "judge": ...}, or
+    the names of the code in this tree, which loads the reduction and the judge."""
+    if names is None:
+        sys.path.insert(0, os.path.join(HERE, ".."))
+        import reading
+
+        names = reading.names()
+    schema = json.loads(json.dumps(READING_SCHEMA))
+    schema["properties"]["reduce"]["enum"] = [names["reduce"]]
+    schema["properties"]["judge"]["enum"] = [names["judge"]]
+    return schema
+
+
 def main(args):
     first = int(args[args.index("--first") + 1]) if "--first" in args else 0
     count = int(args[args.index("--count") + 1]) if "--count" in args else None
@@ -90,8 +176,13 @@ def main(args):
     one = m["cadences"][names[0]]
     label = (f"{one['target'].replace('HIP', 'HIP ')}, recorded {date(one['scans'][0]['mjd'])}" if len(names) == 1
              else f"{len(names)} cadences")
-    schema = json.loads(json.dumps(SCHEMA))
-    schema["properties"]["step"]["enum"] = [run.step()]
+    if "--reading" in args:
+        brief, schema = READING_BRIEF, reading_schema()
+        agree = list(schema["required"])
+    else:
+        brief, schema = BRIEF, json.loads(json.dumps(SCHEMA))
+        schema["properties"]["step"]["enum"] = [run.step()]
+        agree = ["samples", "events", "frequencies_mhz", "drifts_hz_s", "kinds"]
     return {
         "title": f"Second Listen: {label}, searched again slice by slice",
         "done_when": "Every slice here has been searched on two machines of unrelated keys, and both readings of each are kept on the record.",
@@ -100,8 +191,7 @@ def main(args):
         "settings": {"challenge_window_h": 48, "lease_h": 2, "endgame_at": 1, "budget": len(rows), "patch_max": 0},
         "data": {"slices": rows, "cadences": [{"name": name, **m["cadences"][name]} for name in names]},
         "pieces": {"slice/*": {"count": len(rows), "verifier": "record:2", "requires": ["shell"], "data": {"s": "slices"},
-                               "brief": BRIEF, "schema": schema,
-                               "agree": ["samples", "events", "frequencies_mhz", "drifts_hz_s", "kinds"]}},
+                               "brief": brief, "schema": schema, "agree": agree}},
     }
 
 

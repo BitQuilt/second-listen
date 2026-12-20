@@ -10,7 +10,8 @@ from the archive. It prints a line when a slice is handed over, when it is read 
 log that has gone a few minutes without a line is a slice being searched. An answer always goes back to the piece
 it was asked for, so a reading cannot land on another slice. An answer the tracker refuses, because the slice's
 readings are in from other machines, is said and the loop goes on to the next slice; a tracker that does not answer
-is asked again each half minute for up to ten minutes, so the loop rides out a restart.
+is asked again each half minute for up to ten minutes, so the loop rides out a restart. What a tracker serves
+is read within a bound and from the tracker alone, as envelope.py says: a redirect is followed nowhere.
 
 With --partner the loop reads only a slice another machine has read or sealed and that still wants its second
 reading, and waits where there is none: it is how a machine that is always on, as the maintainers' is, gives each
@@ -26,6 +27,32 @@ QUILT_MODEL is set to second-listen/slice-step for what it posts, and the record
 A problem of slices takes answers from one step alone, the code its schema names. Before a slice is fetched the loop
 holds its own code to that name, and where they differ it hands the slice back and stops, saying so: this copy of
 the repository is older or newer than the one the problem asks for.
+
+A problem may ask for the new reading instead: its schema then names a reduction, as the field `reduce`, and
+may name a judge. The loop reads that from the problem's own body, holds this copy's reduction and judge to the
+names before a slice is fetched, as it holds its step, and makes the answer with reading.py at the repository's
+root. Before the first slice of such a problem is read, the loop runs reading.py's self test, once a run: a machine
+whose numbers are not the others' hands back the slice in hand, says the self test's sentence and stops, and a
+partner, which holds no slice, stops the same way.
+
+That answer names two blobs, the slice's product and its source, by the hash of their bytes. The loop puts each at
+every tracker Quilt is told of (PUT <tracker>/b/<hash>), reads it back from the first tracker that gives it, holds
+it to its name, and only then seals the answer. So no answer is sealed whose product no tracker Quilt is told of
+gives; with several trackers one that keeps it is enough, and Quilt may post the answer to another of them. A
+tracker that answers a put with 400, 404 or 413 has refused the blob and is not asked again. One that does not
+answer, or answers anything else, a 408, a 429 or a 502 among them, is asked again each half minute for up to ten
+minutes, as Quilt is. A blob no tracker gives back is said, with each tracker's word, and the slice is handed back
+as one that could not be read is.
+
+Before the first put the loop keeps the answer and its two blobs in a folder of their own under Quilt's home,
+<QUILT_HOME>/second-listen/kept/, where the home is QUILT_HOME or, as Quilt finds it, quilt under XDG_CONFIG_HOME
+or ~/.config. A loop handed a slice it has kept, by the same code and the same cadence, puts the kept blobs and
+seals the kept answer without reading the slice again, so a reading whose blobs could not be put is not lost. The
+folder is removed once the answer is sealed, the door refuses it, or a partner finds the slice taken; a blob the
+trackers refuse stays kept, so the slice is not read again for the same refusal.
+
+A problem whose schema names no reduction is read as before, by the slice step: nothing of the new reading is
+loaded for it, and nothing is kept.
 
 It reads a slice only for a problem owned by the key MANIFEST.json names as `owner`, since anyone may publish a
 problem under any name: a slice of another key's problem is handed back unread and the loop stops. Whose a problem is
@@ -49,17 +76,20 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import envelope  # noqa: E402
 import run  # noqa: E402
 
-ASKS = re.compile(r"slice/run\.py (\S+) (\d+)")
+ASKS = re.compile(r"(?:slice/run|reading)\.py (\S+) (\d+)")
 
 
 PASSING = ("ECONNREFUSED", "fetch failed", "timed out", "No answer", "no resolver answered", "socket hang up")
@@ -70,6 +100,11 @@ MOST = 10
 PAIR = 5
 # The minutes a partner leaves alone a slice it could not read.
 LEFT = 30
+# The most bytes read of a problem's state or of a search: a state lists every piece with each of its readings, so it
+# outgrows a blob's bound. EXPANDED_MAX in BitQuilt's tracker, the most a problem's pieces come to laid out.
+STATE_MOST = 32 * 1024 * 1024
+# What a tracker answers a put with where it refuses the blob. Any other error is a tracker that has not answered.
+REFUSES = (400, 404, 413)
 
 
 def quilt(exe, *args, timeout=900):
@@ -126,7 +161,6 @@ def body_of(problem):
     """A problem's own body, from the first tracker Quilt is told of that serves one that hashes to the problem's
     name (envelope.py); None where none does. Its owner is a key's address, and what it carries is named by hash."""
     sys.path.insert(0, HERE)
-    import envelope
     import fetch
 
     for base in trackers():
@@ -136,16 +170,15 @@ def body_of(problem):
     return None
 
 
-def blob_of(named):
+def blob_of(named, most=envelope.MOST):
     """A blob's bytes from the first tracker Quilt is told of that gives the bytes its hash names; None where none
-    does."""
+    does. At most `most` bytes are taken from a tracker, and one that gives more or redirects gives nothing."""
     sys.path.insert(0, HERE)
     import fetch
 
     for base in trackers():
         try:
-            with urllib.request.urlopen(f"{base}/b/{named}", timeout=30, context=fetch.trusted()) as r:
-                blob = r.read()
+            blob = envelope.taken(f"{base}/b/{named}", context=fetch.trusted(), most=most)
             if "sha256:" + hashlib.sha256(blob).hexdigest() == named:
                 return blob
         except (OSError, ValueError):
@@ -165,8 +198,9 @@ def carried(body):
 
 def asked_of(body, name):
     """What a piece asks, read from the problem's own body and the rows it carries, with no word from Quilt: the
-    cadence, the slice's number, and the one step its schema takes. Piece n of a family takes row n of the list the
-    family names, as BitQuilt's core lays a family out. None where the body has no such slice."""
+    cadence, the slice's number, the one step its schema takes, and the names of the new reading where it asks for
+    that (`asked_new`). Piece n of a family takes row n of the list the family names, as BitQuilt's core lays a
+    family out. None where the body has no such slice."""
     family, _, n = name.rpartition("/")
     try:
         made = body["pieces"][f"{family}/*"]
@@ -174,17 +208,17 @@ def asked_of(body, name):
         if int(n) < 1:
             return None
         row = rows[int(n) - 1]
-        return str(row["cadence"]), int(row["number"]), asked_step(made)
+        return str(row["cadence"]), int(row["number"]), asked_step(made), asked_new(made)
     except (KeyError, ValueError, TypeError, IndexError, StopIteration):
         return None
 
 
 def read_json(url):
+    """What a tracker lists, as JSON: a problem's state or a search, within its bound and with no redirect."""
     sys.path.insert(0, HERE)
     import fetch
 
-    with urllib.request.urlopen(url, timeout=30, context=fetch.trusted()) as r:
-        return json.loads(r.read())
+    return json.loads(envelope.taken(url, context=fetch.trusted(), most=STATE_MOST))
 
 
 def waits_for_partner(exe, problem, owner):
@@ -219,10 +253,235 @@ def waits_for_partner(exe, problem, owner):
     return problem, []
 
 
+def asked_name(handed, field):
+    """The one name a slice's schema takes in a field of the answer, or None where it names none or several."""
+    named = (((handed.get("schema") or {}).get("properties") or {}).get(field) or {}).get("enum") or []
+    return named[0] if len(named) == 1 else None
+
+
 def asked_step(handed):
     """The one step a slice's schema takes answers from, or None where it names none."""
-    named = (((handed.get("schema") or {}).get("properties") or {}).get("step") or {}).get("enum") or []
-    return named[0] if len(named) == 1 else None
+    return asked_name(handed, "step")
+
+
+# The new reading: a problem whose schema names a reduction is read by reading.py, and its two blobs are put first.
+NEW = ("reduce", "judge")
+BLOBS = ("product", "source")
+
+
+def made_in(body, name):
+    """A piece as the problem's own body makes it: its family's entry, or its own; nothing where the body has
+    neither."""
+    pieces = (body or {}).get("pieces") or {}
+    made = pieces.get(name.rpartition("/")[0] + "/*") or pieces.get(name)
+    return made if isinstance(made, dict) else {}
+
+
+def asked_new(made):
+    """The names a piece of the new reading takes answers by: the one reduction its schema names and, where it names
+    one, the judge. None where the schema names no reduction, which is a problem read by the slice step."""
+    names = {field: asked_name(made, field) for field in NEW}
+    return {f: n for f, n in names.items() if n} if names["reduce"] else None
+
+
+def differs(new):
+    """What to say where this copy is not the one a problem of the new reading asks for, or None where it is: its
+    reduction and its judge by name, as reading.py loaded them, held to the names the problem takes."""
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    try:
+        import reading
+
+        own = reading.names()
+    except (Exception, SystemExit) as e:
+        return f"this copy of the repository cannot make the reading the problem asks for: {str(e)[:300]}"
+    for field, word in (("reduce", "reduction"), ("judge", "judge")):
+        if new.get(field) and new[field] != own[field]:
+            return (f"this copy of the repository is not the one the problem asks for: its {word} is {own[field]} "
+                    f"and the problem takes {new[field]}. Fetch the repository again.")
+    return None
+
+
+# What reading.py's self test said on this machine, this run: None before it is run, then (passed, its sentence).
+TESTED = None
+
+
+def untested(say=None):
+    """What to say where this machine's numbers are not the others', or None where they are. It is reading.py's self
+    test, run once a run whatever it says, before any slice of the new reading is read, so a machine that fails it
+    reads nothing and takes no second slice. Where it passes, reading.py is told, and does not run it again."""
+    global TESTED
+    if TESTED is None:
+        sys.path.insert(0, os.path.join(HERE, ".."))
+        try:
+            import reading
+
+            if say:
+                say("checking that this machine's numbers are the others' before a slice is read: the self test "
+                    "reduces two kept windows, about half a minute")
+            passed = reading.selftest()
+            if getattr(reading, "TESTED_HERE", passed) is None:
+                reading.TESTED_HERE = passed
+            if say:
+                say(f"this machine's numbers are the others': the self test took {round(passed['seconds'])} s")
+            TESTED = (True, None)
+        except (Exception, SystemExit) as e:
+            TESTED = (False, f"this machine makes no reading of the kind the problem asks for: {str(e)[:900]}")
+    return TESTED[1]
+
+
+class NotPut(Exception):
+    """A blob an answer names is at no tracker."""
+
+
+def put(named, blob, what):
+    """One blob put at every tracker Quilt is told of, then read back from the first that gives it and held to its
+    name, as the loop reads any blob. A tracker that refuses it, with 400, 404 or 413, is not asked again. While one
+    does not answer, or answers anything else, the blob is put again each half minute for up to ten minutes; where
+    each tracker left took it and none gives it back, it is put three times in all. Raises NotPut, with each
+    tracker's word, where no tracker gives it back."""
+    sys.path.insert(0, HERE)
+    import fetch
+
+    if "sha256:" + hashlib.sha256(blob).hexdigest() != named:
+        raise NotPut(f"its {what} is not the bytes the answer names, {named}")
+    said, refused, rounds = {}, set(), 0
+    for attempt in range(21):
+        waits = False
+        for base in trackers():
+            if base in refused:
+                continue
+            try:
+                ask = urllib.request.Request(f"{base}/b/{named}", data=blob, method="PUT",
+                                             headers={"content-type": "application/octet-stream"})
+                envelope.taken(ask, context=fetch.trusted(), timeout=120)
+                said[base] = None
+            except urllib.error.HTTPError as e:
+                said[base] = f"{base} answered {e.code} {e.read(200).decode('utf-8', 'replace').strip()}"
+                if e.code in REFUSES:
+                    refused.add(base)
+                else:
+                    waits = True
+            except (OSError, ValueError) as e:
+                said[base] = f"{base}: {str(e)[:200]}"
+                waits = True
+        if blob_of(named, len(blob)) == blob:
+            return
+        rounds += not waits
+        if len(refused) == len(said) or rounds >= 3 or attempt == 20:
+            break
+        time.sleep(30 if waits else 10)
+    if not said:
+        why = "Quilt is told of no tracker"
+    elif not any(said.values()):
+        why = "each tracker took it and none gave it back"
+    else:
+        why = "; ".join(word or f"{base} took it and did not give it back" for base, word in said.items())
+    raise NotPut(f"its {what}, {named}, {len(blob)} bytes, could not be put at a tracker: {why}")
+
+
+def home():
+    """Quilt's home, as Quilt finds it: QUILT_HOME, or quilt under XDG_CONFIG_HOME or ~/.config."""
+    return os.environ.get("QUILT_HOME") or os.path.join(
+        os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config"), "quilt")
+
+
+# The folders of the readings kept this run, by cadence and slice, for the loop to remove once an answer is posted.
+KEPT = {}
+
+
+def kept_at(cadence, number, manifest, names):
+    """The folder a reading of a slice is kept in under Quilt's home. Its name is a hash of the slice, the cadence
+    as the manifest handed in lays it out, and the names of the code, so a reading kept by other code or of another
+    cadence of the same name is not found; and no word of a problem's is part of a path."""
+    rows = ((manifest or {}).get("cadences") or {}).get(cadence)
+    key = json.dumps([str(cadence), int(number), rows, names], sort_keys=True, default=str).encode("utf-8")
+    return os.path.join(home(), "second-listen", "kept", hashlib.sha256(key).hexdigest())
+
+
+def keep(folder, cadence, number, ret, took, blobs):
+    """A reading kept before its blobs are put: the two blobs, then the answer, whose file says the folder is
+    whole."""
+    os.makedirs(folder, exist_ok=True)
+    for what in BLOBS:
+        with open(os.path.join(folder, what), "wb") as f:
+            f.write(blobs[what])
+    with open(os.path.join(folder, "answer.json.part"), "w", encoding="utf-8") as f:
+        json.dump({"cadence": str(cadence), "number": int(number), "ret": ret, "took": took}, f)
+    os.replace(os.path.join(folder, "answer.json.part"), os.path.join(folder, "answer.json"))
+
+
+def kept_in(folder, cadence, number, names):
+    """A reading kept in a folder, as (ret, took, blobs), where it is whole and still this copy's: the slice is the
+    one asked, the answer names this copy's code, and each blob is the bytes the answer names. None, and the folder
+    removed, where it is anything else."""
+    if not os.path.isdir(folder):
+        return None
+    try:
+        with open(os.path.join(folder, "answer.json"), encoding="utf-8") as f:
+            was = json.load(f)
+        blobs = {}
+        for what in BLOBS:
+            with open(os.path.join(folder, what), "rb") as f:
+                blobs[what] = f.read()
+        ret, took = was["ret"], was["took"]
+        whole = (was["cadence"], was["number"]) == (str(cadence), int(number)) and "megabytes" in took and all(
+            ret[w] == "sha256:" + hashlib.sha256(blobs[w]).hexdigest() for w in BLOBS) and all(
+            ret.get(field) == name for field, name in names.items())
+    except (OSError, ValueError, KeyError, TypeError):
+        whole = False
+    if not whole:
+        shutil.rmtree(folder, ignore_errors=True)
+        return None
+    return ret, took, blobs
+
+
+def forget(cadence, number):
+    """The kept reading of a slice removed, where this run kept or found one: its answer is posted or never will
+    be."""
+    folder = KEPT.pop((str(cadence), int(number)), None)
+    if folder:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def answer_new(cadence, number, manifest=None, say=None):
+    """A slice's answer by the new reading, with its product and its source put at the trackers and found there
+    before the answer is handed on. It answers as run.answer does, so the loop calls the one or the other. The
+    reading is kept under Quilt's home before the first put, and a kept one is put again with nothing read."""
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    import reading
+
+    names = reading.names()
+    folder = kept_at(cadence, number, manifest, names)
+    found = kept_in(folder, cadence, number, names)
+    if found:
+        ret, took, blobs = found
+        took = {**took, "megabytes": 0.0}
+        if say:
+            say(f"slice {number} of {cadence}: this machine read it on an earlier run and kept its answer and its "
+                f"blobs in {folder}, so nothing is read again")
+    else:
+        ret, took, blobs = reading.answer(cadence, number, manifest, say=say)
+        try:
+            # A blob that is not the bytes its answer names is put nowhere, so it is not kept either.
+            if all(ret[w] == "sha256:" + hashlib.sha256(blobs[w]).hexdigest() for w in BLOBS):
+                keep(folder, cadence, number, ret, took, blobs)
+        except (OSError, ValueError, TypeError) as e:
+            if say:
+                say(f"slice {number} of {cadence}: its reading could not be kept in {folder}: {str(e)[:200]}")
+    KEPT[(str(cadence), int(number))] = folder
+    for what in BLOBS:
+        put(ret[what], blobs[what], what)
+    if say:
+        say(f"slice {number} of {cadence}: its " + " and its ".join(f"{w}, {ret[w]}," for w in BLOBS) +
+            " are at the tracker")
+    return ret, took
+
+
+def counted(ret):
+    """An answer's events and hits as numbers to say, whichever reading made it."""
+    events = ret.get("events")
+    hits = ret.get("hits", (ret.get("counts") or {}).get("hits", "?"))
+    return (len(events) if isinstance(events, list) else events), hits
 
 
 class Stopped(BaseException):
@@ -329,6 +588,12 @@ def loop(argv, count):
                   f"problem takes {wants}. Slice {number} was handed back unread. Fetch the repository again.",
                   flush=True)
             return 1
+        new = asked_new(made_in(body, handed.get("name") or "") or handed)
+        unfit = new and (differs(new) or untested(lambda line: print(line, flush=True)))
+        if unfit:
+            quilt(exe, "decline", handed["problem"], handed["piece"], "cannot")
+            print(f"{unfit} Slice {number} was handed back unread.", flush=True)
+            return 1
         cadences = {**manifest.get("cadences", {}), **theirs}
         if cadence not in cadences:
             quilt(exe, "decline", handed["problem"], handed["piece"], "cannot")
@@ -337,8 +602,8 @@ def loop(argv, count):
             return 1
         print(f"slice {number} of {cadence}: handed over, reading it from the archive", flush=True)
         try:
-            ret, took = run.answer(cadence, number, {**manifest, "cadences": cadences},
-                                   say=lambda line: print(line, flush=True))
+            ret, took = (answer_new if new else run.answer)(cadence, number, {**manifest, "cadences": cadences},
+                                                            say=lambda line: print(line, flush=True))
         except (Exception, SystemExit) as e:
             # A slice that could not be read is handed back, so another machine is not kept from it for the lease,
             # and the loop tries the next; three in a row and it stops, since the fault is this machine's or the
@@ -355,22 +620,24 @@ def loop(argv, count):
         answer = json.dumps(ret, separators=(",", ":"))
         code, out, err = quilt(exe, "return", handed["problem"], handed["piece"], answer, "--seal")
         if code != 0 and "refused" in (err or out):
+            forget(cadence, number)
             print(f"quilt return on slice {number}: {(err or out)[:400]}; on to the next slice", flush=True)
             continue
         if code != 0:
             print(f"quilt return on slice {number}: {(err or out)[:400]}", flush=True)
             return 1
+        forget(cadence, number)
         sealed = json.loads(out)
         done += 1
         count[0] = done
-        print(f"slice {number} of {cadence}: {ret['events']} events of {ret['hits']} hits, {took['megabytes']} MB "
+        events, hits = counted(ret)
+        print(f"slice {number} of {cadence}: {events} events of {hits} hits, {took['megabytes']} MB "
               f"read, sealed on {handed['piece']}, {sealed['readers']} of {sealed['wanted']} machines reading it",
               flush=True)
     if most and done >= most:
         print(f"stopped after {done} slices, as --max says; run it again for more, or with --max 0 for every slice "
               "left", flush=True)
     return 0
-
 
 
 def partner(argv, count):
@@ -414,10 +681,14 @@ def partner(argv, count):
             print(f"{name} is no slice the problem's own rows name; left alone", flush=True)
             left[piece] = time.time()
             continue
-        cadence, number, wants = asks[name]
+        cadence, number, wants, new = asks[name]
         if wants and wants != mine:
             print(f"this copy of the repository is not the one the problem asks for: its step is {mine} and the "
                   f"problem takes {wants}. Nothing was read. Fetch the repository again.", flush=True)
+            return 1
+        unfit = new and (differs(new) or untested(lambda line: print(line, flush=True)))
+        if unfit:
+            print(f"{unfit} Nothing was read.", flush=True)
             return 1
         cadences = {**manifest.get("cadences", {}), **theirs}
         if cadence not in cadences:
@@ -427,8 +698,8 @@ def partner(argv, count):
         print(f"slice {number} of {cadence}: one machine has read it and no second has taken it; reading it from "
               "the archive", flush=True)
         try:
-            ret, took = run.answer(cadence, number, {**manifest, "cadences": cadences},
-                                   say=lambda line: print(line, flush=True))
+            ret, took = (answer_new if new else run.answer)(cadence, number, {**manifest, "cadences": cadences},
+                                                            say=lambda line: print(line, flush=True))
         except (Exception, SystemExit) as e:
             faults += 1
             left[piece] = time.time()
@@ -442,22 +713,26 @@ def partner(argv, count):
         faults = 0
         # A second machine may have taken the slice while this one read it: then the pair is theirs.
         if piece not in {h for h, _ in waits_for_partner(exe, problem, owner)[1]}:
+            forget(cadence, number)
             print(f"slice {number} of {cadence}: a second machine took it meanwhile, so this reading is not posted",
                   flush=True)
             continue
         answer = json.dumps(ret, separators=(",", ":"))
         code, out, err = quilt(exe, "return", named, piece, answer, "--seal")
         if code != 0 and "refused" in (err or out):
+            forget(cadence, number)
             left[piece] = time.time()
             print(f"quilt return on slice {number}: {(err or out)[:400]}; on to the next", flush=True)
             continue
         if code != 0:
             print(f"quilt return on slice {number}: {(err or out)[:400]}", flush=True)
             return 1
+        forget(cadence, number)
         sealed = json.loads(out)
         done += 1
         count[0] = done
-        print(f"slice {number} of {cadence}: {ret['events']} events of {ret['hits']} hits, {took['megabytes']} MB "
+        events, hits = counted(ret)
+        print(f"slice {number} of {cadence}: {events} events of {hits} hits, {took['megabytes']} MB "
               f"read, sealed on {piece}, {sealed['readers']} of {sealed['wanted']} machines reading it", flush=True)
     return 0
 

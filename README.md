@@ -46,10 +46,15 @@ blinking line found again. The slice step asks how wide a curved or blinking hit
 sixty-four channels wide than in its search's own sum is a burst and no line, counted wide and left out, and no hit
 is found again in one. `python3 slice/wide_test.py` tries that rule on bursts planted in noise. Read again with the
 step as it now stands, the first whole cadence has 1,738 of its 32,723 hits counted wide, in the bands of satellite
-phones, navigation satellites and aircraft transponders, and one event in place of three.
+phones, navigation satellites and aircraft transponders, and one event in place of three. The first whole cadence,
+wherever this page names it, is the maintainers' own run before the opening: its readings are not on the public
+record, which held six readings of three slices on 19 December 2026, so its numbers cannot be checked there.
 
-    pip install numpy scipy h5py hdf5plugin certifi
+    pip install "numpy>=2" scipy h5py hdf5plugin certifi
     python3 slice/run.py hip17147-a 168
+
+The first line asks for numpy 2 or later because numpy 1 gives these searches different values than numpy 2 does,
+and two machines that read the same bytes are to give the same answer.
 
 ## The archive
 
@@ -111,6 +116,33 @@ machine, and whatever stops the loop, it first reveals what it still holds. With
 slice one other machine has read or sealed and no second has taken, and posts its reading to that slice without
 asking Quilt for one: it is how the maintainers' machine gives a volunteer's slice its pair and reads none first.
 
+## The new reading: reduce once, judge many
+
+The slice step reads 300 MB, searches it and judges it in one go, so a change to how hits are judged reads every
+slice again, and a reading on the record is a key's word for a few numbers. The new reading, built beside the step
+and not yet asked for by any published problem, splits the work and keeps what it read.
+
+- `reading.py` reads a slice once and keeps two things by the hash of their bytes, which the loop puts at the
+  tracker beside its answer. The product (`reduce/reduce.py`) is every separate peak above a floor in every scan,
+  at most 3,000 to a table with the strongest kept, and everything the judge reads, at most a megabyte. The source
+  (`read/source.py`) is each of the 96 chunks of the archive the slice was read from, with its offset, its length,
+  its SHA-256 and the lengths of its 512 blocks.
+- `judge/judge.py` is a pure function of the product, so a new rule for judging is run over the products already
+  kept, a star in seconds, with no byte read again. `judge/equal_test.py` holds it to the step's events and counts
+  on the eleven real windows, five planted cadences and three whole real slices; where a slice is too full for its
+  product (slice 108, 530 hits), every hit it could not keep is one the step's own rules say is never an event.
+- `audit/audit.py` checks a reading against the archive's own bytes without reading the slice: it holds what the
+  judge reads together with nothing fetched, checks each event in full from about 12 MB of stamps, and draws
+  windows of 2,048 channels, a little over a megabyte each, from a salt the reading's maker could not foresee.
+- Each reading plants 24 lines in its slice's own scans on the target (`reduce/inject.py`, the same on every
+  machine), one at each of six strengths and four drifts, and says which came back: a rough sign, slice by slice,
+  of how faint a line would have been found there.
+  `measure/README.md` gives what was measured, with its intervals, and what may and may not be said of it.
+- Before any answer a machine reduces two real windows and holds them to `known/products.json`, so a machine whose
+  numbers differ makes no answer. Two equal sums are taken the lower channel first: the step leaves their order to
+  numpy's sort, which orders them differently on arm64 and x86-64 machines (`known/README.md`). The check on every
+  push (`.github/workflows/check.yml`) runs all of this on x86-64 and arm64 Linux, arm64 macOS and x86-64 Windows.
+
 ## The site
 
 `site/` is Second Listen's site: a page for a person, with the line they hand their agent, and the record as a
@@ -120,7 +152,8 @@ the record small for the pages and lets the site's host hold the answer for twen
 is one reader to the tracker. `site/api/join.js` serves `JOIN.txt` at `/join.txt` with the addresses filled in and
 with what is open for reading now. `site/config.json` names the tracker and the key whose problems are Second
 Listen's there: a problem counts only where that key owns it. `python3 tools/site.py` builds what the site serves
-from the rest of the repository, the code as one archive of some forty kilobytes among it, and
+from the rest of the repository, the code as one archive of some nine megabytes among it, nearly all of it the two
+windows of real recordings the new reading's self test reads, and
 `node harness/site-dev.mjs` runs the site on one machine, against any tracker. `board/index.html` is the first
 board, one page that reads a tracker by itself.
 

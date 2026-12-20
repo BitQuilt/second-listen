@@ -14,6 +14,10 @@
  * kinds apart: `<prefix>-<cadence>` is a star's slices, `<prefix>-<cadence>-looks` the closer looks at its events,
  * and `<prefix>-searches` the problem of better searches.
  *
+ * A star's slices are read by the slice step or by the new reading (reading.py), and a reading says which by its
+ * fields: one of the new kind names a reduction and counts the planted lines it found. For a star with any such
+ * reading the summary adds two things, `reading` and `planted`, and for a star with none it is what it was.
+ *
  * SL_TRACKER and SL_OWNER take the place of the tracker and the owner, and SL_RELEASES of where the executable is,
  * for trying the site against another tracker.
  */
@@ -64,6 +68,29 @@ function readingsBy(answers) {
   return out;
 }
 
+const whole = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0);
+const blobName = (v) => (typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v) ? v : '');
+
+/**
+ * What a reading of the new kind says beside the live answer's fields, or null for a reading by the slice step: how
+ * many of its planted lines came back at each strength, weakest first, how many were planted, the hits it could
+ * not judge, and the names of the two blobs kept beside it. A field a reading lacks counts as nothing, since the
+ * answer has gained fields and may gain more.
+ */
+function newKind(ret) {
+  if (typeof ret.reduce !== 'string' || !Array.isArray(ret.planted_found)) return null;
+  return {
+    reduce: ret.reduce,
+    judge: typeof ret.judge === 'string' ? ret.judge : '',
+    found: ret.planted_found.map(whole),
+    planted: whole(ret.planted),
+    crowded: whole(ret.crowded),
+    unjudged: whole(ret.unjudged),
+    product: blobName(ret.product),
+    source: blobName(ret.source),
+  };
+}
+
 /** One star's slices: each slice in a few numbers, the events its readings name, and who read what. */
 function starOf(problem, envelope, rows, state, answers) {
   const keys = new Map();
@@ -85,6 +112,9 @@ function starOf(problem, envelope, rows, state, answers) {
   const by = [];
   const who = [];
   let step = null;
+  // The new reading: for each slice, what its first reading of that kind says, or null; and the star's sums.
+  const planted = [];
+  let reading = null;
   for (const p of pieces) {
     const row = rows[numberOf(p.name) - 1] || {};
     const readings = read.get(p.name) || [];
@@ -111,10 +141,12 @@ function starOf(problem, envelope, rows, state, answers) {
         return by.indexOf(r.key);
       }),
     );
+    let kept = null;
     for (const r of readings) {
       const ret = r.return;
       hits = Math.max(hits, Number(ret.hits || 0));
       if (typeof ret.step === 'string') step = ret.step;
+      if (!kept) kept = newKind(ret);
       const k = keys.get(r.key) || { key: r.key, model: r.model || '', slices: 0, looks: 0 };
       k.slices++;
       keys.set(r.key, k);
@@ -146,6 +178,33 @@ function starOf(problem, envelope, rows, state, answers) {
     // and its events.
     const held = p.state === 'in_flight' || p.state === 'sealed' ? 1 : 0;
     slices.push([readings.length, sealed, held, agree, bothBlind, hits, found.size]);
+    // A slice read the new way in seven things: the planted lines that came back at each strength, how many were
+    // planted, the hits too crowded to judge, the hits left unjudged, the names of its product and its source, and
+    // the slice's number in its cadence.
+    const number = Number(row.number ?? numberOf(p.name) - 1);
+    planted.push(
+      kept ? [kept.found, kept.planted, kept.crowded, kept.unjudged, kept.product, kept.source, number] : null,
+    );
+    if (kept) {
+      reading = reading || {
+        reduce: kept.reduce,
+        judge: kept.judge,
+        slices: 0,
+        planted: [],
+        found: [],
+        crowded: 0,
+        unjudged: 0,
+      };
+      reading.slices++;
+      reading.crowded += kept.crowded;
+      reading.unjudged += kept.unjudged;
+      // The ladder plants as many lines at each strength, so a strength's share is the whole over the strengths.
+      const each = kept.found.length ? kept.planted / kept.found.length : 0;
+      kept.found.forEach((n, i) => {
+        reading.found[i] = (reading.found[i] || 0) + n;
+        reading.planted[i] = (reading.planted[i] || 0) + each;
+      });
+    }
   }
   const first = rows[0] || {};
   const last = rows[rows.length - 1] || {};
@@ -164,6 +223,7 @@ function starOf(problem, envelope, rows, state, answers) {
     events,
     by,
     who,
+    ...(reading ? { reading, planted } : {}),
     readers: [...keys.values()],
   };
 }

@@ -22,6 +22,39 @@
   const shortKey = (k) => String(k).slice(0, 6) + '…' + String(k).slice(-4);
   const plural = (n, one, many) => (n === 1 ? '1 ' + one : count(n) + ' ' + many);
 
+  /* What a planted line's strength stands for, from data/limits.json, which tools/site.py writes from
+     measure/limits.py. It is asked for only once the record holds a reading of the new kind. */
+  let limits = null;
+  let limitsAsked = false;
+  const strengthAt = (i) =>
+    limits && limits.strengths && limits.strengths[i] !== undefined ? limits.strengths[i] : null;
+  /* A power in watts as a person reads it: 1.3 terawatts. */
+  function watts(w) {
+    const units = [
+      [1e18, 'million terawatts'],
+      [1e15, 'thousand terawatts'],
+      [1e12, 'terawatts'],
+      [1e9, 'gigawatts'],
+      [1e6, 'megawatts'],
+    ];
+    for (const [size, name] of units) if (w >= size) return `${Number((w / size).toPrecision(2))} ${name}`;
+    return `${count(Math.round(w))} watts`;
+  }
+  const shortName = (name) => String(name).slice(0, 13) + '…' + String(name).slice(-6);
+  /* What a slice read the new way says of its planted lines and of the hits it could not judge, as words. */
+  function plantedWords(k) {
+    const [found, planted, crowded, unjudged] = k;
+    const back = found.reduce((a, n) => a + n, 0);
+    const faintest = strengthAt(found.findIndex((n) => n > 0));
+    let words = back
+      ? ` ${count(back)} of its ${count(planted)} planted lines came back` +
+        (faintest === null ? '.' : `, the faintest at strength ${faintest}.`)
+      : ` None of its ${count(planted)} planted lines came back.`;
+    if (crowded) words += ` ${count(crowded)} crowded: never events, and its full product does not say of which kind.`;
+    if (unjudged) words += ` ${count(unjudged)} unjudged: they could have been events, so there may be more here.`;
+    return words;
+  }
+
   /* The transmitters worth naming under a band, from look/bands.json, each in a few words. */
   const MARKS = [
     [1850, 1915, 'mobile phones', false],
@@ -175,6 +208,7 @@
       line.textContent =
         `Slice ${i}, ${top.toFixed(1)} down to ${(top - step).toFixed(1)} MHz: ${stateOf(s)[1]}.` +
         (s[0] ? ` ${plural(s[5], 'narrow line', 'narrow lines')} found.` : '') +
+        (star.planted && star.planted[i] ? plantedWords(star.planted[i]) : '') +
         events.map((e) => ` An event at ${e.f.toFixed(3)} MHz, found by ${e.found} of ${e.of} readings.`).join('');
     };
     const indexAt = (ev) => {
@@ -209,14 +243,15 @@
       return p;
     }
     say(c.read_twice, `of ${count(c.slices)} slices read twice`);
+    // The pairs read blind are always counted, since a pair is blind only where neither reading could see the other.
     if (c.read_twice)
       p.append(
         document.createTextNode(
           c.differ
-            ? `, ${count(c.differ)} of them with readings that differ. `
+            ? `, ${count(c.differ)} of them with readings that differ and ${count(c.blind)} read blind. `
             : c.blind === c.read_twice
               ? ', every pair the same and read blind. '
-              : `, every pair the same, ${count(c.blind)} read blind. `,
+              : `, every pair the same and ${count(c.blind)} of them read blind. `,
         ),
       );
     else p.append(document.createTextNode('. '));
@@ -255,6 +290,147 @@
     return ul;
   }
 
+  /* A star read the new way: what a planted line is, the planted lines found at each strength over the slices read
+     so far, and the transmitter's power each strength stands for at the star. On the board, every such slice with
+     the names of its product and its source, each a link to the tracker's own copy. */
+  function plantedOf(star, s, opts) {
+    const r = star.reading;
+    const box = el('div', undefined, 'planted');
+    const lines = star.planted.find((k) => k);
+    const total = lines ? lines[1] : 0;
+    const each = r.found.length ? total / r.found.length : 0;
+    box.append(
+      el('h3', 'Planted lines'),
+      el(
+        'p',
+        `A planted line is an artificial narrow line added to a slice's own recording as it is read: ${count(total)} to a slice, ` +
+          `${count(each)} at each of ${count(r.found.length)} strengths, the same on every machine. A slice's "nothing found" is to be read ` +
+          'against them: it says that nothing as strong as the planted lines that came back was there. It says nothing of a fainter line, and nothing at all where no planted line came back.',
+      ),
+    );
+    const key = String(star.target).replace(/\s+/g, '').toUpperCase();
+    const at = limits && limits.stars ? limits.stars[key] : null;
+    const table = el('table', undefined, 'plain');
+    const head = el('tr');
+    head.append(
+      el('th', 'Strength'),
+      el('th', `Found again, in ${plural(r.slices, 'slice', 'slices')} read so far`),
+      el('th', 'A transmitter at the star, radiating equally every way'),
+    );
+    const thead = el('thead');
+    thead.append(head);
+    const body = el('tbody');
+    r.found.forEach((n, i) => {
+      const tr = el('tr');
+      const strength = strengthAt(i);
+      const limit = at && at.limits[i] ? at.limits[i] : null;
+      tr.append(
+        el(
+          'td',
+          strength === null
+            ? `the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][i] || i + 1}, weakest first`
+            : strength,
+          'mono',
+        ),
+        el('td', `${count(n)} of ${count(r.planted[i])}`),
+        el('td', limit ? watts(limit.power_w) : 'not worked out for this star'),
+      );
+      body.append(tr);
+    });
+    table.append(thead, body);
+    const scroll = el('div', undefined, 'scroll');
+    scroll.append(table);
+    box.append(scroll);
+    let note =
+      "A strength is a line's height over one scan, in units of the noise there, for a line that stays in one channel. " +
+      'A quarter of the lines are planted drifting faster than the steady search covers today, on purpose, so the record shows where the search stops.';
+    if (at)
+      note +=
+        ` The power takes the star at ${at.distance_pc} parsecs and the telescope's sensitivity as ${limits.sefd_jy} Jy. ` +
+        `That ${limits.sefd_jy} Jy is nominal: no recording here was held to a source of known flux. ` +
+        'A real line loses power between channels, so a real transmitter needs more than the table says.';
+    box.append(el('p', note, 'fine'));
+    // A product holds at most a megabyte, and a slice too full for it leaves narrow lines with nothing to judge by.
+    if (r.crowded)
+      box.append(
+        el(
+          'p',
+          `${plural(r.crowded, 'narrow line', 'narrow lines')} in these slices are counted as crowded: a slice too full for its product, which holds at most a megabyte, kept nothing to say of which kind each is. None of them can be an event.`,
+          'fine',
+        ),
+      );
+    if (r.unjudged)
+      box.append(
+        el(
+          'p',
+          `${plural(r.unjudged, 'narrow line', 'narrow lines')} in these slices are counted as unjudged: each could have been an event, and its slice's product kept nothing to judge it by. A slice with any may hold more events than the record lists.`,
+          'fine',
+        ),
+      );
+    if (!opts.tall) return box;
+    const details = el('details');
+    details.append(
+      el('summary', `What each slice kept at the tracker, for the ${plural(r.slices, 'slice', 'slices')} read so far`),
+    );
+    details.append(
+      el(
+        'p',
+        'Beside its answer a reading keeps a product, what stood above the noise in the slice, and a source, which bytes of the archive the slice was. ' +
+          'With the two, anyone can judge the slice again without the archive and check any part of it against the archive. Each name below is the hash of the bytes it links to.',
+        'fine',
+      ),
+    );
+    const rows = el('table', undefined, 'plain');
+    const rhead = el('tr');
+    rhead.append(
+      el('th', 'Slice'),
+      el('th', 'Planted lines found'),
+      el('th', 'Faintest found'),
+      el('th', 'Where the product was full'),
+      el('th', 'Product'),
+      el('th', 'Source'),
+    );
+    const rth = el('thead');
+    rth.append(rhead);
+    const rbody = el('tbody');
+    const blob = (name) => {
+      const td = el('td', undefined, 'mono');
+      if (!name) {
+        td.textContent = 'not named';
+        return td;
+      }
+      const a = el('a', shortName(name));
+      a.href = `${s.tracker}b/${name}`;
+      a.title = name;
+      td.append(a);
+      return td;
+    };
+    star.planted.forEach((k, i) => {
+      if (!k) return;
+      const [found, planted, crowded, unjudged, product, source, number] = k;
+      const faintest = strengthAt(found.findIndex((n) => n > 0));
+      const left = [];
+      if (crowded) left.push(`${count(crowded)} crowded`);
+      if (unjudged) left.push(`${count(unjudged)} unjudged`);
+      const tr = el('tr');
+      tr.append(
+        el('td', number),
+        el('td', `${count(found.reduce((a, n) => a + n, 0))} of ${count(planted)}`),
+        el('td', faintest === null ? 'none' : `strength ${faintest}`),
+        el('td', left.join(', ') || 'none'),
+        blob(product),
+        blob(source),
+      );
+      rbody.append(tr);
+    });
+    rows.append(rth, rbody);
+    const rscroll = el('div', undefined, 'scroll');
+    rscroll.append(rows);
+    details.append(rscroll);
+    box.append(details);
+    return box;
+  }
+
   /* Every star the record holds, each with its sentence, its band and what the colours mean. */
   function drawStars(host, s, opts) {
     host.replaceChildren();
@@ -277,12 +453,13 @@
       const band = el('div');
       const mine = opts.key ? star.by.findIndex((k) => k.toLowerCase() === opts.key) : -1;
       sec.append(band, legend(star, mine));
+      if (star.reading && star.planted) sec.append(plantedOf(star, s, opts));
       host.append(sec);
       drawBand(band, star, {
         tall: opts.tall,
         mine,
         resting:
-          'A bar is a slice, about 3 MHz of the band. Its height is how many narrow lines the search found there. Nearly all of them are ours: phones, radar, satellites.',
+          'A bar is a slice, about 3 MHz of the band. Its height is how many narrow lines the search found there. The names under the band are the transmitters of ours that send there, phones, radar and satellites, and the one stretch kept quiet.',
       });
     }
   }
@@ -335,6 +512,32 @@
   let last = null;
   let width = 0;
 
+  /* Whose readings the record holds now, as a sentence or two. The maintainers' keys are the ones the page names
+     under "Who runs it", by the links there. The summary lists the two hundred keys with the most work, so where it
+     may have left one out the sentence stays as the page wrote it. */
+  function drawWhose(s) {
+    const p = document.getElementById('whose');
+    if (!p || s.keys.length >= 200) return;
+    const ours = new Set();
+    for (const a of document.querySelectorAll('#who a[href*="key="]'))
+      ours.add((new URL(a.href).searchParams.get('key') || '').toLowerCase());
+    const t = s.totals;
+    let mine = 0;
+    let others = 0;
+    for (const k of s.keys) {
+      if (ours.has(k.key.toLowerCase())) mine += k.slices;
+      else if (k.slices) others++;
+    }
+    const held = `It holds ${plural(t.readings, 'reading', 'readings')} now, of ${plural(t.read_twice + t.read_once, 'slice', 'slices')}`;
+    if (!t.readings) p.textContent = 'It holds no reading yet.';
+    else if (mine === t.readings)
+      p.textContent = `${held}, all from the maintainers' own keys. No volunteer's machine has a reading on it yet.`;
+    else if (!mine)
+      p.textContent = `${held}, from ${plural(others, 'key', 'keys')}, none of them the maintainers' own.`;
+    else
+      p.textContent = `${held}: ${count(mine)} from the maintainers' own keys and ${count(t.readings - mine)} from ${plural(others, 'other key', 'other keys')}.`;
+  }
+
   /* The home page: the stars, and the line to hand an agent only while there is a star to read. */
   function drawHome(s) {
     const open = s.stars.length > 0;
@@ -342,6 +545,10 @@
     document.getElementById('closed').hidden = open;
     starsHost.hidden = !open;
     if (open) drawStars(starsHost, s, { tall: false });
+    drawWhose(s);
+    // The sentence that says the problem of better searches is not published goes once it is.
+    const closed = document.getElementById('searches-closed');
+    if (closed) closed.hidden = Boolean(s.searches);
   }
 
   /* The key a volunteer's own link names, as `?key=0x...`: its slices are underlined and counted. */
@@ -356,13 +563,13 @@
       const looks = k && k.looks ? ' and taken ' + plural(k.looks, 'closer look', 'closer looks') : '';
       mine.hidden = false;
       mine.textContent = k
-        ? `The key ${shortKey(k.key)} has read ${plural(k.slices, 'slice', 'slices')}${looks}. Its slices are underlined below. A reading still sealed shows once its partner has committed.`
-        : `The key ${shortKey(mineKey)} has no reading opened on the record yet. A sealed reading shows once a second machine has committed on its slice.`;
+        ? `The key ${shortKey(k.key)} has read ${plural(k.slices, 'slice', 'slices')}${looks}. Its slices are underlined below. A reading still sealed shows once it is opened.`
+        : `The key ${shortKey(mineKey)} has no reading opened on the record yet. A sealed reading shows once it is opened: when a second machine has committed on its slice, or when its own machine's wait ends.`;
     }
     const t = s.totals;
     const totals = document.getElementById('totals');
     totals.textContent = t.readings
-      ? `${plural(t.readings, 'reading', 'readings')} kept, from ${plural(t.keys, 'key', 'keys')}. ${plural(t.read_twice, 'slice', 'slices')} of ${count(t.slices)} read twice, across ${plural(t.stars, 'star', 'stars')}. ${plural(t.events, 'event', 'events')}.`
+      ? `${plural(t.readings, 'reading', 'readings')} kept, from ${plural(t.keys, 'key', 'keys')}. ${plural(t.read_twice, 'slice', 'slices')} of ${count(t.slices)} read twice, across ${plural(t.stars, 'star', 'stars')}${t.read_twice ? `, ${count(t.blind)} of those pairs blind` : ''}. ${plural(t.events, 'event', 'events')}.`
       : 'No reading is on the record yet.';
     const events = document.getElementById('events');
     events.replaceChildren();
@@ -433,6 +640,15 @@
   async function refresh() {
     try {
       last = await summary();
+      if (!limitsAsked && last.stars.some((star) => star.reading)) {
+        limitsAsked = true;
+        try {
+          const r = await fetch('/data/limits.json');
+          if (r.ok) limits = await r.json();
+        } catch (e) {
+          limits = null;
+        }
+      }
       (page === 'board' ? drawBoard : drawHome)(last);
     } catch (e) {
       if (!last)
@@ -453,7 +669,7 @@
     window.addEventListener('resize', () => {
       if (window.innerWidth === width || !last) return;
       width = window.innerWidth;
-      for (const band of starsHost.querySelectorAll('.star > div')) band._states = undefined;
+      for (const band of starsHost.querySelectorAll('.star > div:not(.planted)')) band._states = undefined;
       (page === 'board' ? drawBoard : drawHome)(last);
     });
   }

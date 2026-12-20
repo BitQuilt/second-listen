@@ -1,0 +1,405 @@
+"""Judges a slice's product: which hits of the first scan on the target are events, and what became of the rest.
+
+    python3 judge/judge.py <packed product file>    prints the answer as one line of JSON
+    python3 judge/judge.py --name                   prints the judge's name: the hash of this file
+
+    judge(header, tables) -> answer
+
+A pure function of the product reduce/reduce.py makes: it reads no file, no network, no clock and no environment, so
+a change to the judging reads no slice again. The rules are the live step's, `judged` in slice/cadence.py, to the
+letter: the same hits in the same order, the same arithmetic on the same values, so the same events and counts.
+judge/equal_test.py holds it to that. The constants below are the live judge's; the next judge is a change to this
+one file, and its name changes with it.
+
+The product keeps the searches' sums only around the hits and only above a floor. `Kept` gives them back as the
+live judge reads them, with -inf where a channel stood at or under the floor, and refuses a read of a channel the
+product does not speak for: reduce/reduce.py says why no rule here can tell the difference. One read is not a read
+of sums: whether a plain place is the line itself is answered from fresh_plain, the highest plain sum that is new at
+its place, which the reduction made with this file's SKIRT, STANDS, WIDE, STILL and JITTER. A product made with
+others is refused.
+
+A slice too full for its product leaves hits without their windows, and the reduction, which held the whole scans,
+marks each such hit: `could` is 0 where the live judge's own rules say it can never be an event, since it is a burst
+or something stands off the target where the judge would look, and 1 where it still could be one. This judge counts
+a place whose word is a hit marked 0 as `crowded`: the live judge counts it still, wide or off_target_too, none of
+which a later search may judge again, so it is treated here as final and no event hides behind it. A place whose
+word is a hit marked 1 is `unjudged`: the live judge may have made it an event and the product cannot say. A later
+search's hit at a place that is unjudged, or beside one, is not judged either, since what the live judge does with
+it rests on the fate that is not known, and where that leaves an open place's fate unknown the place is counted
+unjudged too. So where `unjudged` is 0 the events are the live step's, whatever `crowded` is; where it is not, the
+events given are still events of the live step, and there may be more. The marks were made with this file's FAINT,
+SEEN, STILL, NEAR, WIDE and WIDER, the header's `marked_with`, and a product marked with others is refused.
+
+The answer:
+    events    the live step's list: frequency_mhz, drift_hz_s, kind and strength of each, lowest frequency first
+    counts    hits, still, wide, off_target_too and not_again as the live step counts them, and two more. crowded:
+              the places never an event whose fate among still, wide and off_target_too the product does not tell
+              apart; each of those three is the live step's count less its share of crowded. unjudged: the places
+              that could have been events and that the product kept nothing to judge by. Both count places, as
+              `hits` does: they are not the header's `without_windows`, which counts the hits of the three lists
+              left without windows, several of which may stand at one place
+    unread    hits whose judging asked for something the product does not hold (0 with the reduction as it is)
+    planted   each planted line's fate by the same rules: faint where no search's hit stands at it in the first
+              scan on the target, else an event where any of its hits is one, else unjudged where any of its
+              places is, else what became of its strongest hit, which may be crowded
+"""
+import bisect
+import hashlib
+import json
+import os
+import sys
+
+import numpy as np
+from scipy.ndimage import maximum_filter1d
+
+if int(np.__version__.split(".")[0]) < 2:
+    raise SystemExit("judge/judge.py needs numpy 2 or later: numpy 1 widens 32-bit floats another way")
+
+KINDS = ("steady", "curved", "blinking")
+THRESHOLD = {"steady": 6.6, "curved": 6.2, "blinking": 7.0}  # each search's own, a sum's height that is a hit
+KEEP_APART = {"steady": 200, "curved": 200, "blinking": 200}  # each search's own, channels between two hits
+STRONG = THRESHOLD["steady"]  # a steady hit, in the first scan on the target and in the later ones
+FAINT = THRESHOLD["steady"] - 1.6  # enough, in a scan off the target, to say the thing is there too
+BELOW = 1.6  # how far under a search's threshold something counts as there, where it is looked for in a narrow place
+SEEN = {"steady": 1.6, "curved": 0.8, "blinking": 1.6}  # how far under, anywhere within WIDE, off the target
+STILL = 0.105  # channels a time sample: a drift under this is no drift
+NEAR = 24  # channels either side of where a drift carries a hit to, before its uncertainty is added
+WIDE = 300  # channels either side of a curved or blinking hit that it is looked for in the other scans
+JITTER = 2  # channels a curved or blinking search may place the same line apart, from one scan to the next
+REACH = 4  # channels either side of a curved or blinking hit that its line is looked for with no drift
+SKIRT = 0.5  # a thing under this share of another's height, at the other's place, is its skirt or nothing of it
+STANDS = 3.5  # a plain sum's height, in units of its noise, that says something stands at a channel named beforehand
+WIDER = 64  # channels: a box many times wider than any track of the searches smears a narrow line across
+MOST = 400  # hits of the first scan that are followed, for each search
+AGREES = 0.6  # channels a time sample: how near a later steady hit's drift is to the first's, to be the hit again
+FATES = ("still", "wide", "off_target_too", "not_again", "crowded", "unjudged")
+
+
+class Unread(Exception):
+    """A read of channels the product does not speak for."""
+
+
+class Kept:
+    """One scan's values of one kind as the product keeps them, read as the live judge reads an array: the kept
+    value where a run holds the channel, -inf where the product speaks for the channel and keeps nothing, and
+    Unread where it does not speak for it."""
+
+    def __init__(self, n, cover, starts, counts, begins, values):
+        self.n, self.values = n, values
+        self.lo, self.hi = [int(c) for c in cover["lo"]], [int(c) for c in cover["hi"]]
+        self.starts, self.counts, self.begins = [int(s) for s in starts], counts, begins
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, key):
+        if not isinstance(key, slice):
+            return self[int(key):int(key) + 1][0]
+        lo, hi, _ = key.indices(self.n)
+        out = np.full(max(0, hi - lo), -np.inf, dtype=np.float32)
+        if hi <= lo:
+            return out
+        j = bisect.bisect_right(self.lo, lo) - 1
+        if j < 0 or self.hi[j] < hi:
+            raise Unread(f"channels {lo} to {hi}")
+        r = max(0, bisect.bisect_right(self.starts, lo) - 1)
+        while r < len(self.starts) and self.starts[r] < hi:
+            a, b = max(lo, self.starts[r]), min(hi, self.starts[r] + int(self.counts[r]))
+            if b > a:
+                at = int(self.begins[r]) + a - self.starts[r]
+                out[a - lo:b - lo] = self.values[at:at + b - a]
+            r += 1
+        return out
+
+
+def best_of(found, kind):
+    """A scan's best sums for one search."""
+    return found[kind][0] if kind == "steady" else found[kind]
+
+
+def seen(found, lo, hi):
+    """Whether any of the three searches holds something between channels lo and hi of a scan, a window as wide as
+    WIDE spans: above the height its own noise reaches there about one time in a hundred."""
+    for kind in KINDS:
+        if hi > lo and float(best_of(found, kind)[lo:hi].max()) > THRESHOLD[kind] - SEEN[kind]:
+            return True
+    return False
+
+
+def narrow(heads, on, i):
+    """How many channels either side of a hit's place a line that has not moved may stand in a later scan: what a
+    drift under STILL would carry it by then, and JITTER channels more."""
+    steps = (heads[i]["tstart"] - heads[on[0]]["tstart"]) * 86400.0 / heads[on[0]]["tsamp"]
+    return int(STILL * abs(steps)) + JITTER
+
+
+def fresh(values, before, lo, hi, w, least):
+    """For each channel from lo to hi of a later scan, whether what stands there is new at its place: the first scan
+    held nothing within w channels of it that stood SKIRT as high, or what it held was under `least`, the height
+    that says something stands in so narrow a place and not noise."""
+    n = len(before)
+    a, b = max(0, lo - w), min(n, hi + w)
+    was = maximum_filter1d(before[a:b], 2 * w + 1, mode="nearest")[lo - a:hi - a]
+    return was < np.maximum(SKIRT * values[lo:hi], least)
+
+
+def burst(found, kind, lo, hi):
+    """For each channel from lo to hi of a scan, whether what a curved or blinking search holds there is a burst
+    wider than a line: the scan stands higher in a box WIDER channels wide that holds the channel, over three time
+    samples, than in the search's own sum at it."""
+    n = len(found["wide"])
+    a, b = max(0, lo - WIDER // 2), min(n, hi + WIDER // 2)
+    around = maximum_filter1d(found["wide"][a:b], WIDER + 1, mode="nearest")[lo - a:hi - a]
+    return around > best_of(found, kind)[lo:hi]
+
+
+def stays(found, heads, on, c, kind, tops):
+    """Whether a curved or blinking hit at channel c of the first scan on the target has not moved by the later
+    scans on the target, asked the live judge's two ways. `tops` is the hit's row of fresh_plain: for each later
+    scan, the highest plain sum within WIDE of the hit that is new at its place."""
+    first, later, n = on[0], on[1:], len(best_of(found[on[0]], kind))
+    if not later:
+        return False
+    lo_w, hi_w = max(0, c - WIDE), min(n, c + WIDE + 1)
+
+    def itself(i, here, values, before, least):
+        new = fresh(values, before, lo_w, hi_w, narrow(heads, on, i), least)
+        return not bool((new & (values[lo_w:hi_w] * SKIRT > here)).any())
+
+    def held(i):
+        w, least = narrow(heads, on, i), THRESHOLD[kind] - BELOW
+        best = best_of(found[i], kind)
+        here = float(best[max(0, c - w):min(n, c + w + 1)].max())
+        return here > least and itself(i, here, best, best_of(found[first], kind), least)
+
+    if all(held(i) for i in later):
+        return True
+    lo, hi = max(0, c - REACH), min(n, c + REACH + 1)
+    k = lo + int(np.argmax(found[first]["plain"][lo:hi]))
+    there = []
+    for t, i in enumerate(later):
+        here = float(found[i]["plain"][max(0, k - 1):k + 2].max())
+        # The live judge's `itself` over the plain sums: something new at its place stands more than twice as high.
+        if bool(np.float32(tops[t]) * np.float32(SKIRT) > np.float32(here)):
+            return False
+        there.append(here)
+    return bool(sum(there) / np.sqrt(len(there)) > FAINT)
+
+
+def again_in(found, heads, on, c, kind, i):
+    """The strongest thing the same search holds within WIDE of a curved or blinking hit in a later scan on the
+    target that can be the hit found again: at the hit's own place, or new at its place, and a line there and no
+    burst."""
+    best = best_of(found[i], kind)
+    n, w = len(best), narrow(heads, on, i)
+    lo, hi = max(0, c - WIDE), min(n, c + WIDE + 1)
+    own = np.abs(np.arange(lo, hi) - c) <= w
+    may = own | fresh(best, best_of(found[on[0]], kind), lo, hi, w, THRESHOLD[kind] - BELOW)
+    may &= ~burst(found[i], kind, lo, hi)
+    return float(best[lo:hi][may].max()) if may.any() else float("-inf")
+
+
+def judged(found, heads, hits, tops, n):
+    """The events among one group's hits, the counts of what was left out and why, and each hit's place with its
+    fate: the live judge's loop, with each hit's own sum and drift taken from its row. `hits` is each search's rows
+    in the live judge's order and `tops` each search's rows of fresh_plain beside them."""
+    on = [i for i, h in enumerate(heads) if h["on"]]
+    off = [i for i, h in enumerate(heads) if not h["on"]]
+    first = on[0]
+    h = heads[first]
+    out, counts, unread = [], {"hits": 0, **{fate: 0 for fate in FATES}}, 0
+    places = []  # each hit of the first scan: its channel, what became of it, and the search that said so
+
+    def steady_fate(c, d):
+        if abs(d) < STILL:
+            return "still", None
+
+        def window(i):
+            steps = (heads[i]["tstart"] - heads[first]["tstart"]) * 86400.0 / heads[first]["tsamp"]
+            p = int(round(c + d * steps))
+            w = int(NEAR + 0.25 * abs(d) * abs(steps))
+            return max(0, p - w), min(n, p + w + 1)
+
+        if any(float(found[i]["steady"][0][slice(*window(i))].max(initial=-np.inf)) > FAINT for i in off):
+            return "off_target_too", None
+        again = []
+        for i in on[1:]:
+            lo, hi = window(i)
+            if hi <= lo:
+                break
+            k = lo + int(np.argmax(found[i]["steady"][0][lo:hi]))
+            if float(found[i]["steady"][0][k]) > STRONG and abs(float(found[i]["steady"][1][k]) - d) < AGREES:
+                again.append(float(found[i]["steady"][0][k]))
+        if len(again) < len(on) - 1:
+            return "not_again", None
+        return "event", again
+
+    def other_fate(c, kind, top):
+        if stays(found, heads, on, c, kind, top):
+            return "still", None
+        if bool(burst(found[first], kind, c, c + 1)[0]):
+            return "wide", None
+        lo, hi = max(0, c - WIDE), min(n, c + WIDE + 1)
+        if any(seen(found[i], lo, hi) for i in off):
+            return "off_target_too", None
+        again = [again_in(found, heads, on, c, kind, i) for i in on[1:]]
+        if not all(a > THRESHOLD[kind] for a in again):
+            return "not_again", None
+        return "event", again
+
+    def fate_of(row, kind, top):
+        """A hit's fate by its search's rule. Where the product kept nothing to judge it by, it is crowded where the
+        reduction marked it as never an event and unjudged where it could have been one."""
+        if not row["kept"]:
+            return ("unjudged" if row["could"] else "crowded"), None
+        if kind == "steady":
+            fate, again = steady_fate(int(row["channel"]), float(row["drift"]))
+        else:
+            fate, again = other_fate(int(row["channel"]), kind, top)
+        if not row["could"] and fate in ("event", "not_again"):
+            raise ValueError("the product marks a hit as never an event, and what it keeps of the hit says otherwise")
+        return fate, again
+
+    for kind in KINDS:
+        for r, row in enumerate(hits[kind]):
+            c = int(row["channel"])
+            top = tops[kind][r] if kind != "steady" else None
+            near = [p for p in places if abs(c - p["c"]) <= KEEP_APART[kind]] if kind != "steady" else []
+            try:
+                if near:
+                    # The same signal as a hit of a search before it. It is judged again only where that search left
+                    # it open: the steady search's word that it does not drift, or any search's that it was not
+                    # found again. A crowded place is one of still, wide and off_target_too by a search that is the
+                    # last word, and an unjudged one is not known: neither is open, and each stays as it is.
+                    p = min(near, key=lambda q: abs(c - q["c"]))
+                    left_open = p["fate"] == "not_again" or (p["fate"] == "still" and p["kind"] == "steady")
+                    if not left_open or any(q["fate"] == "event" for q in near):
+                        continue
+                    if any(q["fate"] == "unjudged" for q in near):
+                        # The live judge takes this hit up only where no place near it is an event, and one of them
+                        # is not known. So what became of the open place is not known either.
+                        counts[p["fate"]] -= 1
+                        counts["unjudged"] += 1
+                        p["fate"] = "unjudged"
+                        continue
+                    fate, again = fate_of(row, kind, top)
+                    counts[p["fate"]] -= 1
+                    p["fate"], p["kind"], p["value"] = fate, kind, float(row["value"])
+                else:
+                    fate, again = fate_of(row, kind, top)
+                    places.append({"c": c, "fate": fate, "kind": kind, "value": float(row["value"])})
+                    counts["hits"] += 1
+            except Unread:
+                unread += 1
+                continue
+            if fate == "event":
+                out.append({"frequency_mhz": round(h["fch1"] + h["foff"] * c, 6),
+                            "drift_hz_s": round(float(row["drift"]) * h["foff"] * 1e6 / h["tsamp"], 2), "kind": kind,
+                            "strength": [round(float(row["value"]), 1)] + [round(a, 1) for a in again]})
+            else:
+                counts[fate] += 1
+
+    out.sort(key=lambda e: e["frequency_mhz"])
+    return out, counts, places, unread
+
+
+def refused(header):
+    """Why this judge cannot read a product, or nothing: the product's searches, floors and fresh_plain are to be
+    the ones the rules here were written against."""
+    if header.get("what") != "second-listen product 1":
+        return "this is not a product of reduce/reduce.py"
+    searches = {k: {"threshold": THRESHOLD[k], "keep_apart": KEEP_APART[k]} for k in KINDS}
+    if header["searches"] != searches or header["most"] != MOST:
+        return "the product's hits were listed with other thresholds than this judge's"
+    if header["fresh_plain"] != {"skirt": SKIRT, "stands": STANDS, "wide": WIDE, "still": STILL, "jitter": JITTER}:
+        return "the product's fresh_plain was made with other values than this judge's"
+    if header.get("marked_with") != {"faint": FAINT, "seen": SEEN, "still": STILL, "near": NEAR, "wide": WIDE,
+                                     "wider": WIDER}:
+        return "the product's hits were marked as ones that can or cannot be events with other values than this judge's"
+    floors = header["floors"]
+    least = {"steady": min(FAINT, THRESHOLD["steady"] - SEEN["steady"]),
+             "curved": min(THRESHOLD["curved"] - BELOW, THRESHOLD["curved"] - SEEN["curved"]),
+             "blinking": min(THRESHOLD["blinking"] - BELOW, THRESHOLD["blinking"] - SEEN["blinking"]),
+             "wide": min(THRESHOLD["curved"], THRESHOLD["blinking"])}
+    if floors["plain"] is not None or any(not floors[k] < least[k] for k in least):
+        return "the product's floors are not under every height this judge holds a sum against"
+    return None
+
+
+def scans_of(header, tables):
+    """The sums of each group and scan as the product keeps them: `found(group, i)` is a scan as the live judge
+    reads one, a planted line's window where it has one and the slice's own sums elsewhere."""
+    n, kept = header["channels"], {}
+    for what in KINDS + ("wide", "plain"):
+        cover, runs = tables[f"cover/{what}"], tables[f"runs/{what}"]
+        begins = np.cumsum(runs["count"], dtype=np.int64) - runs["count"]
+        for group, i in sorted({(int(g), int(i)) for g, i in zip(cover["group"], cover["scan"])}):
+            c = cover[(cover["group"] == group) & (cover["scan"] == i)]
+            r = (runs["group"] == group) & (runs["scan"] == i)
+            parts = (n, c, runs["start"][r], runs["count"][r], begins[r])
+            kept[(what, group, i)] = Kept(*parts, tables[f"values/{what}"])
+            if what == "steady":
+                kept[("drift", group, i)] = Kept(*parts, tables["drifts/steady"])
+    nothing = Kept(n, np.zeros(0, dtype=[("lo", "<u4"), ("hi", "<u4")]), [], [], [], np.zeros(0, dtype=np.float32))
+    windows = {(int(w["group"]), int(w["scan"])) for w in tables["windows"]}
+
+    def found(group, i):
+        g = group if (group, i) in windows else 0
+        scan = {what: kept.get((what, g, i), nothing) for what in ("curved", "blinking", "wide", "plain")}
+        scan["steady"] = (kept.get(("steady", g, i), nothing), kept.get(("drift", g, i), nothing))
+        return scan
+
+    return found
+
+
+def judge(header, tables):
+    """The answer for a slice from its product."""
+    why = refused(header)
+    if why:
+        raise ValueError(why)
+    n, heads = header["channels"], header["heads"]
+    found = scans_of(header, tables)
+
+    def group_of(g):
+        rows = {kind: tables[f"hits/{kind}"] for kind in KINDS}
+        mine = {kind: rows[kind]["group"] == g for kind in KINDS}
+        tops = {kind: tables[f"fresh_plain/{kind}"][mine[kind]] for kind in KINDS if kind != "steady"}
+        scans = [found(g, i) for i in range(len(heads))]
+        return judged(scans, heads, {kind: rows[kind][mine[kind]] for kind in KINDS}, tops, n)
+
+    events, counts, _places, unread = group_of(0)
+    first = next(h for h in heads if h["on"])
+    hz = first["foff"] * 1e6 / first["tsamp"]
+    planted = []
+    for g, row in enumerate(tables["planted"], 1):
+        evs, _counts, places, lost = group_of(g)
+        strongest = max(places, key=lambda p: p["value"]) if places else None
+        fate = "faint" if not places else "event" if evs else strongest["fate"]
+        if places and not evs and any(p["fate"] == "unjudged" for p in places):
+            fate = "unjudged"
+        planted.append({"id": int(row["id"]), "channel": float(row["channel"]),
+                        "drift_hz_s": round(float(row["drift"]) * hz, 4), "strength": float(row["strength"]),
+                        "fate": fate, "kind": (evs[0]["kind"] if evs else strongest["kind"]) if places else None,
+                        "sum": round(strongest["value"], 1) if places else None, "unread": lost})
+    return {"events": events, "counts": counts, "unread": unread, "planted": planted}
+
+
+def named():
+    """The judge's name: the hash of this file, with a line's ending read as a line feed."""
+    with open(os.path.abspath(__file__), "rb") as f:
+        return "sha256:" + hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--name"]:
+        print(named())
+        sys.exit(0)
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "reduce"))
+    import packed
+
+    with open(sys.argv[1], "rb") as f:
+        data = f.read()
+    answer = judge(*packed.unpack(data))
+    print(json.dumps({"judge": named(), "product": packed.name(data), **answer}, separators=(",", ":")))

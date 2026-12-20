@@ -4,7 +4,8 @@
  *
  * `tools/site.py` copies JOIN.txt beside this as `join.template.txt` and writes `data/step.json`. The words in braces
  * there are filled here: the site, the tracker, where the executable and the archive are, the step the record takes
- * answers from, each star open for reading with how many slices still want a reading, the problem a new machine
+ * answers from, the reduction and the judge a problem of the new reading takes them from, as the build named them,
+ * each star open for reading with how many slices still want a reading, the problem a new machine
  * reads first, and the problems of closer looks and of better searches where there are any. Where the tracker does
  * not answer, the page says so and still gives the way in.
  *
@@ -47,8 +48,11 @@ export function openNow(s, prefix) {
 }
 
 /** JOIN.txt with every word in braces filled. */
-export function filled(template, cfg, site, step, open) {
+export function filled(template, cfg, site, step, open, names = {}) {
+  const unsaid = 'not said by this build of the site';
   const words = {
+    REDUCE: names.reduce || unsaid,
+    JUDGE: names.judge || unsaid,
     SITE: site,
     TRACKER: cfg.tracker,
     RELEASES: cfg.releases,
@@ -69,7 +73,8 @@ export default async function handler(req, res) {
   const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
   const site = host ? `${local ? 'http' : 'https'}://${host}` : cfg.site;
   const template = readFileSync(join(process.cwd(), 'join.template.txt'), 'utf8');
-  const step = JSON.parse(readFileSync(join(process.cwd(), 'data', 'step.json'), 'utf8')).step;
+  const built = JSON.parse(readFileSync(join(process.cwd(), 'data', 'step.json'), 'utf8'));
+  const step = built.step;
   let s = null;
   try {
     const get = async (path) => {
@@ -84,5 +89,5 @@ export default async function handler(req, res) {
   res.statusCode = 200;
   res.setHeader('content-type', 'text/plain; charset=utf-8');
   res.setHeader('cache-control', s ? `public, max-age=0, s-maxage=${HELD_S}, stale-while-revalidate=600` : 'no-store');
-  res.end(filled(template, cfg, site, step, openNow(s, cfg.prefix)));
+  res.end(filled(template, cfg, site, step, openNow(s, cfg.prefix), built));
 }
