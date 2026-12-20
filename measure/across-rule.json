@@ -1,0 +1,17 @@
+{
+ "what": "The rule judge/across.py is held to on slices it was not chosen on, written down before any of those slices was judged by it. measure/across.py's first run chose the rule and the height on slices 186 and 168, after seeing their background, so its gain could not be told from the choice. This file fixes both, and says beforehand what would count as a gain, so the next run on other slices is a test of the rule and not a search for one.",
+ "written": "2026-12-20T04:24Z",
+ "rule": {
+  "judge": "judge/across.py's `candidates`, with in_all true and nothing_off false: a track sums to J or more over the three scans on the target, with a peak in each of the three, and to under J over the three scans off it",
+  "J": 8.5,
+  "chosen_on": ["hip17147-a 186", "hip17147-a 168"],
+  "chosen_as": "the lowest height at which the swapped labels gave no candidate in the two slices, on 19 December 2026"
+ },
+ "scored_on": ["hip17147-a 169", "hip17147-a 170", "hip17147-a 171", "hip17147-a 172", "hip17147-a 173",
+               "hip17147-a 174", "hip17147-a 175", "hip17147-a 176"],
+ "scored_on_are": "eight slices of 1400 to 1424 MHz, the band kept quiet for the hydrogen line, read from the archive on 19 December 2026 and never judged by this rule before this file was written",
+ "lines": "the planted lines of reduce/inject.py's ladder with drifts up to 0.45 Hz/s, three a strength a slice, 24 a strength over the eight slices, each judged from the product alone (judge/across.py's with_planted)",
+ "gain_is": "the live rule's strength at half recovery over this rule's, each from the planted lines found at each strength, a straight line between the two strengths either side, with the 95% interval its counts allow",
+ "background_is": "this rule's candidates over the eight slices with the scans on and off the target swapped, and with the scans on the target slid against one another, beside the live rule's events under the real labels",
+ "a_gain_is_claimed_where": "the low end of the ratio's 95% interval is above 1, and the swapped labels give at most one candidate over the eight slices. Anything else is reported as no gain shown, whatever the ratio's middle."
+}
