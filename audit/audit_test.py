@@ -30,6 +30,22 @@ What it holds, and prints as one line of JSON, ending with 0 only where all of i
                 The audit itself does not read whole chunks, so it is `read_by` that holds a source to its hashes.
     command     The command prints one line and ends with 0 for the true product, 1 for a forged one and 2 for a
                 pair that does not hold together.
+    salt        Windows drawn with no salt are refused: the maker of a product would know the draws.
+    lists       What the judge reads is held with nothing fetched. A copy with the event's hit taken out of
+                hits/curved, its row of fresh_plain with it, and one with the hit's value moved by one unit in the
+                last place, are refused
+                before any byte of the archive is read, since a peak above the threshold with no hit beside it,
+                or a hit that says another value than its own peak and run, is no product the reduction makes.
+    in_full     The event is checked in full: everything the product keeps about it, in every scan the judge reads
+                of it, is recomputed from stamps and agrees. A copy with one value the judge reads moved by one
+                unit in the last place, in the plain sums of a later scan on the target, where no peaks table
+                and no list of hits says anything, is caught by that check.
+    files       A source whose first scan names another recording of the cadence is refused, with nothing fetched:
+                each scan's file, size and place are the manifest's.
+
+Where SECOND_LISTEN_ARCHIVE names a copy of the archive, every audit here is told it may read the copy (`mirror`),
+since the audit refuses a copy otherwise: a stamp read from a copy is held to its blocks' lengths and to no hash.
+A forged product the audit refuses outright, with nothing fetched, counts as caught.
 """
 import hashlib
 import json
@@ -51,6 +67,7 @@ CADENCE, SLICE = "hip17147-a", 186
 EVENT = (0, 481944)  # the scan and the channel of the slice's one event
 KEPT = os.environ.get("SECOND_LISTEN_AUDIT_KEPT") or os.path.join(tempfile.gettempdir(), "second-listen-audit")
 SALT = "audit_test"
+COPY = bool(os.environ.get("SECOND_LISTEN_ARCHIVE"))  # the audits read a copy of the archive, and say so
 
 
 def pair():
@@ -102,10 +119,50 @@ def taken_out(rows, k, capped, n):
     return out
 
 
+def audited(product, source, **how):
+    """An audit's answer, or what it refused the pair with: a forged product may be refused with nothing fetched."""
+    try:
+        return audits.audit(product, source, mirror=COPY, **how)
+    except audits.Refused as e:
+        return {"refused": str(e)}
+
+
 def caught(said, table, channel):
-    """Whether an audit's answer says a difference at this table and channel."""
+    """Whether an audit refused a product outright, or its answer says a difference at this table and channel."""
+    if "refused" in said:
+        return True
     d = said["first_difference"]
     return said["agreed"] == 0 and d is not None and d["table"] == table and d["channel"] == channel
+
+
+def what_it_said(said):
+    """The first difference an audit found, or what it refused the product with."""
+    return said.get("first_difference") if "refused" not in said else {"refused": said["refused"]}
+
+
+def refused_whole(product, source):
+    """What a pair is refused with, with nothing fetched, or None where it holds together."""
+    try:
+        audits.held_together(product, source)
+    except audits.Refused as e:
+        return str(e)
+    return None
+
+
+def value_moved(product, what, scan, channel):
+    """A copy of a product with one value the judge reads, of `what` in a scan at a channel, moved by one unit in
+    the last place: what a forger who left the peaks tables and the lists of hits alone would change. None where
+    the product keeps no value there."""
+    header, tables = packed.unpack(product)
+    runs, values = tables[f"runs/{what}"], tables[f"values/{what}"].copy()
+    at = 0
+    for r in runs:
+        if r["group"] == 0 and r["scan"] == scan and r["start"] <= channel < r["start"] + r["count"]:
+            k = at + channel - int(r["start"])
+            values[k] = np.nextafter(values[k], values.dtype.type(np.inf), dtype=values.dtype)
+            return packed.pack(header, {**tables, f"values/{what}": values})
+        at += int(r["count"])
+    return None
 
 
 def edge_rows(tables, most=3):
@@ -137,7 +194,7 @@ def chance(tries=4000, draws=32, share=10):
 def refused(product, source):
     """Whether the audit refuses a pair, and what it says."""
     try:
-        audits.audit(product, source, draws=1)
+        audits.audit(product, source, draws=1, salt=SALT, mirror=COPY)
     except audits.Refused as e:
         return str(e)
     return None
@@ -158,18 +215,16 @@ def forgeries(product, source, scan, lo):
         c = int(rows["channel"][k])
         moved = rows.copy()
         moved["value"][k] = np.nextafter(moved["value"][k], np.float32(np.inf), dtype=np.float32)
-        a = audits.audit(changed(product, name, moved), source, at=[(scan, c)])
-        b = audits.audit(changed(product, name, taken_out(rows, k, capped, header["channels"])), source,
-                         at=[(scan, c)])
+        a = audited(changed(product, name, moved), source, at=[(scan, c)])
+        b = audited(changed(product, name, taken_out(rows, k, capped, header["channels"])), source, at=[(scan, c)])
         more, invented = made_up(rows, lo, lo + audits.WINDOW, float(rows["value"][k]))
         more = np.delete(more, np.argmin(more["value"])) if capped else more  # a capped table keeps its count
-        d = audits.audit(changed(product, name, more), source, at=[(scan, invented)])
+        d = audited(changed(product, name, more), source, at=[(scan, invented)])
         row_short = refused(changed(product, name, np.delete(rows, k)), source) if capped else None
         forged[kind] = {"channel": c, "capped": bool(capped),
-                        "one_unit_in_the_last_place": {"caught": caught(a, name, c), "said": a["first_difference"]},
-                        "taken_out": {"caught": caught(b, name, c), "said": b["first_difference"]},
-                        "made_up": {"channel": invented, "caught": caught(d, name, invented),
-                                    "said": d["first_difference"]}}
+                        "one_unit_in_the_last_place": {"caught": caught(a, name, c), "said": what_it_said(a)},
+                        "taken_out": {"caught": caught(b, name, c), "said": what_it_said(b)},
+                        "made_up": {"channel": invented, "caught": caught(d, name, invented), "said": what_it_said(d)}}
         if capped:
             forged[kind]["a_row_short_is_refused"] = row_short is not None
         all_caught = all_caught and caught(a, name, c) and caught(b, name, c) and caught(d, name, invented) and (
@@ -184,14 +239,14 @@ def main():
                          "product_bytes": len(product), "source_bytes": len(source)}, {}
 
     # 16 drawn windows.
-    said = audits.audit(product, source, draws=16, salt=SALT)
+    said = audits.audit(product, source, draws=16, salt=SALT, mirror=COPY)
     ok["draws"] = said["agreed"] == said["draws"] == 16
     out["draws"] = {k: said[k] for k in ("draws", "agreed", "fetched_windows", "requests", "bytes", "seconds")}
     out["a_draw"] = {"bytes": said["bytes"] // said["fetched_windows"],
                      "seconds": round(said["seconds"] / said["fetched_windows"], 2)}
 
     # The event's window.
-    said = audits.audit(product, source, at=[EVENT])
+    said = audits.audit(product, source, at=[EVENT], mirror=COPY)
     lo = EVENT[1] // audits.WINDOW * audits.WINDOW
     near = {}
     for kind in reduce.KINDS:
@@ -201,13 +256,16 @@ def main():
     ok["event"] = said["agreed"] == 1 and any(near.values())
     out["event"] = {"window": [EVENT[0], lo], "agreed": said["agreed"], "peaks_at_the_event": near,
                     "bytes": said["bytes"], "seconds": said["seconds"]}
+    ok["in_full"] = said["hits_checked"] >= 1 and said["hits_agreed"] == said["hits_checked"]
+    out["in_full"] = {"hits_checked": said["hits_checked"], "hits_agreed": said["hits_agreed"],
+                      "requests": said["requests"], "bytes": said["bytes"], "seconds": said["seconds"]}
 
     # Peaks at a window's edge.
     edges, all_agree = [], True
     for depth, name, k, c in edge_rows(tables):
         scan = int(name.split("/")[1])
         beside = c - audits.WINDOW if c % audits.WINDOW < reduce.PEAK_APART else c + audits.WINDOW
-        both = audits.audit(product, source, at=[(scan, c), (scan, beside)])
+        both = audits.audit(product, source, at=[(scan, c), (scan, beside)], mirror=COPY)
         all_agree = all_agree and both["agreed"] == 2
         edges.append({"table": name, "channel": c, "from_the_edge": depth, "agreed": both["agreed"]})
     depth, name, k, c = edge_rows(tables, 1)[0]
@@ -215,11 +273,13 @@ def main():
     beside = c - audits.WINDOW if c % audits.WINDOW < reduce.PEAK_APART else c + audits.WINDOW
     short = changed(product, name, taken_out(tables[name], k, header["peaks"]["capped"][scan][kind],
                                              header["channels"]))
-    own = audits.audit(short, source, at=[(scan, c)])
-    other = audits.audit(short, source, at=[(scan, beside)])
-    ok["edges"] = bool(edges) and all_agree and caught(own, name, c) and other["agreed"] == 1
+    own = audited(short, source, at=[(scan, c)])
+    other = audited(short, source, at=[(scan, beside)])
+    # A product refused outright is refused whichever window is asked for; else the neighbour passes it.
+    ok["edges"] = bool(edges) and all_agree and caught(own, name, c) and ("refused" in other or other["agreed"] == 1)
     out["edges"] = {"looked_at": edges, "taken_out_at_an_edge": {"table": name, "channel": c,
-                    "caught_by_its_window": caught(own, name, c), "passed_by_the_neighbour": other["agreed"] == 1}}
+                    "caught_by_its_window": caught(own, name, c), "refused_outright": "refused" in own,
+                    "passed_by_the_neighbour": "refused" not in other and other["agreed"] == 1}}
 
     # Forged copies, each looked at where it was changed: the strongest peak of the event's window in the first scan.
     out["forged"], ok["forged"] = forgeries(product, source, EVENT[0], lo)
@@ -250,6 +310,46 @@ def main():
     ok["pairs"] = all(v is not None for v in pairs.values())
     out["pairs"] = pairs
 
+    # Windows drawn with no salt.
+    try:
+        audits.audit(product, source, draws=4, mirror=COPY)
+        out["salt"] = None
+    except audits.Refused as e:
+        out["salt"] = str(e)
+    ok["salt"] = out["salt"] is not None and "salt" in out["salt"]
+
+    # What the judge reads, held with nothing fetched: the event's hit taken out, and its value moved.
+    hits = tables["hits/curved"]
+    k = np.flatnonzero((hits["group"] == 0) & (hits["channel"] == EVENT[1]))
+    nudged = hits.copy()
+    nudged["value"][k] = np.nextafter(nudged["value"][k], np.float32(np.inf), dtype=np.float32)
+    # The hit is taken out with its row of fresh_plain, as a careful forger would: the peak beside it says enough.
+    cut = {**tables, "hits/curved": np.delete(hits, k),
+           "fresh_plain/curved": np.delete(tables["fresh_plain/curved"], k, axis=0)}
+    lists = {"hit_taken_out": refused_whole(packed.pack(header, cut), source) if len(k) else None,
+             "hit_value_moved": refused_whole(packed.pack(header, {**tables, "hits/curved": nudged}),
+                                              source) if len(k) else None}
+    ok["lists"] = len(k) == 1 and all(v is not None for v in lists.values()) and "no hit within" in lists[
+        "hit_taken_out"]
+    out["lists"] = lists
+
+    # One value the judge reads moved where no peak and no hit says anything: the plain sums of a later scan.
+    later = [i for i, h in enumerate(header["heads"]) if h["on"]][1]
+    moved = value_moved(product, "plain", later, EVENT[1])
+    said = audited(moved, source, at=[EVENT]) if moved else {"refused": "the product keeps no plain sum there"}
+    ok["in_full"] = ok["in_full"] and moved is not None and "refused" not in said and (
+        said["hits_agreed"] < said["hits_checked"])
+    out["in_full"]["a_plain_sum_moved"] = {"scan": later, "channel": EVENT[1], "refused": said.get("refused"),
+                                           "hits_checked": said.get("hits_checked"),
+                                           "hits_agreed": said.get("hits_agreed"),
+                                           "first_difference": said.get("first_difference")}
+
+    # A source whose first scan names another recording of the cadence.
+    renamed_scans = json.loads(json.dumps(said_source["scans"]))
+    renamed_scans[0]["file"] = said_source["scans"][1]["file"]
+    out["files"] = refused_whole(product, packed.pack({**said_source, "scans": renamed_scans}, dict(chunks)))
+    ok["files"] = out["files"] is not None and "file" in out["files"]
+
     # A source with one chunk's hash changed, read by read_by.
     rows = chunks["scan0/chunks"].copy()
     rows["hash"][0] = np.frombuffer(hashlib.sha256(b"not the chunk").digest(), dtype="V32")[0]
@@ -264,7 +364,7 @@ def main():
     # The command, on the true product, a forged one and a pair that does not hold together.
     os.makedirs(KEPT, exist_ok=True)
     name = f"peaks/{EVENT[0]}/steady"
-    more, invented = made_up(tables[name], lo, lo + audits.WINDOW, 9.5)
+    more, invented = made_up(tables[name], lo, lo + audits.WINDOW, 5.5)  # above the floor, under a hit's height
     if header["peaks"]["capped"][EVENT[0]]["steady"]:
         more = np.delete(more, np.argmin(more["value"]))
     files = {"true": product, "forged": changed(product, name, more), "other": other}
@@ -276,8 +376,8 @@ def main():
 
     def run(first, second, channel):
         done = subprocess.run([sys.executable, os.path.join(HERE, "audit.py"), os.path.join(KEPT, first),
-                               os.path.join(KEPT, second), "--at", f"{EVENT[0]},{channel}"],
-                              capture_output=True, text=True)
+                               os.path.join(KEPT, second), "--at", f"{EVENT[0]},{channel}"]
+                              + (["--mirror"] if COPY else []), capture_output=True, text=True)
         lines = done.stdout.strip().splitlines()
         return done.returncode, len(lines), json.loads(lines[0]) if len(lines) == 1 else None
 

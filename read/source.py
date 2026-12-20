@@ -19,6 +19,21 @@ and an archive's address with one range request a chunk and no walk of the index
 it arrives, and refuses bytes that are not the source's. Which copy of the archive is read is no part of a source:
 the same recording at another address has the same source.
 
+What `read_by` shows is that the bytes a source names are in the recordings it names. It does not show that they
+are the slice the source says: it reads at the source's own offsets and never asks the recording's index. Two
+functions hold a source to the slice it names, and audit/audit.py calls both:
+
+    held_to_cadence(header, manifest)   fetches nothing. The cadence is one the manifest holds, the slice's number
+        is one of its slices, and each scan's file, size, `on` and place are the manifest's.
+    held_to_recording(header, tables, archive, scan, columns)   asks the recording. Its size is the source's, its
+        layout is the source's, the scan's head is what the recording's own attributes and the slice's number give,
+        and for every time sample the recording's own index puts the slice's chunk where the source says, as long
+        as the source says. A chunk's bytes are not fetched for this: HDF5 is asked for the chunk, and the one
+        large read it then makes, which is the chunk, is answered with nothing and its place kept (`Withheld`).
+        Through slice/fetch.py's reads of 65,536 bytes, one scan of slice 186 costs 19 requests and 1,179,649
+        bytes: 2 requests and 65,537 bytes to open the recording and read its attributes, then about one read
+        for each time sample's part of the index.
+
 A chunk is decoded with h5py and hdf5plugin alone: its bytes are written as they are into a dataset in memory that
 has the recording's filter, and read back. Nothing here does arithmetic on a sample.
 """
@@ -107,6 +122,25 @@ class Watched(fetch.Ranged):
         n = super().readinto(b)
         if n:
             self.seen[hashlib.sha256(memoryview(b)[:n]).digest()] = at
+        return n
+
+
+class Withheld(fetch.Ranged):
+    """A recording read as slice/fetch.py reads one, but for its large reads, which are not fetched: where each
+    began and how long it was is kept, and nothing is given for it. HDF5 reads a chunk whole in one read, so asking
+    it for a chunk says where the recording's own index puts the chunk, and the chunk's bytes are never asked for."""
+
+    def __init__(self, url):
+        self.large = []
+        super().__init__(url)
+
+    def readinto(self, b):
+        n = min(len(b), self.size - self.pos)
+        if n < 4 * fetch.SMALL:
+            return super().readinto(b)
+        self.large.append((self.pos, n))
+        b[:n] = bytes(n)
+        self.pos += n
         return n
 
 
@@ -277,11 +311,92 @@ def heads_of(header):
     return [dict(s["head"]) for s in header["scans"]]
 
 
+def held_to_cadence(header, manifest=None):
+    """Refuses a source that is not of the cadence it names, as a manifest lays the cadence out: the cadence is the
+    manifest's, the slice's number is one of its slices, and each scan's file, size, `on` and place are the
+    manifest's. It fetches nothing. The manifest is MANIFEST.json where none is handed in; the loop hands in the
+    one with the cadences a problem carries."""
+    manifest = manifest or fetch.load_manifest()
+    c = (manifest.get("cadences") or {}).get(header.get("cadence"))
+    if c is None:
+        raise Refused(f"the source names the cadence {header.get('cadence')}, which the manifest does not hold")
+    number = header.get("slice")
+    if not isinstance(number, int) or isinstance(number, bool) or number < 0 or number >= int(c.get("slices", 1 << 62)):
+        raise Refused(f"the source names slice {number}, which is no slice of {header['cadence']}")
+    if header.get("channels") != FINE or len(header["scans"]) != len(c["scans"]):
+        raise Refused("the source is not a slice of as many channels and scans as the cadence's")
+    for i, (mine, theirs) in enumerate(zip(header["scans"], c["scans"])):
+        head = mine.get("head") or {}
+        wanted = {"file": (mine.get("file"), theirs["file"]), "on": (head.get("on"), theirs["on"])}
+        if "bytes" in theirs:
+            wanted["bytes"] = (mine.get("bytes"), int(theirs["bytes"]))
+        if "ra_deg" in theirs and "dec_deg" in theirs:
+            wanted["ra_deg"] = (head.get("ra_deg"), float(theirs["ra_deg"]))
+            wanted["dec_deg"] = (head.get("dec_deg"), float(theirs["dec_deg"]))
+        elif "ra_deg" in head or "dec_deg" in head:
+            raise Refused(f"scan {i}: the source gives a place and the manifest gives none")
+        for key, (said, known) in wanted.items():
+            if said != known or type(said) is not type(known):
+                raise Refused(f"scan {i}: the source says {key} {said} and the manifest {known}")
+
+
+def held_to_recording(header, tables, archive, scan, columns=None):
+    """Refuses a source whose scan is not the slice it names in the recording itself, and gives the requests and
+    bytes the asking took. The recording at `archive` is as many bytes as the source says and laid out as the
+    source says; the scan's head is what the recording's attributes and the slice's number give, with nothing
+    beside it but `on` and the place, which `held_to_cadence` holds; and for each time sample, the recording's own
+    index puts each of the slice's chunks named in `columns` (all of them where none is named) at the source's
+    offset with the source's length. No chunk's bytes are fetched."""
+    s, number, chunk = header["scans"][scan], header["slice"], header["chunk"]
+    across, rows = header["channels"] // chunk, tables[f"scan{scan}/chunks"]
+    url = f"{archive.rstrip('/')}/{s['file']}"
+    f = Withheld(url)
+    try:
+        if f.size != s["bytes"]:
+            raise Refused(f"{url} is {f.size} bytes and the source says {s['bytes']}")
+        with h5py.File(f, "r") as recording:
+            d = recording["data"]
+            try:
+                laid = layout(d, number, url)
+            except SystemExit as e:
+                raise Refused(str(e))
+            if laid != (header["spectra"], chunk):
+                raise Refused(f"{url} is not laid out as the source says: {laid} and not "
+                              f"{(header['spectra'], chunk)}")
+            head = head_of(d.attrs, number)
+            mine = dict(s["head"])
+            for key in ("on", "ra_deg", "dec_deg"):
+                mine.pop(key, None)
+            if mine != head or any(type(mine[k]) is not type(head[k]) for k in head):
+                unlike = sorted(k for k in set(mine) | set(head) if mine.get(k) != head.get(k))
+                raise Refused(f"scan {scan}: the source's head is not what the recording's attributes and slice "
+                              f"{number} give: {', '.join(unlike) or 'a type'} differs")
+            for t in range(header["spectra"]):
+                for j in (range(across) if columns is None else columns):
+                    at, k = (t, 0, number * FINE + j * chunk), t * across + j
+                    f.large.clear()
+                    mask, _raw = d.id.read_direct_chunk(at)
+                    if len(f.large) == 1:
+                        place = f.large[0]
+                    else:  # not read whole in one large read: the index is asked outright, which walks more of it
+                        info = d.id.get_chunk_info_by_coord(at)
+                        place = (info.byte_offset, info.size)
+                    if mask != 0 or place != (int(rows["offset"][k]), int(rows["length"][k])):
+                        raise Refused(f"scan {scan}: the recording's index puts time sample {t} of slice {number} at "
+                                      f"byte {place[0]}, {place[1]} bytes, and the source says byte "
+                                      f"{int(rows['offset'][k])}, {int(rows['length'][k])} bytes")
+        return {"requests": f.requests, "bytes": f.fetched}
+    finally:
+        if f.conn is not None:
+            f.conn.close()
+
+
 def read_by(source, archive=None):
     """A slice read by its source alone: one range request a chunk, no walk of the recording's index, each chunk
     held to the source's hash as it arrives and refused where it differs. The six scans, their heads, the slice's
     hash, and what the read cost. `archive` is the address the recordings are under; with none it is the cadence's
-    own, as `archive_of` gives it."""
+    own, as `archive_of` gives it. It shows that the source's bytes are in the recordings, and not that they are
+    the slice the source names: `held_to_recording` asks the index that."""
     header, tables = opened(source)
     asked = Spans(archive or archive_of(header["cadence"]))
     across, xs, h = header["channels"] // header["chunk"], [], hashlib.sha256()
