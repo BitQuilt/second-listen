@@ -58,3 +58,14 @@ the numerical stack:
 The names are known for one step. A change to the fetch, the step across the cadence or a search is a new step, and
 gives new names on purpose: `python3 slice/run.py --step` prints the new name for `STEP` in the workflow, and
 `python3 known/digest.py --write`, on a machine that agreed before the change, writes the new `digests.json`.
+
+## Equal sums, and the order they are listed in
+
+The slice step lists a scan's hits strongest first with numpy's default sort. That sort may put two exactly equal
+sums either way round, and it does so differently on different chips. On 19 December 2026 the check on every push ran
+on x86-64 machines for the first time: every one of the twelve million sums was the known one, and the one event of
+the window `hip17147-a-186-473752.h5` came out at 1371.880180 MHz where arm64 machines place it at 1371.880183, one
+channel away, because the curved search's sums come in equal pairs. So `digest.py` names what the step judged with
+the lower channel first where two sums are equal, which is the same on every machine, and its `as_run` says where a
+machine's own order gives the step another answer. The live step is left as it is. The new reading (`reading.py`)
+orders its hits the lower channel first, so two machines of different chips give it the same bytes.

@@ -18,6 +18,14 @@ its rows as JSON with sorted keys, and the one name is the SHA-256 of the tables
 rounded: a sum that differs in its last bit anywhere among the twelve million the step makes of the thirty-four
 million samples gives another name. The JSON says how many of each it named, as `sums` and `samples`.
 
+What the step judged is named with equal sums in one order. The step lists a scan's hits strongest first with
+numpy's default sort, which may put two exactly equal sums either way round and does so differently on different
+chips: on 19 December 2026 this check ran on x86-64 machines for the first time, every sum was the known one, and
+the one event of window 186 came out one channel from where arm64 machines place it, since the curved search's sums
+come in equal pairs. So the hits are listed here with the lower channel first where two sums are equal, which is the
+same on every machine, and `as_run` in the JSON says where this machine's own order gives the step another answer.
+The live step itself is left as it is; a reading that is to be the same on every machine orders its hits this way.
+
 With --check the first table that differs is named, and in it the first value, with the Python, numpy, scipy and
 machine this ran on and the ones the known answers were written on. A machine whose samples differ read other bytes:
 the file, or the library that unpacks it. A machine whose samples are the same and whose sums differ computes
@@ -93,6 +101,42 @@ def scan_rows(cadence, x):
     return rows, found, sum(arrays[k].size for k in ARRAYS)
 
 
+def lower_first(cadence):
+    """The step's own `peaks`, with two equal sums listed the lower channel first: its code to the letter but for
+    the sort, which is asked to keep equal values in the order of their channels."""
+    import numpy as np
+
+    def peaks(best, least, apart, most=cadence.MOST):
+        order = np.argsort(-best, kind="stable")
+        order = order[best[order] > least][:20000]
+        kept = []
+        for c in order:
+            if all(abs(int(c) - k) > apart for k in kept):
+                kept.append(int(c))
+            if len(kept) >= most:
+                break
+        return kept
+
+    return peaks
+
+
+def judged_in_one_order(cadence, found, heads):
+    """What the step judges of a window with equal sums in one order, and what it judges with this machine's own
+    order where that differs: the events as it says them and its counts, or None."""
+    mine = cadence.judged(found, heads)
+    own = cadence.peaks
+    cadence.peaks = lower_first(cadence)
+    try:
+        evs, counts = cadence.judged(found, heads)
+    finally:
+        cadence.peaks = own
+    same = cadence.said(mine[0]) == cadence.said(evs) and mine[1] == counts
+    return evs, counts, None if same else {"events": cadence.said(mine[0]), "counts": mine[1]}
+
+
+AS_RUN = {}  # where this machine's own order of equal sums gives the step another answer, by window
+
+
 def tables():
     """Each table's rows, in the order they are compared, and how many sums and how many samples were named."""
     import h5py
@@ -120,8 +164,10 @@ def tables():
                 sums, samples = sums + n, samples + x.size
                 heads.append({k: (bool(d.attrs[k]) if k == "on" else float(d.attrs[k]))
                               for k in ("fch1", "foff", "tsamp", "tstart", "on")})
-        evs, counts = cadence.judged(found, heads)
+        evs, counts, mine = judged_in_one_order(cadence, found, heads)
         out[os.path.basename(path)] = {"scans": scans, "events": cadence.said(evs), "list": evs, "counts": counts}
+        if mine:
+            AS_RUN[os.path.basename(path)] = {"in_one_order": cadence.said(evs), "as_run": mine}
     return out, sums, samples
 
 
@@ -133,7 +179,7 @@ def digest():
     rows, sums, samples = tables()
     names = {table: of_json(rows[table]) for table in rows}
     return {"name": of_json(names), "step": run.step(), "sums": sums, "samples": samples, "tables": names,
-            "on": stack()}, rows
+            "as_run": dict(AS_RUN), "on": stack()}, rows
 
 
 def first_difference(here, there, at=""):
