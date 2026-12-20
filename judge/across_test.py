@@ -1,0 +1,118 @@
+"""Holds judge/across.py to three things a sum across the scans is for, on products made from the checks' noise.
+
+    python3 judge/across_test.py    one line of JSON, and 0 where everything holds
+
+It needs no network: six windows of checks/noise.h5 stand for the six scans of a cadence, lines are planted through
+reduce/inject.py, the product is made by reduce/reduce.py, and both judges read the product alone.
+
+Four lines are planted, each drifting DRIFT channels a time sample, one transmitter each across the whole cadence.
+    faint     in the three scans on the target, at strength FAINT. The steady search's sum is under its threshold
+              in at least one of them, so today's judge, judge/judge.py, gives no event there. The sum across the
+              three scans is to find it: a candidate at J within NEAR_BY channels, found in all three scans.
+    both      in all six scans, at strength CLEAR. The same sum off the target reaches J, so it is vetoed: a track
+              stands there and it is no candidate.
+    off       in the three scans off the target only, at strength FAINT. It is no candidate under the real labels.
+              Under the labels swapped it is one, and `faint` is not.
+    The slide. With the three scans off the target slid SLIDE channels, `both` is a candidate: the tie between its
+    place on the target and off it is broken, which is what a slide is for.
+Last, the same product is judged twice and the two answers are to be equal, value for value.
+"""
+import json
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..")
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(ROOT, "reduce"))
+sys.path.insert(0, os.path.join(ROOT, "checks"))
+import across  # noqa: E402
+import inject  # noqa: E402
+import judge  # noqa: E402
+import packed  # noqa: E402
+import plant  # noqa: E402
+import reduce  # noqa: E402
+
+NOISE = os.path.join(ROOT, "checks", "noise.h5")
+WIDTH = 16384  # channels a scan of the test holds
+FROM = (100000, 250000, 400000, 550000, 700000, 850000)  # where each scan's window begins in the noise
+BETWEEN = 0.004  # days from one scan's start to the next
+DRIFT = 0.5  # channels a time sample
+FAINT, CLEAR = 8.5, 14.0
+PLACES = {"faint": 3000.0, "both": 7000.0, "off": 11000.0}
+J = 9.0
+NEAR_BY = 60  # channels from a line's place that a track is the line's
+SLIDE = 3000
+
+
+def cadence():
+    """Six scans of noise with the three lines planted, their headers, and the first scan on the target's."""
+    x, attrs, _root = plant.load(NOISE)
+    scans = [np.array(x[:, a:a + WIDTH], dtype=np.float32) for a in FROM]
+    del x
+    heads = [{"fch1": float(attrs["fch1"]), "foff": float(attrs["foff"]), "tsamp": float(attrs["tsamp"]),
+              "tstart": float(attrs["tstart"]) + i * BETWEEN, "on": i % 2 == 0} for i in range(6)]
+    for name, strength, into in (("faint", FAINT, (0, 2, 4)), ("both", CLEAR, range(6)), ("off", FAINT, (1, 3, 5))):
+        row = np.zeros((), dtype=inject.ROW)
+        row["channel"], row["drift"], row["strength"] = PLACES[name], DRIFT, strength
+        for i in into:
+            inject.add(scans[i], 0, heads[i], heads[0], row)
+    return scans, heads
+
+
+def at(tracks, place):
+    """The tracks within NEAR_BY channels of a place."""
+    return [t for t in tracks if abs(t["channel"] - place) <= NEAR_BY]
+
+
+def main():
+    scans, heads = cadence()
+    data = packed.pack(*reduce.reduce(scans, heads, {}))
+    header, tables = packed.unpack(data)
+    steps = (heads[1]["tstart"] - heads[0]["tstart"]) * 86400.0 / heads[0]["tsamp"]
+    swapped_place = {k: v + DRIFT * steps for k, v in PLACES.items()}  # a track's channel is at scan 1's start then
+
+    today = judge.judge(header, tables)
+    first = heads[0]
+    events_at = [e for e in today["events"]
+                 if abs((e["frequency_mhz"] - first["fch1"]) / first["foff"] - PLACES["faint"]) <= 200]
+    real = across.across(header, tables)
+    swapped = across.across(header, tables, on=[1, 3, 5])
+    slid = across.across(header, tables, slide={1: SLIDE, 3: SLIDE, 5: SLIDE})
+    faint = at(across.candidates(real, J), PLACES["faint"])
+    both = at(real, PLACES["both"])
+    threshold = header["searches"]["steady"]["threshold"]
+
+    held = {
+        "today's judge gives no event at the faint line": not events_at,
+        "the faint line is under the threshold in a scan": bool(faint) and faint[0]["found"] == 3
+        and min(faint[0]["values"]) < threshold,
+        "the sum finds the faint line": len(faint) == 1,
+        "the line in all six scans is a track": len(both) == 1 and both[0]["sum"] >= J,
+        "and is vetoed": not at(across.candidates(real, J), PLACES["both"]) and bool(both) and both[0]["off"] >= J,
+        "the line off the target is no candidate": not at(across.candidates(real, J), PLACES["off"]),
+        "swapped labels find the line off the target": len(at(across.candidates(swapped, J),
+                                                              swapped_place["off"])) == 1,
+        "and not the one on it": not at(across.candidates(swapped, J), swapped_place["faint"]),
+        "a slide frees the vetoed line": len(at(across.candidates(slid, J), PLACES["both"])) == 1,
+        "nothing else is a candidate": len(across.candidates(real, J)) == 1,
+        "the same product gives the same tracks": across.across(header, tables) == real,
+        "the floor is the one asked for": all(h["steady"] == reduce.PEAK_FLOOR["steady"]
+                                              for h in header["peaks"]["held"]),
+    }
+    passed = all(held.values())
+    print(json.dumps({
+        "passed": passed, "held": held, "J": J, "product": packed.name(data), "bytes": len(data),
+        "faint": [{k: t[k] for k in ("channel", "sum", "values", "off", "found")} for t in faint],
+        "both": [{k: t[k] for k in ("channel", "sum", "off", "off_found")} for t in both],
+        "empty": round(across.empty(header, [0, 2, 4]), 3),
+        "candidates": {"real": len(across.candidates(real, J)), "swapped": len(across.candidates(swapped, J)),
+                       "slid": len(across.candidates(slid, J))},
+        "tracks": len(real), "numpy": np.__version__, "python": sys.version.split()[0]}))
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

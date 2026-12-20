@@ -1,0 +1,86 @@
+{
+ "what": "What every machine makes of two windows of real recordings in checks/real: the name and size of each packed product and the answer the judge gives, which reading.py's self test holds a machine to before it makes an answer.",
+ "reduce": "sha256:118912b9fc68c0f61e9ca7d9b5e20c1e782aa869d61ca2656164c34cc11da8c9",
+ "judge": "sha256:e21feb3db92d79fcb23bfa2cb0c4fe9412ae4cc57e552bf7e919c9fecde2a4ad",
+ "written_with": {
+  "python": "3.11.2",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "machine": "arm64",
+  "system": "Darwin"
+ },
+ "windows": [
+  {
+   "file": "hip17147-a-186-473752.h5",
+   "samples": "sha256:370c129c6675a3ab323346fd8374e143e83db673f1e25c1652d7dddf52611cf1",
+   "product": "sha256:ac8348d2b52967a7166cf9c64e54b48551e8b1335fba6195874c28b2f5130c5e",
+   "bytes": 20470,
+   "answer": {
+    "events": 1,
+    "frequencies_mhz": [
+     1371.880183
+    ],
+    "drifts_hz_s": [
+     0.03
+    ],
+    "kinds": [
+     "curved"
+    ],
+    "hits": 1,
+    "still": 0,
+    "wide": 0,
+    "off_target": 0,
+    "not_again": 0,
+    "crowded": 0,
+    "planted": 24,
+    "planted_found": [
+     0,
+     0,
+     0,
+     2,
+     3,
+     3
+    ],
+    "planted_faint": 13,
+    "planted_still": 0,
+    "planted_wide": 0,
+    "planted_off_target": 0,
+    "planted_not_again": 3,
+    "planted_crowded": 0
+   }
+  },
+  {
+   "file": "hip17147-a-108-497664.h5",
+   "samples": "sha256:9b07f79c25e12dc27ec222891532dba5fdec950c563413bb0242bbbd5aa7a349",
+   "product": "sha256:50e076dbe746dace90bf0a7349e8d90faf3faf37992116471dc24a7c23cca51f",
+   "bytes": 644020,
+   "answer": {
+    "events": 0,
+    "frequencies_mhz": [],
+    "drifts_hz_s": [],
+    "kinds": [],
+    "hits": 47,
+    "still": 0,
+    "wide": 0,
+    "off_target": 47,
+    "not_again": 0,
+    "crowded": 0,
+    "planted": 24,
+    "planted_found": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "planted_faint": 9,
+    "planted_still": 0,
+    "planted_wide": 0,
+    "planted_off_target": 15,
+    "planted_not_again": 0,
+    "planted_crowded": 0
+   }
+  }
+ ]
+}

@@ -31,10 +31,11 @@ sys.path.insert(0, HERE)
 import source as sources  # noqa: E402
 
 
-def stamp(source, archive, lo, hi):
+def stamp(source, archive, lo, hi, scan=None):
     """Channels lo to hi of a slice, hi left out, from its packed source and an archive's address: six arrays
     [spectra, hi - lo], the heads with `fch1` at channel lo, and the requests and bytes the read took. With no
-    archive it is the cadence's own, as read/source.py's `archive_of` gives it."""
+    archive it is the cadence's own, as read/source.py's `archive_of` gives it. With `scan`, that scan alone is
+    read, and the one array is its."""
     header, tables = sources.opened(source)
     chunk, block, spectra = header["chunk"], header["block"], header["spectra"]
     if not 0 <= lo < hi <= header["channels"]:
@@ -44,6 +45,8 @@ def stamp(source, archive, lo, hi):
     xs = []
     try:
         for i, s in enumerate(header["scans"]):
+            if scan is not None and i != scan:
+                continue
             rows, lengths = tables[f"scan{i}/chunks"], tables[f"scan{i}/blocks"]
             parts = []
             for j in range(lo // chunk, (hi - 1) // chunk + 1):
