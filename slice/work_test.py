@@ -19,11 +19,13 @@ The cases:
                the door refuses. The loop asks the slice step, puts no blob, calls nothing of the new reading, keeps
                nothing under the home, and seals the step's answer on the piece handed, by the same calls as ever
     new        a problem whose schema names a reduction: the self test is run once, before the first slice is read,
-               both blobs are put and read back before the return, they are at the tracker when Quilt is called, the
-               return carries their names, and nothing stays kept under the home
+               the three blobs, the product, the source and the fast product, are put and read back before the
+               return, in that order, they are at the tracker when Quilt is called, the return carries their names,
+               and nothing stays kept under the home
     refused    a product the tracker refuses, being over its size: the slice is handed back and nothing is returned
     misnamed   a product whose bytes are not the ones the answer names: handed back, and no blob put
-    another    a problem that takes another reduction than this copy's: handed back unread, and the loop stops
+    another    a problem that takes another reduction than this copy's: handed back unread, and the loop stops; and
+               the same for one that takes another fast reduction
     partner    the partner's loop on a slice of the new reading that one other key has read: the same, with no claim
     restart    a tracker that answers a put with 502 and then 429 before it takes it: the put is made again after
                half a minute each time, the answer is sealed, and nothing is handed back
@@ -67,7 +69,8 @@ OWNER = "0x" + "ab" * 20
 OTHER = "0x" + "cd" * 20
 ME = "0x" + "12" * 20
 CADENCE = "hip17147-a"
-NAMES = {"reduce": "sha256:" + "1" * 64, "judge": "sha256:" + "2" * 64}
+NAMES = {"reduce": "sha256:" + "1" * 64, "judge": "sha256:" + "2" * 64, "fast_reduce": "sha256:" + "3" * 64,
+         "fast_judge": "sha256:" + "4" * 64}
 LIMIT = 1024 * 1024  # BLOB_MAX in BitQuilt's core: the most bytes a tracker keeps under one hash
 
 FAKE_QUILT = r'''
@@ -91,7 +94,7 @@ if args[0] == "next":
 elif args[0] == "return":
     answer = json.loads(args[3])
     there = {}
-    for what in ("product", "source"):
+    for what in ("product", "source", "fast_product"):
         if what in answer:
             try:
                 with urllib.request.urlopen(os.environ["QUILT_TRACKERS"].rstrip("/") + "/b/" + answer[what]) as r:
@@ -265,11 +268,14 @@ class Stand:
     def new(self, cadence, number, manifest=None, say=None):
         self.asked.append(("new", cadence, number, sorted((manifest or {}).get("cadences", {}))))
         product, source = self.product % number, b"second-listen packed 1\nthe source of slice %d" % number
+        fast = b"second-listen packed 1\nthe fast product of slice %d" % number
         ret = {**NAMES, "samples": sha(b"samples %d" % number), "source": sha(source),
-               "product": sha(b"other bytes") if self.misnamed else sha(product), "events": 0, "frequencies_mhz": [],
-               "drifts_hz_s": [], "kinds": [], "hits": 3, "still": 1, "wide": 0, "off_target": 2, "not_again": 0,
-               "crowded": 0, "planted": 24, "planted_found": [0, 0, 0, 3, 3, 3]}
-        return ret, {"megabytes": 307.2, "fetch_s": 1, "search_s": 1}, {"product": product, "source": source}
+               "product": sha(b"other bytes") if self.misnamed else sha(product), "fast_product": sha(fast),
+               "events": 0, "frequencies_mhz": [], "drifts_hz_s": [], "kinds": [], "hits": 3, "still": 1, "wide": 0,
+               "off_target": 2, "not_again": 0, "crowded": 0, "planted": 24, "planted_found": [0, 0, 0, 3, 3, 3],
+               "fast_events": 0, "fast_hits": 2, "fast_planted_found": [0, 0, 0, 0, 0, 1]}
+        return ret, {"megabytes": 307.2, "fetch_s": 1, "search_s": 1}, {"product": product, "source": source,
+                                                                          "fast_product": fast}
 
 
 def ran(module, world, stand, argv):
@@ -416,7 +422,7 @@ def main(argv):
             cases["today_against"] = os.path.abspath(against)
 
         # new: a problem of the new reading.
-        new = {"reduce": {"enum": [NAMES["reduce"]]}, "judge": {"enum": [NAMES["judge"]]}}
+        new = {field: {"enum": [NAMES[field]]} for field in ("reduce", "judge", "fast_reduce", "fast_judge")}
         named, pieces = world.problem("reading.py", new, [9, 11])
         world.queue(pieces)
         code, said = ran(work, world, stand, [named, "--max", "0", "--hold", "0"])
@@ -434,9 +440,13 @@ def main(argv):
             at = where
             hold("new", f"slice {i}: the piece returned to is the piece handed",
                  s["args"][:2] == [named, pieces[i]["piece"]])
-            hold("new", f"slice {i}: both blobs were put and taken before the return",
-                 before_it == [(f"/b/{ret['product']}", 202), (f"/b/{ret['source']}", 202)])
-            hold("new", f"slice {i}: both blobs were at the tracker when Quilt was called",
+            hold("new", f"slice {i}: the three blobs were put and taken before the return, the fast product last",
+                 before_it == [(f"/b/{ret['product']}", 202), (f"/b/{ret['source']}", 202),
+                               (f"/b/{ret['fast_product']}", 202)])
+            hold("new", f"slice {i}: the fast product read back is the bytes the answer names",
+                 f"/b/{ret['fast_product']}" in gets(said) and sha(world.blobs[ret["fast_product"]]) ==
+                 ret["fast_product"] and ret["fast_reduce"] == NAMES["fast_reduce"])
+            hold("new", f"slice {i}: the three blobs were at the tracker when Quilt was called",
                  s["there"] == {w: len(world.blobs.get(ret[w], b"")) for w in work.BLOBS} and all(s["there"].values()))
             hold("new", f"slice {i}: the answer names the bytes the tracker holds and the code that made it",
                  all(sha(world.blobs[ret[w]]) == ret[w] for w in work.BLOBS) and ret["reduce"] == NAMES["reduce"])
@@ -485,6 +495,15 @@ def main(argv):
              "its reduction is " + NAMES["reduce"] in stand.printed.getvalue())
         hold("another", "no slice was read and nothing put or returned", puts(said) == [] and
              not [a for a in stand.asked if a[0] in ("new", "live")] and "return" not in [c[0] for c in calls(said)])
+        other = {**new, "fast_reduce": {"enum": ["sha256:" + "8" * 64]}}
+        named, pieces = world.problem("reading.py", other, [18])
+        world.queue(pieces)
+        code, said = ran(work, world, stand, [named, "--max", "0", "--hold", "0"])
+        hold("another", "a problem that takes another fast reduction: handed back unread, the loop stopped with 1",
+             code == 1 and calls(said)[:2] == [["next", named, "--json"], ["decline", named, pieces[0]["piece"],
+                                                                         "cannot"]] and puts(said) == [])
+        hold("another", "the loop said which fast reduction the problem takes",
+             "its fast reduction is " + NAMES["fast_reduce"] in stand.printed.getvalue())
 
         # partner: the partner's loop on a slice of the new reading that one other key has read.
         named, pieces = world.problem("reading.py", new, [19])
@@ -500,8 +519,9 @@ def main(argv):
              returns[0]["args"][3:] == ["--seal"])
         if returns:
             ret = json.loads(returns[0]["args"][2])
-            hold("partner", "both blobs were put before the return and were there when Quilt was called",
-                 puts(said[:said.index(returns[0])]) == [(f"/b/{ret['product']}", 202), (f"/b/{ret['source']}", 202)]
+            hold("partner", "the three blobs were put before the return and were there when Quilt was called",
+                 puts(said[:said.index(returns[0])]) == [(f"/b/{ret['product']}", 202), (f"/b/{ret['source']}", 202),
+                                                         (f"/b/{ret['fast_product']}", 202)]
                  and all(returns[0]["there"].values()))
         hold("partner", "reading.py was asked for the slice the problem's own rows name",
              [a[:3] for a in stand.asked if a[0] in ("new", "live")] == [("new", CADENCE, 19)])
@@ -512,8 +532,9 @@ def main(argv):
         world.answers = [502, 429]
         code, said = ran(work, world, stand, [named, "--max", "0", "--hold", "0"])
         world.answers = []
-        hold("restart", f"the product was put three times and the source once: {[p[1] for p in puts(said)]}",
-             [p[1] for p in puts(said)] == [502, 429, 202, 202] and len({p[0] for p in puts(said)[:3]}) == 1)
+        hold("restart", f"the product was put three times, the source and the fast product once: "
+             f"{[p[1] for p in puts(said)]}",
+             [p[1] for p in puts(said)] == [502, 429, 202, 202, 202] and len({p[0] for p in puts(said)[:3]}) == 1)
         hold("restart", f"the loop waited half a minute before each new put: {stand.slept}", stand.slept == [30, 30])
         hold("restart", "the answer was sealed and nothing handed back",
              code == 0 and [c[0] for c in calls(said) if c[0] in ("decline", "return")] == ["return"])
@@ -535,7 +556,7 @@ def main(argv):
         folders = kept_under(home)
         hold("kept", f"the reading is kept under the home, in one folder: {folders}", len(folders) == 1 and
              sorted(os.listdir(os.path.join(home, "second-listen", "kept", folders[0]))) ==
-             ["answer.json", "product", "source"])
+             ["answer.json", "fast_product", "product", "source"])
         world.queue(pieces)
         code, said = ran(work, world, stand, [named, "--max", "0", "--hold", "0"])
         returns = [s for s in said if s.get("quilt") == "return"]
@@ -543,8 +564,8 @@ def main(argv):
              not [a for a in stand.asked if a[0] in ("new", "live")])
         hold("kept", "the second run said that nothing is read again",
              "nothing is read again" in stand.printed.getvalue())
-        hold("kept", "the second run put both kept blobs and sealed the kept answer on the piece handed",
-             code == 0 and [p[1] for p in puts(said)] == [202, 202] and len(returns) == 1 and
+        hold("kept", "the second run put the three kept blobs and sealed the kept answer on the piece handed",
+             code == 0 and [p[1] for p in puts(said)] == [202, 202, 202] and len(returns) == 1 and
              returns[0]["args"][:2] == [named, pieces[0]["piece"]] and
              json.loads(returns[0]["args"][2]) == stand.new(CADENCE, 23)[0] and all(returns[0]["there"].values()))
         hold("kept", "nothing stays kept once the answer is sealed", kept_under(home) == [])

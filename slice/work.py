@@ -35,7 +35,8 @@ root. Before the first slice of such a problem is read, the loop runs reading.py
 whose numbers are not the others' hands back the slice in hand, says the self test's sentence and stops, and a
 partner, which holds no slice, stops the same way.
 
-That answer names two blobs, the slice's product and its source, by the hash of their bytes. The loop puts each at
+That answer names three blobs, the slice's product, its source and its fast product, by the hash of their bytes,
+and the problem's schema names the fast search's reduction and judge beside the others. The loop puts each blob at
 every tracker Quilt is told of (PUT <tracker>/b/<hash>), reads it back from the first tracker that gives it, holds
 it to its name, and only then seals the answer. So no answer is sealed whose product no tracker Quilt is told of
 gives; with several trackers one that keeps it is enough, and Quilt may post the answer to another of them. A
@@ -44,7 +45,7 @@ answer, or answers anything else, a 408, a 429 or a 502 among them, is asked aga
 minutes, as Quilt is. A blob no tracker gives back is said, with each tracker's word, and the slice is handed back
 as one that could not be read is.
 
-Before the first put the loop keeps the answer and its two blobs in a folder of their own under Quilt's home,
+Before the first put the loop keeps the answer and its blobs in a folder of their own under Quilt's home,
 <QUILT_HOME>/second-listen/kept/, where the home is QUILT_HOME or, as Quilt finds it, quilt under XDG_CONFIG_HOME
 or ~/.config. A loop handed a slice it has kept, by the same code and the same cadence, puts the kept blobs and
 seals the kept answer without reading the slice again, so a reading whose blobs could not be put is not lost. The
@@ -264,9 +265,11 @@ def asked_step(handed):
     return asked_name(handed, "step")
 
 
-# The new reading: a problem whose schema names a reduction is read by reading.py, and its two blobs are put first.
-NEW = ("reduce", "judge")
-BLOBS = ("product", "source")
+# The new reading: a problem whose schema names a reduction is read by reading.py, and its three blobs are put first.
+NEW = ("reduce", "judge", "fast_reduce", "fast_judge")
+BLOBS = ("product", "source", "fast_product")
+WORDS = {"reduce": "reduction", "judge": "judge", "fast_reduce": "fast reduction", "fast_judge": "fast judge",
+         "product": "product", "source": "source", "fast_product": "fast product"}
 
 
 def made_in(body, name):
@@ -279,14 +282,15 @@ def made_in(body, name):
 
 def asked_new(made):
     """The names a piece of the new reading takes answers by: the one reduction its schema names and, where it names
-    one, the judge. None where the schema names no reduction, which is a problem read by the slice step."""
+    them, the judge, the fast reduction and the fast judge. None where the schema names no reduction, which is a
+    problem read by the slice step."""
     names = {field: asked_name(made, field) for field in NEW}
     return {f: n for f, n in names.items() if n} if names["reduce"] else None
 
 
 def differs(new):
     """What to say where this copy is not the one a problem of the new reading asks for, or None where it is: its
-    reduction and its judge by name, as reading.py loaded them, held to the names the problem takes."""
+    reductions and its judges by name, as reading.py loaded them, held to the names the problem takes."""
     sys.path.insert(0, os.path.join(HERE, ".."))
     try:
         import reading
@@ -294,10 +298,10 @@ def differs(new):
         own = reading.names()
     except (Exception, SystemExit) as e:
         return f"this copy of the repository cannot make the reading the problem asks for: {str(e)[:300]}"
-    for field, word in (("reduce", "reduction"), ("judge", "judge")):
-        if new.get(field) and new[field] != own[field]:
-            return (f"this copy of the repository is not the one the problem asks for: its {word} is {own[field]} "
-                    f"and the problem takes {new[field]}. Fetch the repository again.")
+    for field in NEW:
+        if new.get(field) and new[field] != own.get(field):
+            return (f"this copy of the repository is not the one the problem asks for: its {WORDS[field]} is "
+                    f"{own.get(field)} and the problem takes {new[field]}. Fetch the repository again.")
     return None
 
 
@@ -399,8 +403,7 @@ def kept_at(cadence, number, manifest, names):
 
 
 def keep(folder, cadence, number, ret, took, blobs):
-    """A reading kept before its blobs are put: the two blobs, then the answer, whose file says the folder is
-    whole."""
+    """A reading kept before its blobs are put: the blobs, then the answer, whose file says the folder is whole."""
     os.makedirs(folder, exist_ok=True)
     for what in BLOBS:
         with open(os.path.join(folder, what), "wb") as f:
@@ -444,9 +447,10 @@ def forget(cadence, number):
 
 
 def answer_new(cadence, number, manifest=None, say=None):
-    """A slice's answer by the new reading, with its product and its source put at the trackers and found there
-    before the answer is handed on. It answers as run.answer does, so the loop calls the one or the other. The
-    reading is kept under Quilt's home before the first put, and a kept one is put again with nothing read."""
+    """A slice's answer by the new reading, with its product, its source and its fast product put at the trackers
+    and found there before the answer is handed on. It answers as run.answer does, so the loop calls the one or the
+    other. The reading is kept under Quilt's home before the first put, and a kept one is put again with nothing
+    read."""
     sys.path.insert(0, os.path.join(HERE, ".."))
     import reading
 
@@ -472,7 +476,7 @@ def answer_new(cadence, number, manifest=None, say=None):
     for what in BLOBS:
         put(ret[what], blobs[what], what)
     if say:
-        say(f"slice {number} of {cadence}: its " + " and its ".join(f"{w}, {ret[w]}," for w in BLOBS) +
+        say(f"slice {number} of {cadence}: its " + ", its ".join(f"{WORDS[w]} {ret[w]}" for w in BLOBS) +
             " are at the tracker")
     return ret, took
 

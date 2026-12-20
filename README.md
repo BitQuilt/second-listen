@@ -143,6 +143,18 @@ and not yet asked for by any published problem, splits the work and keeps what i
   numpy's sort, which orders them differently on arm64 and x86-64 machines (`known/README.md`). The check on every
   push (`.github/workflows/check.yml`) runs all of this on x86-64 and arm64 Linux, arm64 macOS and x86-64 Windows.
 
+Beside the three searches the new reading runs a fourth, the fast search (`reduce/fast.py`), for narrow lines
+drifting from about 0.55 to 4.4 Hz/s either way, where the three stop at 0.57 Hz/s. It sums neighbouring channels
+two, four and eight at a time and runs the steady search's sum on each, with every drift a whole number of
+sixteenths of a channel a time sample, so its numbers are the same on every machine. `reduce/fast_reduce.py` keeps
+what it found in a third blob, the fast product, at most 200,000 bytes, and `judge/fast_judge.py` judges it alone,
+following a hit where its drift carries it as the steady judge does: so the three's product, its name and `events`
+are what they would be without it, and the answer gains fields of its own, `fast_events` and the 1.5 Hz/s planted
+lines found among them, named by `fast_reduce`, `fast_judge` and `fast_product`. `reduce/fast_test.py` and
+`reduce/fast_cadence_test.py` hold how faint a line it finds in noise and that at least 28 of thirty lines of each
+drift come back as fast events, `judge/fast_equal_test.py` holds the judge over the packed bytes to the same rules over the whole
+sums, and the self test holds each machine to `known/fast.json` as well as `known/products.json`.
+
 A tracker takes a reading that has the schema's shape, so an answer may name blobs kept nowhere, or a product that
 judges to another answer. `tools/backed.py <tracker> <problem>` says of every reading of the new kind on a
 problem's record whether it is backed: both blobs at the tracker under their names, the pair holding together and

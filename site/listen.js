@@ -368,6 +368,23 @@
         ),
       );
     if (!opts.tall) return box;
+    // The fast search, in one line: a fast event is a narrow line drifting faster than the three searches reach.
+    if (star.fast) {
+      const f = star.fast;
+      const back = f.found.reduce((a, n) => a + n, 0);
+      const of = f.of.reduce((a, n) => a + n, 0);
+      const at = f.events.map((e) => `${e.f.toFixed(3)} MHz at ${e.drift} Hz/s`).slice(0, 5);
+      box.append(
+        el(
+          'p',
+          'A fast event is a narrow line drifting faster than the three searches reach, from about 0.55 to 4.4 hertz a second, ' +
+            `seen again in each scan on the star and in none off it. In ${plural(f.slices, 'slice', 'slices')} read so far the fast search found ` +
+            (f.events.length ? `${plural(f.events.length, 'fast event', 'fast events')}, ${at.join(', ')}${f.events.length > at.length ? ' and more' : ''}` : 'no fast event') +
+            `, and ${count(back)} of the ${count(of)} lines planted at 1.5 hertz a second came back.`,
+          'fine',
+        ),
+      );
+    }
     const details = el('details');
     details.append(
       el('summary', `What each slice kept at the tracker, for the ${plural(r.slices, 'slice', 'slices')} read so far`),

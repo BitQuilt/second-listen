@@ -22,7 +22,8 @@ asks for every slice again.
 writes the pattern of a problem whose slices are read the new way, by reading.py: read once, reduced once to a small
 product kept by its hash, and judged from the product. Its schema names the one reduction whose products the problem
 takes, as the answer's `reduce`, so a reading made by another reduction is refused at the door. READING_SCHEMA says
-why it names the one judge too. Without --reading the output is what it was, byte for byte.
+why it names the one judge too, and the fast search's reduction and judge beside them. Without --reading the output
+is what it was, byte for byte.
 """
 import json
 import os
@@ -72,7 +73,9 @@ READING_BRIEF = (
     "and hand back the one line of JSON it prints, as it was printed. The answer names the slice by the hash of its "
     "samples, the bytes of the archive it was read from by its source, and what was found in it by its product. It "
     "names the reduction that made the product, which is the one reduction this problem takes products from, and the "
-    "judge that read it. Each slice is read on two machines of unrelated keys, and both readings are kept."
+    "judge that read it. Beside them it names the fast search's own product, of lines drifting faster than the three "
+    "searches reach, and its reduction and judge. Each slice is read on two machines of unrelated keys, and both "
+    "readings are kept."
 )
 # The schema of a reading made by reading.py. A name is `sha256:` and sixty-four hex characters, 71 in all.
 #
@@ -98,13 +101,21 @@ READING_BRIEF = (
 # `crowded` and `unjudged` are what a slice too full for its product leaves unsaid: the places that can never be
 # events whose fate is not told apart, and the places that could have been events and were not judged. A reading
 # whose `unjudged` is not 0 says itself that it may hold fewer events than the slice does.
+#
+# The fast fields are the fast search's, beside the three and never among them: `fast_reduce` and `fast_judge` are
+# fixed as `reduce` and `judge` are, for the same reasons, and `fast_product` names the third blob. `events` stays the
+# three searches' alone. `fast_also` names, for each fast event, the kinds of the three's events beside it, at most
+# "steady,curved,blinking".
 READING_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
     "required": ["reduce", "judge", "samples", "source", "product", "events", "frequencies_mhz", "drifts_hz_s",
                  "kinds", "hits", "still", "wide", "off_target", "not_again", "crowded", "unjudged", "planted",
                  "planted_found", "planted_faint", "planted_still", "planted_wide", "planted_off_target",
-                 "planted_not_again", "planted_crowded", "planted_unjudged"],
+                 "planted_not_again", "planted_crowded", "planted_unjudged", "fast_reduce", "fast_judge",
+                 "fast_product", "fast_events", "fast_frequencies_mhz", "fast_drifts_hz_s", "fast_also", "fast_hits",
+                 "fast_off_target", "fast_not_again", "fast_unjudged", "fast_planted_found", "fast_planted_faint",
+                 "fast_planted_off_target", "fast_planted_not_again", "fast_planted_unjudged"],
     "properties": {
         "reduce": {"enum": ["<the reduction of this tree>"]},
         "judge": {"enum": ["<the judge of this tree>"]},
@@ -131,6 +142,22 @@ READING_SCHEMA = {
         "planted_not_again": {"type": "integer"},
         "planted_crowded": {"type": "integer"},
         "planted_unjudged": {"type": "integer"},
+        "fast_reduce": {"enum": ["<the fast reduction of this tree>"]},
+        "fast_judge": {"enum": ["<the fast judge of this tree>"]},
+        "fast_product": {"type": "string", "minLength": 71, "maxLength": 71},
+        "fast_events": {"type": "integer"},
+        "fast_frequencies_mhz": {"type": "array", "maxItems": 50, "items": {"type": "number"}},
+        "fast_drifts_hz_s": {"type": "array", "maxItems": 50, "items": {"type": "number"}},
+        "fast_also": {"type": "array", "maxItems": 50, "items": {"type": "string", "maxLength": 22}},
+        "fast_hits": {"type": "integer"},
+        "fast_off_target": {"type": "integer"},
+        "fast_not_again": {"type": "integer"},
+        "fast_unjudged": {"type": "integer"},
+        "fast_planted_found": {"type": "array", "maxItems": 6, "items": {"type": "integer"}},
+        "fast_planted_faint": {"type": "integer"},
+        "fast_planted_off_target": {"type": "integer"},
+        "fast_planted_not_again": {"type": "integer"},
+        "fast_planted_unjudged": {"type": "integer"},
     },
 }
 MONTHS = "January February March April May June July August September October November December".split()
@@ -152,8 +179,9 @@ def date(mjd):
 
 
 def reading_schema(names=None):
-    """The schema of a reading with the two names filled in: the ones handed in, {"reduce": ..., "judge": ...}, or
-    the names of the code in this tree, which loads the reduction and the judge."""
+    """The schema of a reading with the four names filled in: the ones handed in, {"reduce": ..., "judge": ...,
+    "fast_reduce": ..., "fast_judge": ...}, or the names of the code in this tree, which loads the reductions and
+    the judges."""
     if names is None:
         sys.path.insert(0, os.path.join(HERE, ".."))
         import reading
@@ -162,6 +190,8 @@ def reading_schema(names=None):
     schema = json.loads(json.dumps(READING_SCHEMA))
     schema["properties"]["reduce"]["enum"] = [names["reduce"]]
     schema["properties"]["judge"]["enum"] = [names["judge"]]
+    schema["properties"]["fast_reduce"]["enum"] = [names["fast_reduce"]]
+    schema["properties"]["fast_judge"]["enum"] = [names["fast_judge"]]
     return schema
 
 

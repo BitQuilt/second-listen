@@ -9,14 +9,16 @@ The line below says it needs the network, or a copy of the archive named by SECO
 What it holds:
     the self test passes on this machine;
     the self test fails, with a sentence that names this machine's numerical stack, where one known product's name is
-    changed, and with another sentence where the known file was written for other code;
+    changed, in known/products.json or in known/fast.json, and with another sentence where a known file was written
+    for other code;
     the answer for slice 186 has the live answer's samples, events and counts, LIVE below, made by slice/run.py,
     with nothing crowded and nothing unjudged;
     two runs of slice 186, one by the command with --keep and one by `answer` in this process, print the same bytes
     and keep the same product and the same source;
-    the product and the source written with --keep unpack, carry the names the answer gives, and say the same slice;
+    the product, the source and the fast product written with --keep unpack, carry the names the answer gives, and
+    say the same slice, the fast product naming the product beside it; the fast judge gives the fast fields again;
     the answer is a return the schema of tools/pattern.py's new pattern takes, by the rules of BitQuilt's closed
-    schema, written here by hand, and a return with one field changed is one it refuses;
+    schema, written here by hand, and a return with one field changed is one it refuses, a fast field among them;
     one slice has one product: reduce/reduce.py's own command, over the self test's quiet window kept as
     slice/fetch.py keeps a slice, with the heads as read/source.py gives them, the source's other words among them,
     makes the product known/products.json names, which is the one reading.py makes; and the reduction refuses the
@@ -88,10 +90,10 @@ def return_problems(schema, value):
     return out
 
 
-def refusal(known):
-    """The sentence the self test refuses a known file with, or None where it passes."""
+def refusal(known, known_fast=None):
+    """The sentence the self test refuses known files with, or None where they pass."""
     try:
-        reading.selftest(known)
+        reading.selftest(known, known_fast)
     except reading.Refused as e:
         return str(e)
     return None
@@ -191,12 +193,29 @@ def main(argv):
     why = refusal(other)
     hold("a known file written for other code is refused, and not as a numerical stack",
          why is not None and "another reduction or judge" in why and "numerical stack" not in why, why)
+    with open(reading.KNOWN_FAST, encoding="utf-8") as f:
+        known_fast = json.load(f)
+    changed = json.loads(json.dumps(known_fast))
+    name = changed["windows"][1]["fast_product"]
+    changed["windows"][1]["fast_product"] = name[:-1] + ("0" if name[-1] != "0" else "1")
+    why = refusal(known, changed)
+    said["fast_refused_with"] = why
+    hold("a changed known fast product's name is refused with a sentence that names the stack and the fast file",
+         why is not None and "numerical stack is not the others'" in why and "known/fast.json" in why
+         and here["numpy"] in why, why)
+    why = refusal(known, {**known_fast, "fast_judge": "sha256:" + "0" * 64})
+    hold("a known fast file written for another fast judge is refused, and not as a numerical stack",
+         why is not None and "known/fast.json was written for another" in why and "numerical stack" not in why, why)
 
     # The schema takes what a window's answer would be as a return, and refuses it with one field changed.
     like = {**names, "samples": known["windows"][0]["samples"], "source": "sha256:" + "0" * 64,
-            "product": known["windows"][0]["product"], **known["windows"][0]["answer"]}
+            "product": known["windows"][0]["product"], "fast_product": known_fast["windows"][0]["fast_product"],
+            **known["windows"][0]["answer"], **known_fast["windows"][0]["answer"]}
     hold("the schema takes a window's answer", not return_problems(schema, like), return_problems(schema, like))
     for wrong in ({**like, "reduce": "sha256:" + "0" * 64}, {**like, "judge": "sha256:" + "0" * 64},
+                  {**like, "fast_reduce": "sha256:" + "0" * 64}, {**like, "fast_judge": "sha256:" + "0" * 64},
+                  {k: v for k, v in like.items() if k != "fast_product"}, {**like, "fast_events": [1]},
+                  {**like, "fast_also": ["steady,curved,blinking,steady"]}, {**like, "fast_planted_found": [0] * 7},
                   {**like, "hits": 1.5}, {**like, "step": LIVE["step"]}, {**like, "planted_found": [0] * 7},
                   {k: v for k, v in like.items() if k != "crowded"}, {**like, "product": "sha256:00"},
                   {k: v for k, v in like.items() if k != "unjudged"}, {**like, "planted_unjudged": "0"}):
@@ -238,7 +257,7 @@ def main(argv):
             hold("every planted line has a fate", ret["planted"] == sum(ret["planted_found"]) + sum(
                 ret[k] for k in reading.FATES.values()), ret)
             code = reading.loaded()
-            for what in ("product", "source"):
+            for what in reading.BLOBS:
                 path = os.path.join(folder, printed.get(what, ":").split(":")[1] + "." + what)
                 data = open(path, "rb").read() if os.path.exists(path) else b""
                 hold(f"the {what} kept by the command carries the name the answer gives",
@@ -250,9 +269,16 @@ def main(argv):
                  header["meta"] == {"samples": ret["samples"]} and header["reduction"] == ret["reduce"]
                  and len(kept["product"]) <= header["limit"] and len(tables["planted"]) == ret["planted"],
                  header["meta"])
+            judged = code["judge"].judge(header, tables)
             hold("the judge gives the answer again from the product kept",
-                 reading.said(code["judge"].judge(header, tables)) == {k: ret[k] for k in reading.said(
-                     code["judge"].judge(header, tables))})
+                 reading.said(judged) == {k: ret[k] for k in reading.said(judged)})
+            fast_header, fast_tables = code["packed"].unpack(kept["fast_product"])
+            again = reading.fast_said(code["fast_judge"].fast_judge(fast_header, fast_tables), judged,
+                                      next(h for h in fast_header["heads"] if h["on"]))
+            hold("the fast judge gives the fast fields again from the fast product kept, which names the product",
+                 again == {k: ret[k] for k in again} and fast_header["product"] == ret["product"]
+                 and fast_header["meta"] == {"samples": ret["samples"]}
+                 and fast_header["reduction"] == ret["fast_reduce"], fast_header["product"])
             header, _tables = code["source"].opened(kept["source"])
             hold("the source says its slice and its samples",
                  (header["cadence"], header["slice"], header["samples"]) == (CADENCE, SLICE, ret["samples"]),

@@ -92,12 +92,14 @@ is the same and nothing else changes for the person. What a problem of that kind
   about thirty seconds, and up to a minute on a slower machine. `python3 reading.py --selftest` does the same by
   hand and prints one line of JSON. A machine whose numbers differ is told so and makes no answer, since its
   reading would stand beside no other machine's.
-- Beside its answer the machine keeps two things at the tracker, each under the hash of its bytes. The product is
+- Beside its answer the machine keeps three things at the tracker, each under the hash of its bytes. The product is
   what stood above the noise in the slice, some hundreds of kilobytes and never more than a megabyte. The source
   says which bytes of the archive the slice was, in about a hundred kilobytes. With the two, anyone can judge the
   slice again without the archive, and can check any part of the product against the archive's own bytes for a
-  few megabytes. The loop puts both at the tracker and reads them back before it seals the answer, so a problem
-  of this kind is read with the loop.
+  few megabytes. The third, the fast product, at most 200 kilobytes, keeps what a fourth search found of narrow
+  lines drifting faster than the three searches reach, from about 0.55 to 4.4 hertz a second, and is judged
+  apart from them. The loop puts all three at the tracker and reads them back before it seals the answer, so a
+  problem of this kind is read with the loop.
 - Each reading also says how many of 24 lines planted in the slice's own data it found. The lines are artificial,
   at six strengths, and the same on every machine. So a slice where nothing was found says how faint a line would
   have been found there, and a slice so crowded that no planted line came back says that none would have been.

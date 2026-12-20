@@ -16,7 +16,9 @@
  *
  * A star's slices are read by the slice step or by the new reading (reading.py), and a reading says which by its
  * fields: one of the new kind names a reduction and counts the planted lines it found. For a star with any such
- * reading the summary adds two things, `reading` and `planted`, and for a star with none it is what it was.
+ * reading the summary adds two things, `reading` and `planted`, and for a star with none it is what it was. Where such
+ * a reading carries the fast search's fields, narrow lines drifting faster than the three searches reach, the star
+ * gains `fast` too: its fast events, and its planted lines at 1.5 Hz/s found again at each strength.
  *
  * SL_TRACKER and SL_OWNER take the place of the tracker and the owner, and SL_RELEASES of where the executable is,
  * for trying the site against another tracker.
@@ -88,6 +90,15 @@ function newKind(ret) {
     unjudged: whole(ret.unjudged),
     product: blobName(ret.product),
     source: blobName(ret.source),
+    fast: Array.isArray(ret.fast_planted_found)
+      ? {
+          frequencies: (ret.fast_frequencies_mhz || []).map(Number),
+          drifts: (ret.fast_drifts_hz_s || []).map(Number),
+          also: (ret.fast_also || []).map(String),
+          found: ret.fast_planted_found.map(whole),
+          product: blobName(ret.fast_product),
+        }
+      : null,
   };
 }
 
@@ -115,6 +126,8 @@ function starOf(problem, envelope, rows, state, answers) {
   // The new reading: for each slice, what its first reading of that kind says, or null; and the star's sums.
   const planted = [];
   let reading = null;
+  // The fast search's word, where a reading of the new kind carries it: its events and its 1.5 Hz/s planted lines.
+  let fast = null;
   for (const p of pieces) {
     const row = rows[numberOf(p.name) - 1] || {};
     const readings = read.get(p.name) || [];
@@ -195,6 +208,22 @@ function starOf(problem, envelope, rows, state, answers) {
         crowded: 0,
         unjudged: 0,
       };
+      if (kept.fast) {
+        fast = fast || { slices: 0, events: [], found: [], of: [] };
+        fast.slices++;
+        kept.fast.frequencies.forEach((f, i) =>
+          fast.events.push({
+            slice: row.number,
+            f,
+            drift: kept.fast.drifts[i] || 0,
+            also: kept.fast.also[i] || '',
+          }),
+        );
+        kept.fast.found.forEach((n, i) => {
+          fast.found[i] = (fast.found[i] || 0) + n;
+          fast.of[i] = (fast.of[i] || 0) + 1;
+        });
+      }
       reading.slices++;
       reading.crowded += kept.crowded;
       reading.unjudged += kept.unjudged;
@@ -224,6 +253,7 @@ function starOf(problem, envelope, rows, state, answers) {
     by,
     who,
     ...(reading ? { reading, planted } : {}),
+    ...(fast ? { fast } : {}),
     readers: [...keys.values()],
   };
 }
