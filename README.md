@@ -143,6 +143,13 @@ and not yet asked for by any published problem, splits the work and keeps what i
   numpy's sort, which orders them differently on arm64 and x86-64 machines (`known/README.md`). The check on every
   push (`.github/workflows/check.yml`) runs all of this on x86-64 and arm64 Linux, arm64 macOS and x86-64 Windows.
 
+A tracker takes a reading that has the schema's shape, so an answer may name blobs kept nowhere, or a product that
+judges to another answer. `tools/backed.py <tracker> <problem>` says of every reading of the new kind on a
+problem's record whether it is backed: both blobs at the tracker under their names, the pair holding together and
+being the slice its piece asks for, and the judge over the product giving the answer field for field. With
+`--draws N --salt-from-log` it also audits each backed reading, salted by the first line of the log after its
+reveal that another key signed. It cannot show that the key that signed a reading read the slice.
+
 ## The site
 
 `site/` is Second Listen's site: a page for a person, with the line they hand their agent, and the record as a
