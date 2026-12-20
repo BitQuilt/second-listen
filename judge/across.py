@@ -1,9 +1,12 @@
 """An experiment: judges a slice by one sum across its three scans on the target, from the product alone.
 
     python3 judge/across.py <packed product file> [J]    prints the tracks that stand at J or above (9.5 unless said)
+                                                         and how many planted lines are candidates there
 
     across(header, tables, on=None, slide=None, least=None) -> tracks
     candidates(tracks, J) -> the tracks that are candidates at the height J
+    with_planted(header, tables, g) -> the peaks tables the g-th planted line is judged by
+    planted_tracks(header, tables, g, least=None) -> the tracks that stand at the g-th planted line
 
 This is not the answer a reading gives. judge/judge.py is. It is here to be measured: measure/across.py does that.
 
@@ -36,6 +39,14 @@ A track is a line through the cadence: a channel at the first moment of the firs
     One track a place. Tracks are taken strongest first and none within the steady search's keep_apart channels of
     one taken, as the live judge lists its hits. A still track holds its place like any other.
 
+The planted lines are judged from the product alone too. The product keeps each planted line's separate peaks,
+planted_peaks/steady: the peaks of the line's window in each scan on the target, the line added, taken as the scan's
+own are and above the floor that holds in the scan's own table. `with_planted` gives the tables planted line g is
+judged by: the slice's own, with the rows of g's windows in place of the slice's rows there, from each window's `lo`
+up to its `hi`, and the scans off the target as they are. `planted_tracks` runs `across` over them and gives the
+tracks within the header's planted.near channels of the line. A line in a place too full to keep its peaks, the
+header's planted.without_peaks, is not scored: both give None for it.
+
 `on` is which scans count as on the target: the header's labels unless given. Any other three give a background,
 as do slides: `slide` maps a scan to a number of channels its peaks are moved by, wrapped at the slice's end, which
 breaks the tie between a line's places in two scans and keeps each scan's own crowding.
@@ -56,6 +67,7 @@ if int(np.__version__.split(".")[0]) < 2:
 
 AGREES = 0.6  # channels a time sample: how near a peak's drift is to the seed's, to be the line again (judge.py's)
 ROOT3 = float(np.sqrt(np.float64(3.0)))
+PEAK = np.dtype([("channel", "<u4"), ("value", "<f4"), ("drift", "<f4")])  # a row of a peaks table
 
 
 def table(rows, n, shift):
@@ -158,6 +170,41 @@ def across(header, tables, on=None, slide=None, least=None):
     return out
 
 
+def with_planted(header, tables, g):
+    """The steady peaks tables the g-th planted line is judged by, from the product alone: the slice's own, with the
+    rows of the line's windows in place of the slice's rows there in each scan on the target that holds one, and the
+    scans off the target as they are. None where the product kept no peaks for the line, its place being too full."""
+    if int(g) in [int(x) for x in header["planted"]["without_peaks"]]:
+        return None
+    mine = tables["planted_peaks/steady"]
+    mine = mine[mine["group"] == g]
+    out = {}
+    for i in range(len(header["heads"])):
+        rows = tables[f"peaks/{i}/steady"]
+        for w in tables["windows"]:
+            if int(w["group"]) != g or int(w["scan"]) != i:
+                continue
+            inside = mine[mine["scan"] == i]
+            put = np.zeros(len(inside), dtype=PEAK)
+            for field in PEAK.names:
+                put[field] = inside[field]
+            outside = (rows["channel"] < int(w["lo"])) | (rows["channel"] >= int(w["hi"]))
+            rows = np.concatenate([rows[outside].astype(PEAK), put])
+            rows = rows[np.argsort(rows["channel"], kind="stable")]
+        out[f"peaks/{i}/steady"] = rows
+    return out
+
+
+def planted_tracks(header, tables, g, least=None):
+    """The tracks that stand within the header's planted.near channels of the g-th planted line, the line judged by
+    `with_planted`: None where the product kept no peaks for the line."""
+    peaks = with_planted(header, tables, g)
+    if peaks is None:
+        return None
+    place, near = float(tables["planted"][g - 1]["channel"]), float(header["planted"]["near"])
+    return [t for t in across(header, peaks, least=least) if abs(t["channel"] - place) <= near]
+
+
 def empty(header, scans):
     """What three scans with no peak sum to: the floors of their tables over the square root of three. Under this
     height the product cannot tell a line from nothing in them."""
@@ -184,5 +231,9 @@ if __name__ == "__main__":
     J = float(sys.argv[2]) if len(sys.argv) == 3 else 9.5
     header, tables = packed.unpack(data)
     tracks = across(header, tables, least=J)
+    lines = [planted_tracks(header, tables, g, least=J) for g in range(1, len(tables["planted"]) + 1)]
     print(json.dumps({"product": packed.name(data), "J": J, "tracks": len(tracks),
-                      "candidates": candidates(tracks, J)}, separators=(",", ":")))
+                      "candidates": candidates(tracks, J),
+                      "planted": {"lines": len(lines), "not_scored": sum(1 for t in lines if t is None),
+                                  "candidates": sum(1 for t in lines if t and candidates(t, J))}},
+                     separators=(",", ":")))

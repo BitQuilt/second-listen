@@ -10,7 +10,8 @@ What it holds:
     the self test passes on this machine;
     the self test fails, with a sentence that names this machine's numerical stack, where one known product's name is
     changed, and with another sentence where the known file was written for other code;
-    the answer for slice 186 has the live answer's samples, events and counts, LIVE below, made by slice/run.py;
+    the answer for slice 186 has the live answer's samples, events and counts, LIVE below, made by slice/run.py,
+    with nothing crowded and nothing unjudged;
     two runs of slice 186, one by the command with --keep and one by `answer` in this process, print the same bytes
     and keep the same product and the same source;
     the product and the source written with --keep unpack, carry the names the answer gives, and say the same slice;
@@ -125,7 +126,8 @@ def main(argv):
     hold("the schema takes a window's answer", not return_problems(schema, like), return_problems(schema, like))
     for wrong in ({**like, "reduce": "sha256:" + "0" * 64}, {**like, "judge": "sha256:" + "0" * 64},
                   {**like, "hits": 1.5}, {**like, "step": LIVE["step"]}, {**like, "planted_found": [0] * 7},
-                  {k: v for k, v in like.items() if k != "crowded"}, {**like, "product": "sha256:00"}):
+                  {k: v for k, v in like.items() if k != "crowded"}, {**like, "product": "sha256:00"},
+                  {k: v for k, v in like.items() if k != "unjudged"}, {**like, "planted_unjudged": "0"}):
         hold("the schema refuses a return with one field changed", return_problems(schema, wrong), wrong)
 
     if "--offline" not in argv:
@@ -155,7 +157,8 @@ def main(argv):
             hold("the answer has the live answer's samples, events and counts",
                  all(ret.get(k) == live[k] for k in SHARED),
                  {k: [ret.get(k), live[k]] for k in SHARED if ret.get(k) != live[k]})
-            hold("nothing of the slice was left unjudged", ret["crowded"] == 0, ret["crowded"])
+            hold("nothing of the slice was left crowded or unjudged", ret["crowded"] == 0 and ret["unjudged"] == 0,
+                 [ret["crowded"], ret["unjudged"]])
             hold("the schema takes the answer", not return_problems(schema, ret), return_problems(schema, ret))
             hold("the answer names the code of this tree", {k: ret[k] for k in names} == names)
             hold("every planted line has a fate", ret["planted"] == sum(ret["planted_found"]) + sum(

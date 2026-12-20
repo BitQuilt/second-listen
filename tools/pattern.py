@@ -89,13 +89,17 @@ READING_BRIEF = (
 #
 # No number carries a tolerance: two machines that pass the self test make the same product, so every field is the
 # same on both, and `agree` is every field.
+#
+# `crowded` and `unjudged` are what a slice too full for its product leaves unsaid: the places that can never be
+# events whose fate is not told apart, and the places that could have been events and were not judged. A reading
+# whose `unjudged` is not 0 says itself that it may hold fewer events than the slice does.
 READING_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
     "required": ["reduce", "judge", "samples", "source", "product", "events", "frequencies_mhz", "drifts_hz_s",
-                 "kinds", "hits", "still", "wide", "off_target", "not_again", "crowded", "planted", "planted_found",
-                 "planted_faint", "planted_still", "planted_wide", "planted_off_target", "planted_not_again",
-                 "planted_crowded"],
+                 "kinds", "hits", "still", "wide", "off_target", "not_again", "crowded", "unjudged", "planted",
+                 "planted_found", "planted_faint", "planted_still", "planted_wide", "planted_off_target",
+                 "planted_not_again", "planted_crowded", "planted_unjudged"],
     "properties": {
         "reduce": {"enum": ["<the reduction of this tree>"]},
         "judge": {"enum": ["<the judge of this tree>"]},
@@ -112,6 +116,7 @@ READING_SCHEMA = {
         "off_target": {"type": "integer"},
         "not_again": {"type": "integer"},
         "crowded": {"type": "integer"},
+        "unjudged": {"type": "integer"},
         "planted": {"type": "integer"},
         "planted_found": {"type": "array", "maxItems": 6, "items": {"type": "integer"}},
         "planted_faint": {"type": "integer"},
@@ -120,6 +125,7 @@ READING_SCHEMA = {
         "planted_off_target": {"type": "integer"},
         "planted_not_again": {"type": "integer"},
         "planted_crowded": {"type": "integer"},
+        "planted_unjudged": {"type": "integer"},
     },
 }
 MONTHS = "January February March April May June July August September October November December".split()

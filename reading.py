@@ -23,14 +23,23 @@ The answer's fields, each a string, a whole number or a list, but for the two li
                       are not whole numbers, kept so that the live answer's fields stay as they are.
     hits, still, wide, off_target, not_again
                       the live answer's counts
-    crowded           the hits the product kept nothing to judge by, since the slice was too full for a megabyte.
-                      They are counted in hits and under no other count, so where crowded is not 0 the other counts
-                      are those of the hits that were judged, and are fewer than the live answer's
+    crowded, unjudged what a slice too full for a megabyte leaves unsaid. The reduction asks of every hit, over the
+                      whole scans, whether it can be an event at all, and the hits that could be keep what the judge
+                      reads first. crowded counts the places left without that can never be events: each is one of
+                      still, wide and off_target, the product does not say which, so those three counts are the live
+                      answer's less their share of crowded. unjudged counts the places that could have been events
+                      and that the product kept nothing to judge by: where it is 0, the events are all of the live
+                      answer's events, and where it is not, there may be more. Both are counted in hits and under no
+                      other count. They are the judge's counts of places, not the product's header's
+                      `without_windows`, which counts hits
     planted           how many lines the reduction planted, reduce/inject.py's ladder
     planted_found     for each of the ladder's strengths, weakest first, how many of its planted lines came back as
                       events
-    planted_faint, planted_still, planted_wide, planted_off_target, planted_not_again, planted_crowded
-                      the planted lines that did not come back, counted by what became of them
+    planted_faint, planted_still, planted_wide, planted_off_target, planted_not_again, planted_crowded,
+    planted_unjudged  the planted lines that did not come back, counted by what became of them: crowded where the
+                      line can never be an event and the product does not say which way, unjudged where it could
+                      have been one and the product cannot say, so a full band says how much of its own completeness
+                      it knows
 What else the judge says, each event's strength and each planted line's own fate, is left to the product.
 
 Before any answer is made, the machine shows that its numbers are every other machine's. The self test reduces and
@@ -57,7 +66,8 @@ TESTED = ("hip17147-a-186-473752.h5", "hip17147-a-108-497664.h5")
 MOST_EVENTS = 50  # as slice/run.py: the strongest events an answer lists
 # The planted lines' fates as the judge says them, and the field each is counted under.
 FATES = {"faint": "planted_faint", "still": "planted_still", "wide": "planted_wide",
-         "off_target_too": "planted_off_target", "not_again": "planted_not_again", "crowded": "planted_crowded"}
+         "off_target_too": "planted_off_target", "not_again": "planted_not_again", "crowded": "planted_crowded",
+         "unjudged": "planted_unjudged"}
 LOADED = None
 TESTED_HERE = None
 
@@ -135,6 +145,7 @@ def said(judged):
         "off_target": int(counts["off_target_too"]),
         "not_again": int(counts["not_again"]),
         "crowded": int(counts["crowded"]),
+        "unjudged": int(counts["unjudged"]),
         "planted": len(planted),
         "planted_found": found,
         **fates,
@@ -225,11 +236,15 @@ def write_known():
 def answer(cadence, number, manifest=None, say=None):
     """The answer for one slice, what it took, and the two blobs kept beside it: (ret, took, kept), with kept
     {"product": bytes, "source": bytes}. The cadence is read from the manifest handed in, as the loop hands the one a
-    problem carries, or from MANIFEST.json. `say` is told of the self test, the read and the reduction. Refused, with
-    its sentence, where the machine fails the self test or the code changed under it."""
+    problem carries, or from MANIFEST.json. `say` is told of the self test, before it begins and after, of the read
+    and of the reduction. Refused, with its sentence, where the machine fails the self test or the code changed
+    under it."""
     global TESTED_HERE
     code = loaded()
     if TESTED_HERE is None:
+        if say:
+            say("checking that this machine's numbers are the others' before the first slice: the self test reduces "
+                "two kept windows, about half a minute")
         TESTED_HERE = selftest()
         if say:
             say(f"this machine's numbers are the others': the self test took {round(TESTED_HERE['seconds'])} s")

@@ -2,24 +2,27 @@
 
     python3 measure/across.py make <slice.npz> <folder> <n>    one slice, kept as slice/fetch.py keeps one, to its
                                                                product and the deeper peaks beside it
-    python3 measure/across.py <folder> [slides]                measures every slice made into the folder, writes
-                                                               measure/across.json and prints one line of JSON
+    python3 measure/across.py <folder> [slides] [--out=FILE]   measures every slice made into the folder, writes
+                                                               measure/across.json, or the file named, and prints
+                                                               one line of JSON
 
 What `make` writes for slice n.
     product-<n>.bin    the product, by reduce/reduce.py's `reduce` and reduce/packed.py.
-    extra-<n>.npz      two things the product does not hold, in the rows of its own peaks tables.
+    extra-<n>.npz      what the deep measure below reads and the product does not hold, in the rows of its own
+                       peaks tables. The kept measure reads none of it.
         all_peaks/<scan>/steady           every separate steady peak above 4.0 with no cut at 3,000 rows.
         planted_peaks/<g>/<scan>/steady   the same for the g-th planted line's window in each scan on the target,
                                           from where the window's sums are the whole scan's.
-    Why they are needed. The product's peaks tables are the slice's own: a planted line has rows only where its
-    first scan crossed the live threshold, which is the very thing this judge is to do without. And a table is cut
-    at its 3,000 strongest rows, so a crowded scan's floor is far above 4.0. For this judge to be measured from
-    the product alone, the product would have to keep both: about 12 bytes a row, counted below as `deep_rows`.
 
 Two depths are measured, both through the same across().
-    kept    the product's own tables and floors. A planted window's peaks are cut at the same scan's floor, so the
-            number is what the product would give had it kept the planted windows as deep as it keeps the slice.
-    deep    every peak above 4.0, floors of 4.0: what the product would have to keep.
+    kept    the product alone. The slice's own peaks tables and floors, and each planted line judged by
+            judge/across.py's `with_planted`: the product's planted_peaks/steady, the line's window in each scan
+            on the target at the depth of that scan's own table, in place of the slice's rows there. A planted line
+            the product kept no peaks for, its place being too full (the header's planted.without_peaks), is not
+            scored by either rule at this depth, and is counted as `lines_left_out_without_peaks`.
+    deep    every peak above 4.0, floors of 4.0, from extra-<n>.npz: what a product with no cut at 3,000 rows
+            would give. A table is cut at its 3,000 strongest rows, so a crowded scan's floor is far above 4.0;
+            keeping every row would cost about 12 bytes each, counted below as `deep_rows`.
 
 What is counted, for J from 6 to 14 by halves. The task asks for 6 to 10; the rest is there since the background
 does not fall to one a slice inside that.
@@ -31,7 +34,10 @@ does not fall to one a slice inside that.
     slid_on    candidates with the second scan on the target slid k x STEP and the third 2k x STEP. No real line
                keeps its track, so what sums is chance, with each scan's own crowding. This one is not in the
                ask. It is here since it is the one of the three that counts chance alone many times a slice.
-`J_star` is the lowest J at which the swapped labels give at most one candidate in the slices measured together.
+`J_star` is the lowest J, more than CLEAR above the floors' sum, at which the swapped labels give at most one
+candidate in the slices measured together. Three scans with no peak sum to their floors over the square root of
+three, 6.93 where the floors are 4.0. Within CLEAR of that a candidate is any three peaks barely over their floors,
+and one peak barely over a floor off the target vetoes a line: such a J is counted and never chosen.
 Each is counted again with a peak asked for in all three scans on the target, judge/across.py's `in_all`, as
 `real_whole` and `swapped_whole`, with a J_star, the planted lines found and a gain of its own under `whole`. It
 is there since the first run showed what the plain rule's background is: single strong peaks in one scan, each
@@ -41,9 +47,33 @@ whose steady tables was cut at 3,000 rows.
 
 The planted lines. For each line the scans on the target carry its window's peaks in place of the slice's own, and
 a line is found at J where a candidate stands within the product's `planted.near` channels of it. Beside it is the
-live judge's word from judge/judge.py: found where the fate is `event`. `half` is the strength at which half the
-lines of drifts up to 0.45 Hz/s are found, a straight line between the two strengths of the ladder either side,
-and `gain` the live judge's half over this judge's. The ladder has six strengths, so `gain` moves in coarse steps.
+live judge's word from judge/judge.py: found where the fate is `event`. A line whose fate is `crowded` is counted
+as not found by the live rule: the reduction marked every hit at it as one that can never be an event. A line whose
+fate is `unjudged` could have been one and the product cannot say, so it is left out of both sides and counted as
+`lines_left_out_unjudged`. `half` is the strength at which half the lines of drifts up to 0.45 Hz/s are found, a
+straight line between the two strengths of the ladder either side. For every J that may be chosen, `ratio` is the
+live judge's half over this judge's: `of_the_halves` from the counts, and beside it the 95% interval the counts
+allow, each strength's count drawn again for each judge (`spread`).
+
+What this table does not show. It does not show that summing across the scans finds fainter lines. The first run,
+over two uncut slices with six lines a strength, gave a ratio of 1.58 at J = 8.5 and of 1.69 at J = 7.0, and the
+review of 19 December 2026 found the first could be anything from about 0.8 to 2.6. An ideal sum of three equal
+scans gains at most the square root of three, 1.73. The gain is not resolved, and the JSON says so itself, under
+`stands`. Four things stand in the way, and the table records each.
+    The lines are few. Every count of lines found carries the exact 95% interval of its share (measure/exact.py):
+    3 of 6 is anything from 0.12 to 0.88.
+    The rule was chosen on the slices it is scored on. `in_all` was added, and the height picked, after this
+    background was seen. `rule` says what the rule is, how J_star is chosen, and that neither was fixed beforehand.
+    The two judges are not compared at one rate of false candidates. Where this judge finds fainter lines it also
+    passes candidates the live judge does not. `candidates_a_slice_at_J_star` gives this judge's candidates a slice
+    under the real labels, the swapped labels and the slides on the target, and the live judge's under the real
+    labels, each with its interval as a Poisson count. The live judge was not run with labels swapped or scans slid.
+    The veto costs lines. `whole_vetoed_by_strength` counts the planted lines that stood in all three scans at J
+    and were vetoed by what stands off the target along their track.
+What would resolve it: a rule and a height fixed beforehand, on slices other than the ones scored; at least 30
+lines a strength, which is ten uncut slices of this ladder, or fewer with a finer ladder between 6 and 14; the two
+judges' counts taken as pairs, line by line; and slides enough to bound chance, since none in 40 runs says only
+that there is under about 0.09 a slice.
 """
 import json
 import os
@@ -53,9 +83,11 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "reduce"))
 sys.path.insert(0, os.path.join(ROOT, "judge"))
 import across as sums  # noqa: E402
+import exact  # noqa: E402
 import inject  # noqa: E402
 import judge  # noqa: E402
 import packed  # noqa: E402
@@ -70,6 +102,39 @@ REACHED = 0.45  # Hz/s: the fastest drift of the ladder that the steady search c
 MARGIN = 3000  # channels either side of a planted line's places that its tables are cut to
 SHOWN = 12  # candidates listed for a slice at most
 EVENT_186 = 481944  # the channel of slice 186's one event, a curved line at 1371.880183 MHz
+CLEAR = 1.0  # no J is chosen within this of the floors' sum
+DRAWS = 20000  # times each strength's count is drawn again for a ratio's spread
+SEED = 19122026  # of numpy's generator for those draws
+UNDER = 1.2  # the share of draws with a ratio under this is given
+RULE = {
+    "candidate": "a track that is not still, sums to J or more over the three scans on the target, and to under J "
+                 "over the three off it",
+    "whole": "the same, with a peak in all three scans on the target (judge/across.py's in_all)",
+    "J_star": f"the lowest J more than {CLEAR} above the floors' sum at which the swapped labels give at most one "
+              "candidate over the slices measured together",
+    "chosen_on": "the slices it is scored on: in_all was added, and the height picked, after this background was "
+                 "seen",
+    "fixed_beforehand": False,
+}
+STANDS = {
+    "gain_resolved": False,
+    "why": [
+        "the lines are few: each ratio is given with the 95% interval its counts allow, and `holds_1` says where "
+        "that interval holds no gain at all",
+        "the rule and the height were chosen on the slices they are scored on",
+        "the two judges are not at one rate of false candidates: candidates_a_slice_at_J_star gives both",
+        "the swapped labels' count does not fall steadily as J rises, so the lowest J with at most one may be "
+        "where the count happened to dip",
+        "an ideal sum of three equal scans gains at most the square root of three, 1.73",
+    ],
+    "what_would_resolve_it": [
+        "a rule and a height fixed beforehand, on slices other than the ones scored",
+        "at least 30 lines a strength: ten uncut slices of this ladder, or fewer with a finer ladder between 6 "
+        "and 14 (6, 7, 8, 9, 10, 11, 12, 14)",
+        "the two judges' counts taken as pairs, line by line",
+        "slides enough to bound chance: none in 40 runs says only that there is under about 0.09 a slice",
+    ],
+}
 
 
 def rows_of(channel, value, drift):
@@ -128,36 +193,102 @@ def counted(tracks, strict=False):
     return [len(sums.candidates(tracks, j, in_all=strict)) for j in GRID]
 
 
-def planted_found(header, peaks, tables, extra):
+def planted_found(header, peaks, tables, extra=None):
     """For each planted line, the lowest sum a candidate's J can be for the line to be found: the grid's values at
-    which a candidate stands within `near` channels of it, as a list of true and false."""
+    which a candidate stands within `near` channels of it, as a list of true and false. With no `extra` the line is
+    judged from the product alone, by judge/across.py's `with_planted`, and `scored` is false where the product
+    kept no peaks for it. With `extra` it is judged at the deep depth, its windows' rows taken from there."""
     heads, out = header["heads"], []
     on = [i for i, h in enumerate(heads) if h["on"]]
-    floors = [float(h["steady"]) for h in header["peaks"]["held"]]
     near = header["planted"]["near"]
     steps = [inject.steps_to(h, heads[on[0]]) for h in heads]
     for g, row in enumerate(tables["planted"], 1):
         places = [float(row["channel"]) + float(row["drift"]) * steps[i] for i in range(len(heads))]
         a, b = min(places) - MARGIN, max(places) + MARGIN
+        whole = sums.with_planted(header, tables, g) if extra is None else {}
+        if whole is None:
+            out.append({"id": int(row["id"]), "scored": False, "found": [False] * len(GRID),
+                        "found_whole": [False] * len(GRID), "vetoed_whole": [False] * len(GRID),
+                        "sum": None, "in_scans": 0, "off": None, "still": None})
+            continue
         mine = {}
         for i in range(len(heads)):
-            rows = peaks[f"peaks/{i}/steady"]
+            rows = whole[f"peaks/{i}/steady"] if extra is None else peaks[f"peaks/{i}/steady"]
             core = [w for w in tables["windows"] if int(w["group"]) == g and int(w["scan"]) == i]
-            if core and f"planted_peaks/{g}/{i}/steady" in extra:
+            if extra is not None and core and f"planted_peaks/{g}/{i}/steady" in extra:
                 lo, hi = int(core[0]["lo"]), int(core[0]["hi"])
                 inside = extra[f"planted_peaks/{g}/{i}/steady"]
-                inside = inside[inside["value"] > np.float32(floors[i])]
                 rows = np.concatenate([rows[(rows["channel"] < lo) | (rows["channel"] >= hi)], inside])
             rows = rows[(rows["channel"] >= a) & (rows["channel"] <= b)]
             mine[f"peaks/{i}/steady"] = rows[np.argsort(rows["channel"], kind="stable")]
         tracks = [t for t in sums.across(header, mine, least=GRID[0])
                   if abs(t["channel"] - float(row["channel"])) <= near]
         best = max(tracks, key=lambda t: t["sum"]) if tracks else None
-        out.append({"id": int(row["id"]), "found": [bool(sums.candidates(tracks, j)) for j in GRID],
+        out.append({"id": int(row["id"]), "scored": True, "found": [bool(sums.candidates(tracks, j)) for j in GRID],
                     "found_whole": [bool(sums.candidates(tracks, j, in_all=True)) for j in GRID],
+                    "vetoed_whole": [vetoed(tracks, j) for j in GRID],
                     "sum": round(best["sum"], 2) if best else None, "in_scans": best["found"] if best else 0,
                     "off": round(best["off"], 2) if best else None, "still": best["still"] if best else None})
     return out
+
+
+def vetoed(tracks, J):
+    """Whether a planted line is lost to the veto at J: a track at it is not still and stands in all three scans on
+    the target at J or more, what stands off the target along it reaches J too, and no candidate is left there."""
+    return bool(not sums.candidates(tracks, J, in_all=True)
+                and any(not t["still"] and t["found"] >= 3 and t["sum"] >= J and t["off"] >= J for t in tracks))
+
+
+def shares(found, of):
+    """The exact 95% interval of each strength's share found."""
+    return [exact.interval(a, b) for a, b in zip(found, of)]
+
+
+def a_run(count, runs):
+    """A count over some runs as a count a run, with its interval as a Poisson count. Slides of one slice share its
+    peaks and candidates come in clusters, so the truth is wider."""
+    return {"count": int(count), "runs": int(runs), "a_run": float(f"{count / runs:.4g}"),
+            "interval_95": exact.rate(count, runs)}
+
+
+def spread(live_by, mine_by, of):
+    """The spread of the live judge's half over this judge's that the counts allow. Each strength's count is drawn
+    again DRAWS times for each judge apart: a share from the count's own spread, a beta of found + 1/2 and missed
+    + 1/2, then a count of as many lines at that share. The two judges read the same lines, so their counts are
+    paired and these draws are not: no paired count was made. The draws are numpy's generator's from SEED. They are
+    kept by no hash and decide nothing."""
+    n = np.array(of, dtype=np.int64)
+    if not len(n) or not n.all():
+        return None
+    rng = np.random.default_rng(SEED)
+
+    def drawn(by):
+        by = np.array(by, dtype=np.float64)
+        return rng.binomial(n, rng.beta(by + 0.5, n - by + 0.5, size=(DRAWS, len(n)))) / n
+
+    ratios, none = [], 0
+    for a, b in zip(drawn(live_by), drawn(mine_by)):
+        ha, hb = half(list(a)), half(list(b))
+        if ha is None or hb is None:
+            none += 1
+        else:
+            ratios.append(ha / hb)
+    if not ratios:
+        return None
+    r = np.array(ratios)
+    low, mid, high = (round(float(x), 2) for x in np.percentile(r, [2.5, 50.0, 97.5]))
+    return {"interval_95": [low, high], "median_of_draws": mid, "holds_1": bool(low <= 1.0 <= high),
+            "share_of_draws_under_1.2": round(float((r < UNDER).mean()), 3),
+            "share_of_draws_at_or_under_1": round(float((r <= 1.0).mean()), 3),
+            "draws": DRAWS, "draws_with_no_half": none, "draws_are": "each judge's counts apart, not as pairs"}
+
+
+def ratio(live_half, mine_half, live_by, mine_by, of):
+    """The live judge's half over this judge's, from the counts, and the spread the counts allow."""
+    out = spread(live_by, mine_by, of)
+    if out is None:
+        return None
+    return {"of_the_halves": round(live_half / mine_half, 2) if live_half and mine_half else None, **out}
 
 
 def half(share):
@@ -183,31 +314,54 @@ def shown(t):
 
 def summed(out, lines, name, names, slides):
     """The counts, the height J_star, the planted lines found and the candidates that are not today's, over some of
-    the slices at one depth. Under the largest `empty` of those slices no J is tried: the product cannot tell a
-    line from nothing there, and every count is 0 for that reason alone. A planted line whose live fate is
-    `crowded` was not judged by the live rule, the product having kept nothing to judge it by, and is left out of
-    both sides."""
+    the slices at one depth. Within CLEAR of the largest `empty` of those slices no J is chosen: under it the
+    product cannot tell a line from nothing, and just over it three peaks barely over their floors are a candidate.
+    A planted line whose live fate is `unjudged` could have been an event and the product cannot say, and one the
+    product kept no peaks for is not scored at the kept depth: each is left out of both sides. A line whose fate is
+    `crowded` can never be an event by the live rule, and is counted there as not found. Every count of lines has
+    the interval of its share, every count of candidates its interval a run, and every ratio its spread."""
     per = [out["slices"][n][name] for n in names]
     total = {k: [sum(p[k][j] for p in per) for j in range(len(GRID))]
              for k in ("real", "swapped", "real_whole", "swapped_whole", "slid_off", "slid_on", "slid_off_whole",
                        "slid_on_whole")}
+    runs = {k: len(names) * (slides if k.startswith("slid") else 1) for k in total}
     least = max([max(p["empty_on"], p["empty_off"]) for p in per], default=0.0)
-    tried = [j for j, J in enumerate(GRID) if J > least]
+    tried = [j for j, J in enumerate(GRID) if J > least + CLEAR]
     star = next((GRID[j] for j in tried if total["swapped"][j] <= 1), None)
     strict_star = next((GRID[j] for j in tried if total["swapped_whole"][j] <= 1), None)
     star_slid = next((GRID[j] for j in tried if total["slid_on"][j] * 3 <= len(names) * slides), None)
     mine = [x for x in lines if x["slice"] in names]
-    reached = [x for x in mine if x["drift_hz_s"] <= REACHED and x["live"] != "crowded"]
+    reached = [x for x in mine if x["drift_hz_s"] <= REACHED and x["live"] != "unjudged" and x["scored"]]
     of = [sum(1 for x in reached if x["strength"] == s) for s in inject.STRENGTHS]
+    live_by = [sum(x["live"] == "event" for x in reached if x["strength"] == s) for s in inject.STRENGTHS]
+    live_half = half([a / max(1, b) for a, b in zip(live_by, of)])
+    live_events = sum(len(out["slices"][n]["live"]["events"]) for n in names)
     recovery = {}
     for j, J in enumerate(GRID):
         by = [sum(x["found"][j] for x in reached if x["strength"] == s) for s in inject.STRENGTHS]
         strict = [sum(x["found_whole"][j] for x in reached if x["strength"] == s) for s in inject.STRENGTHS]
-        recovery[str(J)] = {"found_by_strength": by, "half": half([a / max(1, b) for a, b in zip(by, of)]),
-                            "whole_found_by_strength": strict,
-                            "whole_half": half([a / max(1, b) for a, b in zip(strict, of)])}
-    live_by = [sum(x["live"] == "event" for x in reached if x["strength"] == s) for s in inject.STRENGTHS]
-    live_half = half([a / max(1, b) for a, b in zip(live_by, of)])
+        lost = [sum(x["vetoed_whole"][j] for x in reached if x["strength"] == s) for s in inject.STRENGTHS]
+        row = {"may_be_chosen": j in tried,
+               "found_by_strength": by, "found_interval_95": shares(by, of),
+               "half": half([a / max(1, b) for a, b in zip(by, of)]),
+               "whole_found_by_strength": strict, "whole_found_interval_95": shares(strict, of),
+               "whole_half": half([a / max(1, b) for a, b in zip(strict, of)]),
+               "whole_vetoed_by_strength": lost, "whole_vetoed_share": round(sum(lost) / max(1, sum(of)), 3)}
+        if j in tried:
+            row["ratio"] = ratio(live_half, row["half"], live_by, by, of)
+            row["whole_ratio"] = ratio(live_half, row["whole_half"], live_by, strict, of)
+        recovery[str(J)] = row
+
+    def beside(j, real, swapped, slid):
+        """Both judges' candidates a slice at one J, each with its interval."""
+        return {"this_judge": {"real_labels": a_run(total[real][j], runs[real]),
+                               "swapped_labels": a_run(total[swapped][j], runs[swapped]),
+                               "slides_on_the_target": a_run(total[slid][j], runs[slid])},
+                "live_judge": {"real_labels": a_run(live_events, len(names)), "swapped_labels": None,
+                               "slides_on_the_target": None,
+                               "not_measured": "the live judge was not run with the labels swapped or the scans "
+                                               "slid"}}
+
     at_star = recovery[str(star)] if star is not None else None
     at_strict = recovery[str(strict_star)] if strict_star is not None else None
     strict_new = {}
@@ -221,34 +375,56 @@ def summed(out, lines, name, names, slides):
     if star is not None:
         j = GRID.index(star)
         for s, d in inject.LADDER:
-            cell = [x for x in mine if x["strength"] == s and x["drift_hz_s"] == d and x["live"] != "crowded"]
+            cell = [x for x in mine if x["strength"] == s and x["drift_hz_s"] == d and x["live"] != "unjudged"
+                    and x["scored"]]
             cells.append({"strength": s, "drift_hz_s": d, "lines": len(cell),
                           "across": sum(x["found"][j] for x in cell),
-                          "live": sum(x["live"] == "event" for x in cell)})
+                          "across_interval_95": exact.interval(sum(x["found"][j] for x in cell), len(cell)),
+                          "live": sum(x["live"] == "event" for x in cell),
+                          "live_interval_95": exact.interval(sum(x["live"] == "event" for x in cell), len(cell))})
         for n in names:
             p = out["slices"][n][name]
             cands = sums.candidates(p["_real"], star)
             fresh = [t for t in cands if all(abs(t["channel"] - c) > 200 for c in p["_live_at"])]
             new[n] = {"candidates": len(cands), "not_todays": len(fresh), "listed": [shown(t) for t in fresh[:SHOWN]]}
+    js = GRID.index(strict_star) if strict_star is not None else None
     return {
-        "depth": name, "slices": list(names), "slide_runs": len(names) * slides, "no_J_tried_at_or_under": least,
+        "depth": name, "slices": list(names), "slide_runs": len(names) * slides, "floors_sum": least,
+        "no_J_chosen_at_or_under": round(least + CLEAR, 3),
+        "J_counted_and_never_chosen": [J for j, J in enumerate(GRID) if j not in tried],
         "counts_by_J": {str(J): {k: total[k][j] for k in total} for j, J in enumerate(GRID)},
+        "a_run_by_J": {str(J): {k: a_run(total[k][j], runs[k]) for k in total} for j, J in enumerate(GRID)}
+        if names else {},
+        "a_run_is": "a count over its runs: the slices for real and swapped, the slices times the slides for the "
+                    "slid. The interval is a Poisson count's and the truth is wider.",
         "J_star": star, "swapped_at_J_star": total["swapped"][GRID.index(star)] if star is not None else None,
         "J_one_in_three_slid_on": star_slid, "strengths": list(inject.STRENGTHS), "lines_by_strength": of,
-        "lines_left_out_crowded": sum(1 for x in mine if x["drift_hz_s"] <= REACHED and x["live"] == "crowded"),
-        "live_found_by_strength": live_by, "live_half": live_half, "recovery_by_J": recovery,
+        "lines_left_out_unjudged": sum(1 for x in mine if x["drift_hz_s"] <= REACHED and x["live"] == "unjudged"),
+        "lines_left_out_without_peaks": sum(1 for x in mine if x["drift_hz_s"] <= REACHED and not x["scored"]
+                                            and x["live"] != "unjudged"),
+        "lines_crowded_counted_not_found": sum(1 for x in mine if x["drift_hz_s"] <= REACHED and x["scored"]
+                                               and x["live"] == "crowded"),
+        "live_found_by_strength": live_by, "live_found_interval_95": shares(live_by, of), "live_half": live_half,
+        "recovery_by_J": recovery,
         "half_at_J_star": at_star["half"] if at_star else None,
-        "gain": round(live_half / at_star["half"], 2) if at_star and at_star["half"] and live_half else None,
+        "ratio_at_J_star": at_star["ratio"] if at_star else None,
+        "candidates_a_slice_at_J_star": beside(GRID.index(star), "real", "swapped", "slid_on")
+        if star is not None else None,
+        "gain_resolved": False,
         "cells_at_J_star": cells, "new_at_J_star": new,
         "whole": {
             "J_star": strict_star,
-            "swapped_at_J_star": total["swapped_whole"][GRID.index(strict_star)] if strict_star is not None else None,
-            "real_at_J_star": total["real_whole"][GRID.index(strict_star)] if strict_star is not None else None,
-            "slid_on_at_J_star": total["slid_on_whole"][GRID.index(strict_star)] if strict_star is not None else None,
+            "swapped_at_J_star": total["swapped_whole"][js] if js is not None else None,
+            "real_at_J_star": total["real_whole"][js] if js is not None else None,
+            "slid_on_at_J_star": total["slid_on_whole"][js] if js is not None else None,
             "found_by_strength_at_J_star": at_strict["whole_found_by_strength"] if at_strict else None,
+            "found_interval_95_at_J_star": at_strict["whole_found_interval_95"] if at_strict else None,
+            "vetoed_by_strength_at_J_star": at_strict["whole_vetoed_by_strength"] if at_strict else None,
             "half_at_J_star": at_strict["whole_half"] if at_strict else None,
-            "gain": round(live_half / at_strict["whole_half"], 2)
-            if at_strict and at_strict["whole_half"] and live_half else None,
+            "ratio_at_J_star": at_strict["whole_ratio"] if at_strict else None,
+            "candidates_a_slice_at_J_star": beside(js, "real_whole", "swapped_whole", "slid_on_whole")
+            if js is not None else None,
+            "gain_resolved": False,
             "new_at_J_star": strict_new,
         },
         "planted": mine,
@@ -258,7 +434,11 @@ def summed(out, lines, name, names, slides):
 def measured(folder, slides):
     """Everything measured over the slices made into a folder."""
     names = sorted(f[8:-4] for f in os.listdir(folder) if f.startswith("product-") and f.endswith(".bin"))
-    out = {"what": "second-listen across 1", "slices": {}, "grid": GRID, "slides": slides, "step": STEP,
+    out = {"what": "second-listen across 3", "rule": RULE, "stands": STANDS,
+           "intervals_are": "exact 95% intervals, measure/exact.py's: a share's for lines found of lines planted, "
+                            "a Poisson count's for candidates a run. Each is the count's alone and the truth is "
+                            "wider. A ratio's is the spread of draws from both judges' counts.",
+           "slices": {}, "grid": GRID, "slides": slides, "step": STEP,
            "judge": judge.named(), "reduction": reduce.named()}
     lines = {"kept": [], "deep": []}  # every planted line of every slice: its cell, the live fate, found by J
     for n in names:
@@ -273,7 +453,9 @@ def measured(folder, slides):
         off = [i for i in range(len(header["heads"])) if i not in on]
         said = {"product": packed.name(data), "bytes": len(data), "live": {"events": today["events"],
                                                                            "counts": today["counts"]},
-                "capped": header["peaks"]["capped"],
+                "capped": header["peaks"]["capped"], "without_windows": header["without_windows"],
+                "planted_without_peaks": header["planted"]["without_peaks"],
+                "planted_peaks_rows_kept": int(len(tables["planted_peaks/steady"])),
                 "deep_rows": [int(len(extra[f"all_peaks/{i}/steady"])) for i in range(len(header["heads"]))],
                 "planted_rows": int(sum(len(extra[k]) for k in extra.files if k.startswith("planted_peaks/")))}
         for name in ("kept", "deep"):
@@ -286,11 +468,12 @@ def measured(folder, slides):
                        for k in range(1, slides + 1)]
             slid_off, slid_on = [counted(t) for t in runs_off], [counted(t) for t in runs_on]
             whole_off, whole_on = [counted(t, True) for t in runs_off], [counted(t, True) for t in runs_on]
-            found = planted_found(h, peaks, tables, extra)
+            found = planted_found(h, peaks, tables, extra if name == "deep" else None)
             for p, live in zip(found, today["planted"]):
                 strength, hz_s = inject.LADDER[p["id"]]
                 lines[name].append({"slice": n, "id": p["id"], "strength": strength, "drift_hz_s": hz_s,
-                                    "live": live["fate"], "found": p["found"], "found_whole": p["found_whole"],
+                                    "live": live["fate"], "scored": p["scored"], "found": p["found"],
+                                    "found_whole": p["found_whole"], "vetoed_whole": p["vetoed_whole"],
                                     "sum": p["sum"],
                                     "in_scans": p["in_scans"], "off": p["off"], "still": p["still"]})
             said[name] = {
@@ -321,17 +504,25 @@ def measured(folder, slides):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 5 and sys.argv[1] == "make":
-        print(json.dumps(made(sys.argv[2], sys.argv[3], sys.argv[4])))
+    args = [a for a in sys.argv[1:] if not a.startswith("--out=")]
+    named = [a[6:] for a in sys.argv[1:] if a.startswith("--out=")]
+    if len(args) == 4 and args[0] == "make":
+        print(json.dumps(made(args[1], args[2], args[3])))
         sys.exit(0)
-    if len(sys.argv) not in (2, 3):
+    if len(args) not in (1, 2) or len(named) > 1:
         raise SystemExit(__doc__)
-    result = measured(sys.argv[1], int(sys.argv[2]) if len(sys.argv) == 3 else SLIDES)
-    with open(os.path.join(HERE, "across.json"), "w") as f:
+    result = measured(args[0], int(args[1]) if len(args) == 2 else SLIDES)
+    with open(named[0] if named else os.path.join(HERE, "across.json"), "w") as f:
         json.dump(result, f, indent=1)
         f.write("\n")
-    print(json.dumps({name: {k: result[name][k] for k in ("slices", "slide_runs", "no_J_tried_at_or_under", "J_star",
-                                                         "swapped_at_J_star", "J_one_in_three_slid_on",
-                                                         "lines_by_strength", "live_found_by_strength", "live_half",
-                                                         "half_at_J_star", "gain", "whole")}
-                      for name in ("kept", "deep", "uncut")}, separators=(",", ":")))
+    brief = ("slices", "slide_runs", "floors_sum", "no_J_chosen_at_or_under", "J_star", "swapped_at_J_star",
+             "J_one_in_three_slid_on", "lines_by_strength", "lines_left_out_unjudged", "lines_left_out_without_peaks",
+             "lines_crowded_counted_not_found", "live_found_by_strength", "live_found_interval_95", "live_half",
+             "half_at_J_star", "ratio_at_J_star", "gain_resolved")
+    print(json.dumps({"gain_resolved": False, "rule_fixed_beforehand": RULE["fixed_beforehand"],
+                      **{name: {**{k: result[name][k] for k in brief},
+                                "half_by_J": {J: r["half"] for J, r in result[name]["recovery_by_J"].items()},
+                                "found_by_J": {J: r["found_by_strength"]
+                                               for J, r in result[name]["recovery_by_J"].items()},
+                                "whole": {k: v for k, v in result[name]["whole"].items() if k != "new_at_J_star"}}
+                         for name in ("kept", "deep", "uncut")}}, separators=(",", ":")))

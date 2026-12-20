@@ -18,13 +18,30 @@ of sums: whether a plain place is the line itself is answered from fresh_plain, 
 its place, which the reduction made with this file's SKIRT, STANDS, WIDE, STILL and JITTER. A product made with
 others is refused.
 
+A slice too full for its product leaves hits without their windows, and the reduction, which held the whole scans,
+marks each such hit: `could` is 0 where the live judge's own rules say it can never be an event, since it is a burst
+or something stands off the target where the judge would look, and 1 where it still could be one. This judge counts
+a place whose word is a hit marked 0 as `crowded`: the live judge counts it still, wide or off_target_too, none of
+which a later search may judge again, so it is treated here as final and no event hides behind it. A place whose
+word is a hit marked 1 is `unjudged`: the live judge may have made it an event and the product cannot say. A later
+search's hit at a place that is unjudged, or beside one, is not judged either, since what the live judge does with
+it rests on the fate that is not known, and where that leaves an open place's fate unknown the place is counted
+unjudged too. So where `unjudged` is 0 the events are the live step's, whatever `crowded` is; where it is not, the
+events given are still events of the live step, and there may be more. The marks were made with this file's FAINT,
+SEEN, STILL, NEAR, WIDE and WIDER, the header's `marked_with`, and a product marked with others is refused.
+
 The answer:
     events    the live step's list: frequency_mhz, drift_hz_s, kind and strength of each, lowest frequency first
-    counts    hits, still, wide, off_target_too and not_again as the live step counts them, and crowded: the hits
-              the product kept nothing to judge by, since the slice was too full, which are not judged
+    counts    hits, still, wide, off_target_too and not_again as the live step counts them, and two more. crowded:
+              the places never an event whose fate among still, wide and off_target_too the product does not tell
+              apart; each of those three is the live step's count less its share of crowded. unjudged: the places
+              that could have been events and that the product kept nothing to judge by. Both count places, as
+              `hits` does: they are not the header's `without_windows`, which counts the hits of the three lists
+              left without windows, several of which may stand at one place
     unread    hits whose judging asked for something the product does not hold (0 with the reduction as it is)
     planted   each planted line's fate by the same rules: faint where no search's hit stands at it in the first
-              scan on the target, else what became of its hits, an event where any of them is one
+              scan on the target, else an event where any of its hits is one, else unjudged where any of its
+              places is, else what became of its strongest hit, which may be crowded
 """
 import bisect
 import hashlib
@@ -55,7 +72,7 @@ STANDS = 3.5  # a plain sum's height, in units of its noise, that says something
 WIDER = 64  # channels: a box many times wider than any track of the searches smears a narrow line across
 MOST = 400  # hits of the first scan that are followed, for each search
 AGREES = 0.6  # channels a time sample: how near a later steady hit's drift is to the first's, to be the hit again
-FATES = ("still", "wide", "off_target_too", "not_again", "crowded")
+FATES = ("still", "wide", "off_target_too", "not_again", "crowded", "unjudged")
 
 
 class Unread(Exception):
@@ -190,7 +207,7 @@ def judged(found, heads, hits, tops, n):
     off = [i for i, h in enumerate(heads) if not h["on"]]
     first = on[0]
     h = heads[first]
-    out, counts, unread = [], {"hits": 0, "still": 0, "wide": 0, "off_target_too": 0, "not_again": 0, "crowded": 0}, 0
+    out, counts, unread = [], {"hits": 0, **{fate: 0 for fate in FATES}}, 0
     places = []  # each hit of the first scan: its channel, what became of it, and the search that said so
 
     def steady_fate(c, d):
@@ -231,12 +248,17 @@ def judged(found, heads, hits, tops, n):
         return "event", again
 
     def fate_of(row, kind, top):
-        """A hit's fate by its search's rule: crowded where the product kept nothing to judge it by."""
+        """A hit's fate by its search's rule. Where the product kept nothing to judge it by, it is crowded where the
+        reduction marked it as never an event and unjudged where it could have been one."""
         if not row["kept"]:
-            return "crowded", None
+            return ("unjudged" if row["could"] else "crowded"), None
         if kind == "steady":
-            return steady_fate(int(row["channel"]), float(row["drift"]))
-        return other_fate(int(row["channel"]), kind, top)
+            fate, again = steady_fate(int(row["channel"]), float(row["drift"]))
+        else:
+            fate, again = other_fate(int(row["channel"]), kind, top)
+        if not row["could"] and fate in ("event", "not_again"):
+            raise ValueError("the product marks a hit as never an event, and what it keeps of the hit says otherwise")
+        return fate, again
 
     for kind in KINDS:
         for r, row in enumerate(hits[kind]):
@@ -247,10 +269,18 @@ def judged(found, heads, hits, tops, n):
                 if near:
                     # The same signal as a hit of a search before it. It is judged again only where that search left
                     # it open: the steady search's word that it does not drift, or any search's that it was not
-                    # found again. A place nothing was kept to judge by stays as it is.
+                    # found again. A crowded place is one of still, wide and off_target_too by a search that is the
+                    # last word, and an unjudged one is not known: neither is open, and each stays as it is.
                     p = min(near, key=lambda q: abs(c - q["c"]))
                     left_open = p["fate"] == "not_again" or (p["fate"] == "still" and p["kind"] == "steady")
                     if not left_open or any(q["fate"] == "event" for q in near):
+                        continue
+                    if any(q["fate"] == "unjudged" for q in near):
+                        # The live judge takes this hit up only where no place near it is an event, and one of them
+                        # is not known. So what became of the open place is not known either.
+                        counts[p["fate"]] -= 1
+                        counts["unjudged"] += 1
+                        p["fate"] = "unjudged"
                         continue
                     fate, again = fate_of(row, kind, top)
                     counts[p["fate"]] -= 1
@@ -283,6 +313,9 @@ def refused(header):
         return "the product's hits were listed with other thresholds than this judge's"
     if header["fresh_plain"] != {"skirt": SKIRT, "stands": STANDS, "wide": WIDE, "still": STILL, "jitter": JITTER}:
         return "the product's fresh_plain was made with other values than this judge's"
+    if header.get("marked_with") != {"faint": FAINT, "seen": SEEN, "still": STILL, "near": NEAR, "wide": WIDE,
+                                     "wider": WIDER}:
+        return "the product's hits were marked as ones that can or cannot be events with other values than this judge's"
     floors = header["floors"]
     least = {"steady": min(FAINT, THRESHOLD["steady"] - SEEN["steady"]),
              "curved": min(THRESHOLD["curved"] - BELOW, THRESHOLD["curved"] - SEEN["curved"]),
@@ -342,6 +375,8 @@ def judge(header, tables):
         evs, _counts, places, lost = group_of(g)
         strongest = max(places, key=lambda p: p["value"]) if places else None
         fate = "faint" if not places else "event" if evs else strongest["fate"]
+        if places and not evs and any(p["fate"] == "unjudged" for p in places):
+            fate = "unjudged"
         planted.append({"id": int(row["id"]), "channel": float(row["channel"]),
                         "drift_hz_s": round(float(row["drift"]) * hz, 4), "strength": float(row["strength"]),
                         "fate": fate, "kind": (evs[0]["kind"] if evs else strongest["kind"]) if places else None,

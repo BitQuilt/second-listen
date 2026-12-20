@@ -19,10 +19,23 @@ What a product holds, and why each table is enough.
         strongest kept; the header's `peaks.held` says the floor that then holds, and `peaks.capped` that it was
         cut. Every scan is reduced on its own. No judge reads these today: they are for the ones to come.
 
+    planted_peaks/<search>  The same for the planted lines, so that a judge over the peaks tables is scored on them
+        from the product alone. For the g-th planted line and each scan on the target that holds its window, the
+        separate peaks of the window's usable middle (`windows` below) with the line added, taken exactly as the
+        scan's own are: the same rule, and above the floor that holds in that scan's own table, peaks.held, so a
+        table cut at 3,000 rows is matched at its own depth. A row says its line, `group`, and its scan beside
+        the channel, the value and the drift. A judge over the peaks tables judges planted line g by the slice's
+        peaks with the rows of g's windows in place of the slice's rows there, from each window's `lo` up to its
+        `hi`, and the scans off the target as they are: judge/across.py's `with_planted` does that. A planted
+        line holds at most PLANTED_PEAKS_MOST rows over its scans and searches. A line whose windows would hold
+        more stands in a place too full to keep, has no rows, and is listed in the header's
+        `planted.without_peaks`: a judge over the peaks tables is not scored on it.
+
     hits/<search>           The hits of the first scan on the target as the live judge lists them, `peaks(best,
-        THRESHOLD, KEEP_APART)`, in its order, with the steady search's drift at each. `kept` says whether the
-        product holds what the judge reads about the hit. `group` is 0 for the slice itself and g for the g-th
-        planted line.
+        THRESHOLD, KEEP_APART)`, in its order but for two equal sums, which are taken the lower channel first
+        (`peaks` below says why), with the steady search's drift at each. `kept` says whether the product holds
+        what the judge reads about the hit, and `could` whether the hit can still be an event at all (below).
+        `group` is 0 for the slice itself and g for the g-th planted line.
 
     cover/<what>, runs/<what>, values/<what>, drifts/steady
         What the judge reads around the hits. `what` is steady, curved, blinking, wide or plain. cover says which
@@ -64,12 +77,28 @@ What a product holds, and why each table is enough.
         A window's sums are those of the whole scan with the line added only GUARD channels in from its edges
         (reduce/window_test.py measures how far the difference reaches), so only that middle is used.
 
-The whole packed product is at most LIMIT bytes. Where the hits' windows would pass that, hits keep theirs in this
-order and the rest are marked not kept: the slice's own before the planted lines', the steady search's before the
-curved search's before the blinking search's, and the strongest first. The header's `crowded` counts the slice's
-own hits left without, and the judge reports under that word the ones it would have had to judge. A sum that is not
-a number is never above a floor; the header's `not_numbers` counts them, and a slice with any is not promised to
-judge as the live step does.
+The whole packed product is at most LIMIT bytes, and in a crowded slice not every hit's windows fit. So that a
+slice too full for its product hides no event, the reduction, which holds the whole scans, first asks of every hit
+whether it can be an event at all, with the live judge's own rules and numbers (`could_be` below):
+    a steady hit that drifts cannot where the steady search holds something above FAINT in a scan off the target,
+        in the window its drift carries it to: the live judge counts it off_target_too, and that word is final;
+    a curved or blinking hit cannot where it is a burst in the first scan on the target (the judge's `burst`), or
+        where any search holds something within WIDE of it in a scan off the target (the judge's `seen`): the live
+        judge counts it still, wide or off_target_too, whichever of its rules comes first, and each is final.
+No later search can make such a hit an event: the live judge lets a later search judge a place again only where an
+earlier one said not_again, or where the steady search said still, and a hit marked here is neither. A steady hit
+that does not drift is still, which a later search may judge again; it needs no windows, so it is always kept.
+Hits keep their windows in this order: those that could be events before those that never can, then the slice's
+own before the planted lines', the steady search's before the curved search's before the blinking search's, and
+the strongest first. A hit left without its windows is marked by `could`, and the judge counts a place whose word
+is such a hit's as `crowded` where it never can be an event (its fate among still, wide and off_target_too is not
+told apart) and as `unjudged` where it could have been one and the product cannot say. The header's
+`without_windows` counts the hits left without, the slice's own and the planted lines', by `never_events` and
+`could_be_events`: these are hits of the three lists, and the judge's `crowded` and `unjudged` are places, a place
+being one signal however many searches hit it, so the two are not the same numbers. The header's `marked_with`
+says the numbers the marks were made with, and a judge with others refuses the product. A sum that is not a number
+is never above a floor; the header's `not_numbers` counts them, and a slice with any is not promised to judge as
+the live step does.
 """
 import hashlib
 import inspect
@@ -125,13 +154,20 @@ WIDER = 64  # channels: a box many times wider than any track of the searches sm
 SHORT = 3  # time samples a burst's box is summed over: as many as a blinking line is on for
 MOST = 400  # hits of the first scan that are followed, for each search
 
+# What a hit is asked with, whether it can be an event at all: the live judge's own numbers, from slice/cadence.py.
+FAINT = steady.THRESHOLD - 1.6  # enough, in a scan off the target, to say the thing is there too
+SEEN = {"steady": 1.6, "curved": 0.8, "blinking": 1.6}  # how far under, anywhere within WIDE, off the target
+
 # The planted lines' windows.
 HALF = 8192  # channels either side of a planted line that its window holds
 GUARD = 6400  # channels in from a window's edge before its sums are the whole scan's
 PLANT_NEAR = 100  # channels from a planted line's place that a hit is taken as the line's
+PLANTED_PEAKS_MOST = 600  # rows of separate peaks a planted line holds at most, over its scans and searches
 
 PEAK = np.dtype([("channel", "<u4"), ("value", "<f4"), ("drift", "<f4")])
-HIT = np.dtype([("group", "<u2"), ("channel", "<u4"), ("value", "<f4"), ("drift", "<f4"), ("kept", "u1")])
+PLANTED_PEAK = np.dtype([("group", "<u2"), ("scan", "u1"), ("channel", "<u4"), ("value", "<f4"), ("drift", "<f4")])
+HIT = np.dtype([("group", "<u2"), ("channel", "<u4"), ("value", "<f4"), ("drift", "<f4"), ("kept", "u1"),
+                ("could", "u1")])
 COVER = np.dtype([("group", "<u2"), ("scan", "u1"), ("lo", "<u4"), ("hi", "<u4")])
 RUN = np.dtype([("group", "<u2"), ("scan", "u1"), ("start", "<u4"), ("count", "<u4")])
 PLANTED = np.dtype([("id", "<u2"), ("channel", "<f8"), ("drift", "<f4"), ("strength", "<f4")])
@@ -194,8 +230,12 @@ def searched(x):
 
 
 def peaks(best, least, apart, most=MOST):
-    """The channels where the best sum stands above `least`, strongest first, no two within `apart`."""
-    order = np.argsort(-best)
+    """The channels where the best sum stands above `least`, strongest first, no two within `apart`: the live judge's
+    own `peaks`, with two equal sums taken the lower channel first. The live judge leaves the order of equal sums to
+    numpy's default sort, which orders them differently on different chips, and the curved search's sums come in
+    equal pairs, so its hits, and an event's frequency, can differ by a channel between an arm64 machine and an
+    x86-64 one (known/README.md). Taken the lower channel first, they are the same on every machine."""
+    order = np.argsort(-best, kind="stable")
     order = order[best[order] > least][:20000]
     kept = []
     for c in order:
@@ -209,6 +249,15 @@ def peaks(best, least, apart, most=MOST):
 def best_of(found, kind):
     """A scan's best sums for one search."""
     return found[kind][0] if kind == "steady" else found[kind]
+
+
+def seen(found, lo, hi):
+    """Whether any of the three searches holds something between channels lo and hi of a scan, a window as wide as
+    WIDE spans: above the height its own noise reaches there about one time in a hundred."""
+    for kind in KINDS:
+        if hi > lo and float(best_of(found, kind)[lo:hi].max()) > SEARCHES[kind].THRESHOLD - SEEN[kind]:
+            return True
+    return False
 
 
 def narrow(heads, on, i):
@@ -227,6 +276,16 @@ def fresh(values, before, lo, hi, w, least):
     a, b = max(0, lo - w), min(n, hi + w)
     was = maximum_filter1d(before[a:b], 2 * w + 1, mode="nearest")[lo - a:hi - a]
     return was < np.maximum(SKIRT * values[lo:hi], least)
+
+
+def burst(found, kind, lo, hi):
+    """For each channel from lo to hi of a scan, whether what a curved or blinking search holds there is a burst
+    wider than a line: the scan stands higher in a box WIDER channels wide that holds the channel, over three time
+    samples, than in the search's own sum at it."""
+    n = len(found["wide"])
+    a, b = max(0, lo - WIDER // 2), min(n, hi + WIDER // 2)
+    around = maximum_filter1d(found["wide"][a:b], WIDER + 1, mode="nearest")[lo - a:hi - a]
+    return around > best_of(found, kind)[lo:hi]
 
 
 # What is new here.
@@ -284,6 +343,25 @@ def needs(kind, c, d, heads, on, off, n):
     for i in off:
         out += [(i, k, lo, hi) for k in KINDS]
     return out
+
+
+def could_be(kind, c, d, heads, on, off, n, scan):
+    """Whether a hit of the first scan on the target can still be an event, asked with the live judge's own rules
+    over the whole scans. `scan(i)` is scan i's sums as the hit's group reads them. A steady hit that drifts cannot
+    where the steady search holds something above FAINT off the target where its drift carries it. A curved or
+    blinking hit cannot where it is a burst in the first scan on the target, or where any search holds something
+    within WIDE of it off the target. Whatever else the judge would ask, each of these is its last word on the hit
+    and none of them is an event. A steady hit that does not drift is asked nothing: it needs no windows."""
+    first = on[0]
+    if kind == "steady":
+        if abs(d) < STILL:
+            return True
+        return not any(float(scan(i)["steady"][0][slice(*carried(heads, first, i, c, d, n))].max(initial=-np.inf))
+                       > FAINT for i in off)
+    if bool(burst(scan(first), kind, c, c + 1)[0]):
+        return False
+    lo, hi = max(0, c - WIDE), min(n, c + WIDE + 1)
+    return not any(seen(scan(i), lo, hi) for i in off)
 
 
 class Shifted:
@@ -402,6 +480,31 @@ def reduce(scans, heads, meta, found=None):
             return group, windows[group - 1][i][0]
         return 0, found[i]
 
+    # Each planted line's separate peaks: its windows' middles, taken as the scan's own are and above the floor that
+    # holds in the scan's own table. A line whose windows hold more than PLANTED_PEAKS_MOST rows keeps none.
+    planted_peaks, without_peaks = {kind: [] for kind in KINDS}, []
+    for g, w in enumerate(windows, 1):
+        mine = {kind: [] for kind in KINDS}
+        for i in sorted(w):
+            shifted, (core_lo, core_hi) = w[i]
+            lo = shifted["plain"].lo
+            for kind in KINDS:
+                values = best_of(shifted, kind).values
+                at = separate(values, held[i][kind])[0]
+                at = at[(at + lo >= core_lo) & (at + lo < core_hi)]
+                rows = np.zeros(len(at), dtype=PLANTED_PEAK)
+                rows["group"], rows["scan"], rows["channel"] = g, i, at + lo
+                rows["value"], rows["drift"] = values[at], shifted["steady"][1].values[at]
+                mine[kind].append(rows)
+        if sum(len(rows) for kind in KINDS for rows in mine[kind]) > PLANTED_PEAKS_MOST:
+            without_peaks.append(g)
+            continue
+        for kind in KINDS:
+            planted_peaks[kind] += mine[kind]
+    for kind in KINDS:
+        rows = planted_peaks[kind]
+        tables[f"planted_peaks/{kind}"] = np.concatenate(rows) if rows else np.zeros(0, dtype=PLANTED_PEAK)
+
     # The hits of the first scan on the target, group by group, and what the judge reads about each.
     hits = []  # each: group, kind, channel, value, drift, and its reads as (group, scan, what, lo, hi), or None
     for kind in KINDS:
@@ -409,7 +512,9 @@ def reduce(scans, heads, meta, found=None):
         best, drift = best_of(found[first], kind), found[first]["steady"][1]
         for c in peaks(best, s.THRESHOLD, s.KEEP_APART):
             reads = [(0, *r) for r in needs(kind, c, float(drift[c]), heads, on, off, n)]
-            hits.append({"group": 0, "kind": kind, "c": c, "value": best[c], "drift": drift[c], "reads": reads})
+            could = could_be(kind, c, float(drift[c]), heads, on, off, n, lambda i: found[i])
+            hits.append({"group": 0, "kind": kind, "c": c, "value": best[c], "drift": drift[c], "reads": reads,
+                         "could": could})
     for g, row in enumerate(plan, 1):
         if first not in windows[g - 1]:
             continue
@@ -426,20 +531,23 @@ def reduce(scans, heads, meta, found=None):
                     group = source(g, i)[0]
                     inside = not group or (windows[g - 1][i][1][0] <= lo and hi <= windows[g - 1][i][1][1])
                     reads = None if reads is None or not inside else reads + [(group, i, what, lo, hi)]
+                could = could_be(kind, c, float(drift[c]), heads, on, off, n, lambda i, g=g: source(g, i)[1])
                 hits.append({"group": g, "kind": kind, "c": c, "value": best[c - core_lo], "drift": drift[c],
-                             "reads": reads})
+                             "reads": reads, "could": could})
 
-    # Which hits keep their reads first where not all fit: the slice's own before the planted lines', then the steady
-    # search's before the curved search's before the blinking search's, as the judge takes them, since a later
-    # search's hit is judged only where an earlier one left its place open; then the strongest. A steady hit's reads
-    # are a few hundred bytes and a curved or blinking hit's in a full band some fifteen thousand.
-    order = sorted(range(len(hits)), key=lambda j: (hits[j]["group"] != 0, KINDS.index(hits[j]["kind"]),
-                                                    -float(hits[j]["value"]), j))
-    order = [j for j in order if hits[j]["reads"] is not None]
+    # Which hits keep their reads first where not all fit: the ones that could be events before the ones that never
+    # can, so that no event hides in a slice too full; then the slice's own before the planted lines', then the
+    # steady search's before the curved search's before the blinking search's, as the judge takes them; then the
+    # strongest. A steady hit's reads are a few hundred bytes and a curved or blinking hit's in a full band some
+    # fifteen thousand. A hit that reads nothing, a steady hit that does not drift, is kept whatever the room.
+    order = sorted(range(len(hits)), key=lambda j: (not hits[j]["could"], hits[j]["group"] != 0,
+                                                    KINDS.index(hits[j]["kind"]), -float(hits[j]["value"]), j))
+    free = [j for j in order if hits[j]["reads"] == []]
+    order = [j for j in order if hits[j]["reads"]]
 
     def built(count):
         """The header and tables with the reads of the first `count` hits in that order kept."""
-        out, kept = dict(tables), set(order[:count])
+        out, kept = dict(tables), set(free) | set(order[:count])
         spans = {}
         for j in kept:
             for group, i, what, lo, hi in hits[j]["reads"]:
@@ -466,7 +574,7 @@ def reduce(scans, heads, meta, found=None):
             tops = np.full((len(mine), len(later)), -np.inf, dtype="<f4")
             for r, j in enumerate(mine):
                 h = hits[j]
-                rows[r] = (h["group"], h["c"], h["value"], h["drift"], j in kept)
+                rows[r] = (h["group"], h["c"], h["value"], h["drift"], j in kept, h["could"])
                 if kind == "steady" or j not in kept:
                     continue
                 before = source(h["group"], first)[1]["plain"]
@@ -481,7 +589,11 @@ def reduce(scans, heads, meta, found=None):
         out["planted"] = np.array(plan, dtype=PLANTED) if len(plan) else np.zeros(0, dtype=PLANTED)
         cores = [(g, i, w[i][1][0], w[i][1][1]) for g, w in enumerate(windows, 1) for i in sorted(w)]
         out["windows"] = np.array(cores, dtype=COVER)
-        crowded = sum(1 for j in range(len(hits)) if hits[j]["group"] == 0 and j not in kept)
+        without = {whose: {"never_events": 0, "could_be_events": 0} for whose in ("slice", "planted")}
+        for j in range(len(hits)):
+            if j not in kept:
+                whose = "planted" if hits[j]["group"] else "slice"
+                without[whose]["could_be_events" if hits[j]["could"] else "never_events"] += 1
         header = {
             "what": "second-listen product 1",
             "reduction": named(),
@@ -489,7 +601,9 @@ def reduce(scans, heads, meta, found=None):
             "heads": heads,
             "channels": n,
             "limit": LIMIT,
-            "crowded": crowded,
+            "without_windows": without,
+            "marked_with": {"faint": FAINT, "seen": SEEN, "still": STILL, "near": NEAR, "wide": WIDE,
+                            "wider": WIDER},
             "not_numbers": int(sum(int(np.isnan(arrays(f, w)[0]).sum()) for f in found for w in WHATS)),
             "searches": {k: {"threshold": SEARCHES[k].THRESHOLD, "keep_apart": SEARCHES[k].KEEP_APART}
                          for k in KINDS},
@@ -500,6 +614,7 @@ def reduce(scans, heads, meta, found=None):
                          "wider": WIDER},
             "fresh_plain": {"skirt": SKIRT, "stands": STANDS, "wide": WIDE, "still": STILL, "jitter": JITTER},
             "planted": {"lines": len(plan), "half": HALF, "guard": GUARD, "near": PLANT_NEAR,
+                        "peaks_most": PLANTED_PEAKS_MOST, "without_peaks": without_peaks,
                         "by": "reduce/inject.py" if inject is not None else None},
         }
         return header, out

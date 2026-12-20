@@ -16,6 +16,13 @@ Four lines are planted, each drifting DRIFT channels a time sample, one transmit
     The slide. With the three scans off the target slid SLIDE channels, `both` is a candidate: the tie between its
     place on the target and off it is broken, which is what a slide is for.
 Last, the same product is judged twice and the two answers are to be equal, value for value.
+
+The planted lines, scored from the product alone. The cadence is reduced again with a samples name, so the ladder of
+reduce/inject.py is planted, and for TRIED of its lines the tables judge/across.py's `with_planted` gives are held
+to the same tables made from the scans themselves: the line added to each whole scan on the target, the scan
+searched, its separate peaks taken above the floor of the scan's own table, and those rows put in place of the
+slice's from the window's `lo` up to its `hi`. The two are to be the same rows, value for value, and the scans off
+the target the slice's own.
 """
 import json
 import os
@@ -45,6 +52,8 @@ PLACES = {"faint": 3000.0, "both": 7000.0, "off": 11000.0}
 J = 9.0
 NEAR_BY = 60  # channels from a line's place that a track is the line's
 SLIDE = 3000
+SAMPLES = "sha256:" + "7" * 64  # the name the ladder is planted for
+TRIED = 3  # planted lines whose tables are made a second time from the scans
 
 
 def cadence():
@@ -65,6 +74,45 @@ def cadence():
 def at(tracks, place):
     """The tracks within NEAR_BY channels of a place."""
     return [t for t in tracks if abs(t["channel"] - place) <= NEAR_BY]
+
+
+def from_scans(scans, heads, header, tables, g):
+    """The steady peaks tables the g-th planted line is judged by, made from the scans and not from the product's
+    planted_peaks: the line added to each whole scan on the target that holds a window of it."""
+    out = {}
+    for i in range(len(heads)):
+        rows = np.array(tables[f"peaks/{i}/steady"])
+        for w in tables["windows"]:
+            if int(w["group"]) != g or int(w["scan"]) != i:
+                continue
+            x = scans[i].copy()
+            inject.add(x, 0, heads[i], heads[0], tables["planted"][g - 1])
+            best, drift = reduce.searched(x)["steady"]
+            at = reduce.separate(best, header["peaks"]["held"][i]["steady"])[0]
+            at = at[(at >= int(w["lo"])) & (at < int(w["hi"]))]
+            put = np.zeros(len(at), dtype=reduce.PEAK)
+            put["channel"], put["value"], put["drift"] = at, best[at], drift[at]
+            rows = np.concatenate([rows[(rows["channel"] < int(w["lo"])) | (rows["channel"] >= int(w["hi"]))], put])
+            rows = rows[np.argsort(rows["channel"], kind="stable")]
+        out[f"peaks/{i}/steady"] = rows
+    return out
+
+
+def planted_held(scans, heads):
+    """Whether `with_planted` gives, for TRIED planted lines, the tables made from the scans, and how many rows were
+    set beside each other in the lines' windows."""
+    header, tables = packed.unpack(packed.pack(*reduce.reduce(scans, heads, {"samples": SAMPLES})))
+    scored = [g for g in range(1, len(tables["planted"]) + 1) if g not in header["planted"]["without_peaks"]]
+    same, rows = bool(scored), 0
+    for g in scored[::max(1, len(scored) // TRIED)][:TRIED]:
+        mine, theirs = across.with_planted(header, tables, g), from_scans(scans, heads, header, tables, g)
+        for i, h in enumerate(heads):
+            a, b = mine[f"peaks/{i}/steady"], theirs[f"peaks/{i}/steady"]
+            same = same and a.dtype == b.dtype and a.tobytes() == b.tobytes()
+            same = same and (h["on"] or a.tobytes() == np.array(tables[f"peaks/{i}/steady"]).tobytes())
+        rows += int((tables["planted_peaks/steady"]["group"] == g).sum())
+    none = [g for g in header["planted"]["without_peaks"] if across.with_planted(header, tables, g) is not None]
+    return same and rows > 0 and not none, {"lines": len(tables["planted"]), "scored": len(scored), "rows": rows}
 
 
 def main():
@@ -102,6 +150,8 @@ def main():
         "the floor is the one asked for": all(h["steady"] == reduce.PEAK_FLOOR["steady"]
                                               for h in header["peaks"]["held"]),
     }
+    held["a planted line's tables from the product are the ones made from the scans"], planted = planted_held(
+        scans, heads)
     passed = all(held.values())
     print(json.dumps({
         "passed": passed, "held": held, "J": J, "product": packed.name(data), "bytes": len(data),
@@ -110,7 +160,7 @@ def main():
         "empty": round(across.empty(header, [0, 2, 4]), 3),
         "candidates": {"real": len(across.candidates(real, J)), "swapped": len(across.candidates(swapped, J)),
                        "slid": len(across.candidates(slid, J))},
-        "tracks": len(real), "numpy": np.__version__, "python": sys.version.split()[0]}))
+        "planted": planted, "tracks": len(real), "numpy": np.__version__, "python": sys.version.split()[0]}))
     return 0 if passed else 1
 
 
