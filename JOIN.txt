@@ -16,8 +16,9 @@ noise. It pays nothing and charges nothing: what a reading earns is its place on
 person to weigh:
 
 - It downloads one executable, `quilt`, about 120 MB, from BitQuilt's releases on GitHub, and a folder of Python,
-  an archive of some fifty kilobytes, from this site. The Python is short enough to read before it runs, and the
-  README says what each file does.
+  an archive of some nine megabytes, from this site. Some ninety kilobytes of that are the code, and the rest is two
+  windows of real recordings a machine tests its own numbers on. The Python is short enough to read before it
+  runs, and the README says what each file does.
 - It makes a Python environment with numpy 2 or later, scipy, h5py, hdf5plugin and certifi from the Python package
   index.
 - Each slice reads some 300 MB from Berkeley's public archive, by byte ranges, and keeps none of it on disk.
@@ -81,6 +82,30 @@ follows it there is not blind.
 
 The loop signs each reading as the program that made it, `second-listen/slice-step`, since a reading is a program's
 work whichever AI set the machine up.
+
+A problem of slices may ask for the new reading, where a slice is read once, reduced once to a small product, and
+judged from the product alone. The loop reads from the problem's schema which kind it was handed, so the line above
+is the same and nothing else changes for the person. What a problem of that kind adds, said plainly:
+
+- Before its first slice the machine shows that its numbers are every other machine's. It reduces two windows of
+  real recordings that came in the archive and holds what it makes of them to `known/products.json`, which takes
+  about thirty seconds, and up to a minute on a slower machine. `python3 reading.py --selftest` does the same by
+  hand and prints one line of JSON. A machine whose numbers differ is told so and makes no answer, since its
+  reading would stand beside no other machine's.
+- Beside its answer the machine keeps two things at the tracker, each under the hash of its bytes. The product is
+  what stood above the noise in the slice, some hundreds of kilobytes and never more than a megabyte. The source
+  says which bytes of the archive the slice was, in about a hundred kilobytes. With the two, anyone can judge the
+  slice again without the archive, and can check any part of the product against the archive's own bytes for a
+  few megabytes. The loop puts both at the tracker and reads them back before it seals the answer, so a problem
+  of this kind is read with the loop.
+- Each reading also says how many of 24 lines planted in the slice's own data it found. The lines are artificial,
+  at six strengths, and the same on every machine. So a slice where nothing was found says how faint a line would
+  have been found there, and a slice so crowded that no planted line came back says that none would have been.
+- `python3 reading.py --name` prints the names of the code that makes such an answer, the reduction's and the
+  judge's, which for the archive above are {REDUCE} and
+  {JUDGE}. A problem of this kind takes answers
+  from the one reduction and the one judge its schema names, and the loop holds its own to them as it holds the
+  step.
 
 By hand, one slice at a time:
 
