@@ -116,6 +116,31 @@ machine, and whatever stops the loop, it first reveals what it still holds. With
 slice one other machine has read or sealed and no second has taken, and posts its reading to that slice without
 asking Quilt for one: it is how the maintainers' machine gives a volunteer's slice its pair and reads none first.
 
+## The new reading: reduce once, judge many
+
+The slice step reads 300 MB, searches it and judges it in one go, so a change to how hits are judged reads every
+slice again, and a reading on the record is a key's word for a few numbers. The new reading, built beside the step
+and not yet asked for by any published problem, splits the work and keeps what it read.
+
+- `reading.py` reads a slice once and keeps two things by the hash of their bytes, which the loop puts at the
+  tracker beside its answer: the product (`reduce/reduce.py`), every separate peak of every scan and everything the
+  judge reads, at most a megabyte, and the source (`read/source.py`), each of the 96 chunks of the archive the
+  slice was read from, with its offset, its length, its SHA-256 and the lengths of its 512 blocks.
+- `judge/judge.py` is a pure function of the product, so a new rule for judging is run over the products already
+  kept, a star in seconds, with no byte read again. `judge/equal_test.py` holds it to the step's events and counts
+  on the eleven real windows, five planted cadences and three whole real slices; where a slice is too full for its
+  product (slice 108, 530 hits), every hit it could not keep is one the step's own rules say is never an event.
+- `audit/audit.py` checks a reading against the archive's own bytes without reading the slice: it holds what the
+  judge reads together with nothing fetched, checks each event in full from about 12 MB of stamps, and draws
+  windows of 2,048 channels, about a megabyte each, from a salt the reading's maker could not foresee.
+- Each reading plants 24 lines in its slice's own scans (`reduce/inject.py`, the same on every machine) and says how
+  many came back, so a slice where nothing was found says how faint a line would have been found there.
+  `measure/README.md` gives what was measured, with its intervals, and what may and may not be said of it.
+- Before any answer a machine reduces two real windows and holds them to `known/products.json`, so a machine whose
+  numbers differ makes no answer. Two equal sums are taken the lower channel first: the step leaves their order to
+  numpy's sort, which orders them differently on arm64 and x86-64 machines (`known/README.md`). The check on every
+  push (`.github/workflows/check.yml`) runs all of this on Linux, macOS and Windows, arm64 and x86-64.
+
 ## The site
 
 `site/` is Second Listen's site: a page for a person, with the line they hand their agent, and the record as a
