@@ -14,16 +14,22 @@ own manifest allows.
 
 The schema names the one step whose answers the problem takes: the name `slice/run.py --step` gives the code in this
 tree, as the answer's `step`. The door holds an answer to the schema, so a reading made by other code is refused
-there. A better search changes the step, and the pattern written from that tree is the problem's next version, which
-asks for every slice again.
+there. A better search changes the step, and the pattern written from that tree with `--prev <problem>` is the
+problem's next version, which asks for every slice again. Without --reading or --prev the output is what it was,
+byte for byte.
 
-    python3 tools/pattern.py --reading <cadence> [<cadence> ...] [--first N] [--count N] > pattern.json
+    python3 tools/pattern.py --reading --prev <problem> <cadence> [<cadence> ...] [--first N] [--count N] > p.json
 
 writes the pattern of a problem whose slices are read the new way, by reading.py: read once, reduced once to a small
 product kept by its hash, and judged from the product. Its schema names the one reduction whose products the problem
 takes, as the answer's `reduce`, so a reading made by another reduction is refused at the door. READING_SCHEMA says
-why it names the one judge too, and the fast search's reduction and judge beside them. Without --reading the output
-is what it was, byte for byte.
+why it names the one judge too, and the fast search's reduction and judge beside them.
+
+Such a pattern is the next version of a problem already published, the one `--prev` names by its hash, and is refused
+without it: a star's first version is the slice step's, and every problem of the new reading follows one. A version
+keeps its problem's slug and is published from the key that owns the problem it follows, since a tracker takes a
+version only from that key. Without `prev` the same slug would be a second problem beside the first, and Quilt, handed
+the slug by a volunteer, would find two problems where it looks for one.
 """
 import json
 import os
@@ -67,15 +73,18 @@ SCHEMA = {
 READING_BRIEF = (
     "Slice {s.number} of the cadence {s.cadence}: the six scans the Green Bank Telescope took for Breakthrough Listen "
     "on {s.date}, three on the star {s.target} and three on other stars, each cut to the same run of fine channels, "
-    "from {s.top} down to {s.bottom} MHz. In a clone of Second Listen's repository, run python3 reading.py "
-    "{s.cadence} {s.number}, which first shows that this machine's numbers are every other machine's, then reads only "
-    "this slice from the archive, some 300 MB, reduces it to a product of at most a megabyte and judges the product, "
-    "and hand back the one line of JSON it prints, as it was printed. The answer names the slice by the hash of its "
-    "samples, the bytes of the archive it was read from by its source, and what was found in it by its product. It "
-    "names the reduction that made the product, which is the one reduction this problem takes products from, and the "
-    "judge that read it. Beside them it names the fast search's own product, of lines drifting faster than the three "
-    "searches reach, and its reduction and judge. Each slice is read on two machines of unrelated keys, and both "
-    "readings are kept."
+    "from {s.top} down to {s.bottom} MHz. A slice of this problem is read with Second Listen's loop: in a clone of its "
+    "repository, python3 slice/work.py, handed the path to quilt and this problem's slug, takes the slice and runs "
+    "reading.py {s.cadence} {s.number}, which first shows that this machine's numbers are every other machine's, then "
+    "reads only this slice from the archive, some 300 MB, reduces it to a product of at most a megabyte and judges the "
+    "product. "
+    "The loop then puts the product, the slice's source and its fast product at the tracker, each under the hash of "
+    "its bytes, reads them back, and hands the answer back sealed. An answer handed back by hand puts none of the "
+    "three, so it names bytes nobody can read. The answer names the slice by the hash of its samples, the bytes of "
+    "the archive it was read from by its source, and what was found in it by its product. It names the reduction "
+    "that made the product, which is the one reduction this problem takes products from, and the judge that read it. "
+    "Beside them it names the fast search's own product, of lines drifting faster than the three searches reach, and "
+    "its reduction and judge. Each slice is read on two machines of unrelated keys, and both readings are kept."
 )
 # The schema of a reading made by reading.py. A name is `sha256:` and sixty-four hex characters, 71 in all.
 #
@@ -178,6 +187,12 @@ def date(mjd):
     return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
 
 
+def is_hash(v):
+    """Whether `v` names a problem: sha256: and 64 lowercase hex characters."""
+    return (isinstance(v, str) and len(v) == 71 and v.startswith("sha256:")
+            and all(ch in "0123456789abcdef" for ch in v[7:]))
+
+
 def reading_schema(names=None):
     """The schema of a reading with the four names filled in: the ones handed in, {"reduce": ..., "judge": ...,
     "fast_reduce": ..., "fast_judge": ...}, or the names of the code in this tree, which loads the reductions and
@@ -198,7 +213,14 @@ def reading_schema(names=None):
 def main(args):
     first = int(args[args.index("--first") + 1]) if "--first" in args else 0
     count = int(args[args.index("--count") + 1]) if "--count" in args else None
-    names = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--first", "--count"))]
+    prev = args[args.index("--prev") + 1] if "--prev" in args else None
+    if "--reading" in args and not is_hash(prev):
+        raise SystemExit("--reading writes a problem's next version: --prev names the version it follows, as "
+                         "sha256: and 64 lowercase hex characters, so that the slug stays one line of versions")
+    if prev is not None and not is_hash(prev):
+        raise SystemExit("--prev names a problem by its hash, sha256: and 64 lowercase hex characters")
+    valued = ("--first", "--count", "--prev")
+    names = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in valued)]
     m = fetch.load_manifest()
     rows = []
     for name in names:
@@ -207,7 +229,8 @@ def main(args):
         last = nchans // fetch.FINE
         for k in range(first, min(last, first + count) if count else last):
             rows.append({"cadence": name, "number": k, "target": c["target"], "date": date(c["scans"][0]["mjd"]),
-                         "top": f"{fch1 + foff * k * fetch.FINE:.2f}", "bottom": f"{fch1 + foff * ((k + 1) * fetch.FINE - 1):.2f}"})
+                         "top": f"{fch1 + foff * k * fetch.FINE:.2f}",
+                         "bottom": f"{fch1 + foff * ((k + 1) * fetch.FINE - 1):.2f}"})
     one = m["cadences"][names[0]]
     label = (f"{one['target'].replace('HIP', 'HIP ')}, recorded {date(one['scans'][0]['mjd'])}" if len(names) == 1
              else f"{len(names)} cadences")
@@ -218,16 +241,20 @@ def main(args):
         brief, schema = BRIEF, json.loads(json.dumps(SCHEMA))
         schema["properties"]["step"]["enum"] = [run.step()]
         agree = ["samples", "events", "frequencies_mhz", "drifts_hz_s", "kinds"]
-    return {
+    pattern = {
         "title": f"Second Listen: {label}, searched again slice by slice",
-        "done_when": "Every slice here has been searched on two machines of unrelated keys, and both readings of each are kept on the record.",
+        "done_when": "Every slice here has been searched on two machines of unrelated keys, and both readings of each "
+                     "are kept on the record.",
         "slug": f"second-listen-{names[0]}" if len(names) == 1 else "second-listen",
         "topics": ["seti", "second-listen", "breakthrough-listen", "radio", "green-bank"],
         "settings": {"challenge_window_h": 48, "lease_h": 2, "endgame_at": 1, "budget": len(rows), "patch_max": 0},
         "data": {"slices": rows, "cadences": [{"name": name, **m["cadences"][name]} for name in names]},
-        "pieces": {"slice/*": {"count": len(rows), "verifier": "record:2", "requires": ["shell"], "data": {"s": "slices"},
-                               "brief": brief, "schema": schema, "agree": agree}},
+        "pieces": {"slice/*": {"count": len(rows), "verifier": "record:2", "requires": ["shell"],
+                               "data": {"s": "slices"}, "brief": brief, "schema": schema, "agree": agree}},
     }
+    if prev:
+        pattern["prev"] = prev
+    return pattern
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# How faint a line the slice step finds, as measured on 19 December 2026
+# How faint a line the slice step finds, as measured on 19 and 20 December 2026
 
 Lines are planted in a slice's own scans by `reduce/inject.py`: 24 a slice, six strengths (6, 8, 10, 14, 20, 40) by
 four drifts (0.05, 0.2, 0.45 and 1.5 Hz/s). A strength is a line in one channel summed over a scan, in units of the
@@ -19,9 +19,10 @@ The checks' noise had ten rounds of planted lines, each window sixteen, slice 18
 | Real slice 186 | 0.45 Hz/s | 0/3 (0.00-0.71) | 0/3 (0.00-0.71) | 3/3 (0.29-1.00) | 3/3 (0.29-1.00) |
 | Eleven real windows | up to 0.2 Hz/s | 0/43 (0.00-0.08) | 7/43 (0.07-0.31) | 10/43 (0.12-0.39) | 12/44 (0.15-0.43) |
 
-At 1.5 Hz/s nothing is recovered at any strength in any data: the steady search stops at about 0.57 Hz/s. Strengths
-6 and 8 are never recovered. In the eight windows densest with interference, 1 line of 384 is recovered, strength 40
-among them: there a slice's "nothing found" says nothing of the sky.
+At 1.5 Hz/s nothing is recovered at any strength in any data: the steady search stops at about 0.58 Hz/s. The new
+reading's fast search reaches 1.5 Hz/s, and "What may be said" below gives how strong a line it needs there.
+Strengths 6 and 8 are never recovered. In the eight windows densest with interference, 1 line of 384 is recovered,
+strength 40 among them: there a slice's "nothing found" says nothing of the sky.
 
 The checks' noise is an 8.4 GHz recording of Voyager 1 with the spacecraft taken out, not this receiver's band. A
 strength is good to about 1% in quiet data and to about 12% in the interference windows, where the noise beside a
@@ -29,8 +30,9 @@ line is not flat.
 
 ## What a strength stands for
 
-`python3 measure/limits.py` gives watts only where a real slice shows more than half the lines of a strength
-recovered. Strength 14, drifts up to 0.2 Hz/s, which every quiet slice measured shows, is a transmitter of 8.0e11
+`python3 measure/limits.py` gives watts only where, in a real slice, the low end of the exact 95% interval of the
+share recovered is above one half. Strength 14, drifts up to 0.2 Hz/s, is shown so in 8 of the 10 quiet slices
+measured (168 to 176 and 186); 171 and 174, at 5 of 6, get no watts for it. It stands for a transmitter of 8.0e11
 W radiating equally every way at HIP 17147 (26.09 pc, Gaia's parallax), with the telescope's sensitivity taken as a
 nominal 10 Jy. That is a floor for an ideal line: a real one needs 1.1 to 1.25 times as much for the channel's
 response alone, and more for a line wider than a channel, one that scintillates, or a pointing a little off. The
@@ -41,7 +43,7 @@ formula, with Price et al. 2020's own values, gives 0.972 of the 2.1e12 W they p
 
 Each reading of the new kind (`reading.py`) judges its own 24 planted lines through the whole judge, and keeps how
 many came back. On the three real slices read on 19 December 2026, with the reduction merged that night
-(`python3 judge/equal_test.py --slice ...`):
+(`python3 judge/equal_test.py --slice ...`; the run's output was not kept):
 
 | Slice | Hits | Events | Planted lines found | Crowded |
 | --- | --- | --- | --- | --- |
@@ -50,18 +52,20 @@ many came back. On the three real slices read on 19 December 2026, with the redu
 | 108 | 530 | 0 | 2 of 24 | 130 places, every one marked as never an event |
 
 Since then the product keeps each search's sums exactly as the search makes them, the blinking search's at 64 bits,
-and slice 108's product holds fewer windows: 235 places are crowded, every one marked as never an event, none is
-unjudged, and its events are still the live step's.
+and slice 108's product holds fewer windows. A run of `judge/equal_test.py` on 20 December 2026, whose output was not
+kept, found 235 places crowded, every one marked as never an event, none unjudged, and its events still the live
+step's.
 
 ## Summing a line across the three scans
 
 `judge/across.py` sums a line's track over the three scans on the target from the product's peaks alone, and
-`measure/across.py` scores it on the same planted lines. Its first run, on two quiet slices with six lines a strength,
-put half recovery at strength 8.0 against 12.7 for the live rule. The interval of that ratio is about 0.8 to 2.6, the
-rule was chosen after its background was seen, and at that height it passes candidates the live rule does not. Over
-the three slices together, with slice 108 at the depth its product keeps, no height gives a usable background. The
-gain is not resolved. What would resolve it is in `measure/across.py`: a rule and a height fixed beforehand, on
-slices other than the ones scored, and at least 30 lines a strength.
+`measure/across.py` scores it on the same planted lines. Its first run, on two quiet slices (168 and 186) with six
+lines a strength, at the height 8.0 put half recovery at strength 7.3 against 12.7 for the live rule, a ratio of 1.73
+with an interval of about 0.9 to 2.6 (`measure/across.json`, `uncut.whole`). The rule was chosen after its background
+was seen, and at that height it passes candidates the live rule does not. Over the three slices together, with
+slice 108 at the depth its product keeps, no height gives a usable background. The gain is not resolved. What would
+resolve it is in `measure/across.py`: a rule and a height fixed beforehand, on slices other than the ones scored, and
+at least 30 lines a strength.
 
 ## The rule tested on slices it was not chosen on
 
@@ -75,7 +79,10 @@ December 2026, before any of the eight slices was judged by it.
 
 `python3 measure/across.py --rule measure/across-rule.json <folder>` scores it from the products alone, made by
 `python3 reduce/reduce.py <slice.npz> <folder>/product-<n>.bin`, and wrote `measure/across-169-176.json` on 20
-December 2026, with the rule file's hash and each product's name. With 24 lines a strength:
+December 2026, with the rule file's hash and each product's name. The reduction has changed since: its name covers
+`reading.py`, which the fast search changed, so making these products again today gives other names. The tables the
+cross-scan judge reads come from code that has not changed since, so the judged counts would be the same; this was
+not run again. With 24 lines a strength:
 
 | Strength | 6 | 8 | 10 | 14 | 20 | 40 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -108,9 +115,12 @@ Strength 6 was never recovered. Slice by slice, strength 14 up to 0.2 Hz/s ran f
 
 In nine quiet real slices of 1400 to 1427 MHz the live step recovers 52 of 54 planted lines of strength 14 drifting
 up to 0.2 Hz/s (87 to 100% at 95%), 9 of 54 of strength 10, and none of strength 8; at 0.45 Hz/s it needs strength
-20 (26 of 27). Nothing drifting faster than about 0.57 Hz/s is searched. In bands full
-of interference it recovers almost nothing, and a reading there is no limit. For HIP 17147, strength 14 stands for
-about 8e11 W under a nominal 10 Jy, as a floor for an ideal line.
+20 (26 of 27). Nothing drifting faster than about 0.58 Hz/s is searched by the live step. The new reading's fast
+search reaches about 4.6 Hz/s, but needs a strong line: at 1.5 Hz/s, in noise, half of such lines come back in one
+scan at strength 23.7, and the cadence test kept 30 of 30 at 35.5, 1.5 times that (`reduce/FAST-DESIGN.md`,
+`harness/fast-prototype/cadence-1.5.json`). In bands full of interference the live step recovers almost nothing,
+and a reading there is no limit. For HIP 17147, strength 14 stands for about 8e11 W under a nominal 10 Jy, as a floor
+for an ideal line.
 
 ## What must not be said
 
@@ -118,6 +128,9 @@ about 8e11 W under a nominal 10 Jy, as a floor for an ideal line.
 - That a transmitter of a given power at HIP 17147 would have been found: the watts are a floor for an ideal, steady,
   on-axis line under an uncalibrated sensitivity, in one slice.
 - That the search covers the drift rates the published searches cover.
+- That the fast search finds lines as faint as the steady search does, or that it sets a limit in real data: at
+  1.5 Hz/s half of such lines come back in noise at strength 23.7, the cadence test was run only at 35.5, 1.5 times
+  that, and it was never measured across a range of real L-band interference.
 - That summing across the scans finds fainter lines: the rule fixed beforehand found more planted lines, and also 6
   candidates with the labels swapped, so by its own criterion no gain is shown.
 - That the step recovers all lines of strength 14 in real data: it is 52 of 54 in nine quiet slices, and 12 of 44 at

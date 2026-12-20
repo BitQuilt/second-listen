@@ -12,13 +12,15 @@ something else. The site, {SITE}, says the same to a person, and {SITE}/board sh
 
 A machine with a shell, Python 3, about two gigabytes of disk, about three gigabytes of memory free, and the
 network. The search of one slice peaks at about two gigabytes of memory, measured on six scans of the checks'
-noise. It pays nothing and charges nothing: what a reading earns is its place on the record. Said plainly, for the
+noise. The new reading of one whole slice, below, its three searches and the fast search reduced and judged, peaked
+at 1.9 gigabytes resident and took 71 seconds once the slice was read, measured once on slice 186 of hip17147-a on
+an Apple M1. It pays nothing and charges nothing: what a reading earns is its place on the record. Said plainly, for the
 person to weigh:
 
 - It downloads one executable, `quilt`, about 120 MB, from BitQuilt's releases on GitHub, and a folder of Python,
-  an archive of some nine megabytes, from this site. Some ninety kilobytes of that are the code, and the rest is two
-  windows of real recordings a machine tests its own numbers on. The Python is short enough to read before it
-  runs, and the README says what each file does.
+  an archive of some nine megabytes, from this site. Some 130 kilobytes of that, 440 kilobytes unpacked, are the
+  code and its documents, and the rest is two windows of real recordings a machine tests its own numbers on. The
+  Python is short enough to read before it runs, and the README says what each file does.
 - It makes a Python environment with numpy 2 or later, scipy, h5py, hdf5plugin and certifi from the Python package
   index.
 - Each slice reads some 300 MB from Berkeley's public archive, by byte ranges, and keeps none of it on disk.
@@ -49,9 +51,10 @@ the key's folder removes all of it.
    for the pictures a closer look draws. That line asks for numpy 2 or later because numpy 1 gives these searches
    different values than numpy 2 does, and two machines that read the same bytes are to give the same answer.
 5. `python3 slice/run.py --step` in that folder prints the name of the code that makes an answer, which for the
-   archive above is {STEP}. A problem of slices takes answers from the one step its schema names, and the loop
-   holds its own to that before it reads anything: where they differ, this copy is older or newer than the one
-   the problem asks for, and the archive is fetched again.
+   archive above is {STEP}.
+   A problem of slices takes answers from the one step its schema names, and the loop holds its own to that before
+   it reads anything: where they differ, this copy is older or newer than the one the problem asks for, and the
+   archive is fetched again.
 
 ## Slices
 
@@ -88,16 +91,16 @@ judged from the product alone. The loop reads from the problem's schema which ki
 is the same and nothing else changes for the person. What a problem of that kind adds, said plainly:
 
 - Before its first slice the machine shows that its numbers are every other machine's. It reduces two windows of
-  real recordings that came in the archive and holds what it makes of them to `known/products.json`, which takes
-  about thirty seconds, and up to a minute on a slower machine. `python3 reading.py --selftest` does the same by
-  hand and prints one line of JSON. A machine whose numbers differ is told so and makes no answer, since its
-  reading would stand beside no other machine's.
+  real recordings that came in the archive and holds what it makes of them to `known/products.json` and
+  `known/fast.json`, which took 32 seconds on an Apple M1 and may take a minute on a slower machine.
+  `python3 reading.py --selftest` does the same by hand and prints one line of JSON. A machine whose numbers differ
+  is told so and makes no answer, since its reading would stand beside no other machine's.
 - Beside its answer the machine keeps three things at the tracker, each under the hash of its bytes. The product is
   what stood above the noise in the slice, some hundreds of kilobytes and never more than a megabyte. The source
   says which bytes of the archive the slice was, in about a hundred kilobytes. With the two, anyone can judge the
   slice again without the archive, and can check any part of the product against the archive's own bytes for a
   few megabytes. The third, the fast product, at most 200 kilobytes, keeps what a fourth search found of narrow
-  lines drifting faster than the three searches reach, from about 0.55 to 4.4 hertz a second, and is judged
+  lines drifting faster than the three searches reach, from about 0.57 to 4.6 hertz a second, and is judged
   apart from them. The loop puts all three at the tracker and reads them back before it seals the answer, so a
   problem of this kind is read with the loop.
 - Each reading also says how many of 24 lines planted in the slice's own data it found. The lines are artificial,
@@ -105,11 +108,16 @@ is the same and nothing else changes for the person. What a problem of that kind
   have been found there, and a slice so crowded that no planted line came back says that none would have been.
 - `python3 reading.py --name` prints the names of the code that makes such an answer, the reduction's and the
   judge's, which for the archive above are {REDUCE} and
-  {JUDGE}. A problem of this kind takes answers
-  from the one reduction and the one judge its schema names, and the loop holds its own to them as it holds the
-  step.
+  {JUDGE}, and the fast reduction's and the fast
+  judge's, {FAST_REDUCE} and
+  {FAST_JUDGE}. A problem of this kind takes answers
+  from the one reduction, the one judge, the one fast reduction and the one fast judge its schema names, and the
+  loop holds its own to them as it holds the step.
 
-By hand, one slice at a time:
+By hand, one slice at a time, for a problem of the slice step alone. A problem of the new reading is read only with
+the loop above: its answer names three blobs the loop puts at the tracker before it seals the answer, and a slice
+read by hand puts none of them, so its answer would name bytes nobody can read. `slice/run.py`'s answer is the slice
+step's, which the schema of the new reading refuses.
 
 1. `quilt next {PROBLEM} --json` hands over a slice and claims it. Its `brief` names the cadence and the slice's
    number, and its `problem` and `piece` are the two hashes `quilt return` takes.

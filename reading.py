@@ -47,10 +47,12 @@ The answer's fields, each a string, a whole number or a list, but for the lists 
                       it knows
 What else the judge says, each event's strength and each planted line's own fate, is left to the product.
 
-Beside the three searches, the fast search (reduce/fast.py) looks for narrow lines drifting from about 0.55 to 4.4
-Hz/s either way, faster than the three reach. reduce/fast_reduce.py keeps its sums in a third blob, the fast product,
-at most 200,000 bytes, and judge/fast_judge.py judges it alone, so the three's product, its answer and `events` are
-what they would be without it. The answer gains, each a string, a whole number or a list:
+Beside the three searches, the fast search (reduce/fast.py) looks for narrow lines drifting from about 0.57 to 4.6
+Hz/s either way, faster than the three reach: the steady search stops at about 0.58 Hz/s. The fast search reaches
+3.625 to 29 channels a time sample, so its reach in hertz a second is a recording's own: these L-band recordings'
+channels are 2.8355 Hz wide and their time samples 17.986 s long. reduce/fast_reduce.py keeps its sums in a third
+blob, the fast product, at most 200,000 bytes, and judge/fast_judge.py judges it alone, so the three's product, its
+answer and `events` are what they would be without it. The answer gains, each a string, a whole number or a list:
     fast_reduce, fast_judge   the names of the code that made the fast answer. The fast reduction's covers this
                       file, read/source.py and slice/fetch.py, as the reduction's does
     fast_product      the name of the fast product blob, kept beside the product and the source
@@ -59,8 +61,8 @@ what they would be without it. The answer gains, each a string, a whole number o
                       middle of its level's channel in the first scan on the target, to a hertz, and its drift to a
                       hundredth of a hertz a second
     fast_also         for each fast event, the kinds of the three searches' events within ALSO channels of it, in the
-                      order steady, curved, blinking, joined by commas, or "": a strong line just under 0.57 Hz/s is
-                      found by both
+                      order steady, curved, blinking, joined by commas, or "": a strong line near 0.57 Hz/s, where
+                      the two reaches meet, is found by both
     fast_hits, fast_off_target, fast_not_again, fast_unjudged
                       the fast judge's counts of the slice's own fast hits
     fast_planted_found
@@ -239,14 +241,22 @@ def fast_said(fast, judged, head):
 def made(scans, heads, samples):
     """A slice's packed product and its fast product, and what the two judges say of those bytes, as (product, fast
     product, the fields of the answer): Refused where a judge refuses them or the fast product cannot be made."""
+    import numpy as np
+
     code = loaded()
-    data = code["reduce"].product(scans, heads, samples)
+    # Each scan is whitened once, by the steady search's whiten, which the three searches and the fast search share:
+    # the same z is handed to both reductions, so each makes the bytes it would make whitening the scan itself.
+    xs = [np.asarray(x, dtype=np.float32) for x in scans]
+    z = [code["reduce"].steady.whiten(x) for x in xs]
+    found = [code["reduce"].searched(x, zi) for x, zi in zip(xs, z)]
+    data = code["reduce"].product(scans, heads, samples, found)
+    del found
     try:
         judged = code["judge"].judge(*code["packed"].unpack(data), size=len(data))
     except ValueError as e:  # the judge's Refused, and bytes packed.unpack refuses
         raise Refused(f"the judge gives no answer for this product: {e}")
     try:
-        fast = code["fast_reduce"].fast_product(scans, heads, samples, code["packed"].name(data))
+        fast = code["fast_reduce"].fast_product(scans, heads, samples, code["packed"].name(data), z)
     except ValueError as e:
         raise Refused(f"the fast search makes no fast product of this slice: {e}")
     try:

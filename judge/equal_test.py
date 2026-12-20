@@ -61,7 +61,7 @@ import reduce  # noqa: E402
 import still_test  # noqa: E402
 import wide_test  # noqa: E402
 
-COPIED = ("same_whitening", "plain", "wide", "searched", "best_of", "seen", "narrow", "fresh", "burst")
+COPIED = ("same_whitening", "plain", "wide", "best_of", "seen", "narrow", "fresh", "burst")
 SHARED = ("FAINT", "SEEN", "STILL", "NEAR", "WIDE", "WIDER")  # the numbers the reduction marks a hit with
 THREE = ("still", "wide", "off_target_too")  # what a crowded place is one of
 LIVE_COUNTS = ("hits", "still", "wide", "off_target_too", "not_again")
@@ -88,6 +88,14 @@ def peaks_in_one_order():
     if same:
         cadence.peaks = reduce.peaks
     return same
+
+
+def searched_but_for_z():
+    """Whether the reduction's `searched` is the live step's but for taking the whitened scan where the caller made
+    it already: reading.py whitens each scan once and hands the same `z` to the fast search."""
+    live = code_of(cadence.searched).replace("def searched(x):", "def searched(x, z=None):").replace(
+        "z = steady.whiten(x)", "z = steady.whiten(x) if z is None else z")
+    return code_of(reduce.searched) == live
 
 
 def samples_of(scans):
@@ -173,6 +181,7 @@ def main(argv):
     paths = [argv[i + 1] for i, a in enumerate(argv) if a == "--slice"]
     unlike = [f for f in COPIED if inspect.getsource(getattr(reduce, f)) != inspect.getsource(getattr(cadence, f))]
     unlike += [] if peaks_in_one_order() else ["peaks"]
+    unlike += [] if searched_but_for_z() else ["searched"]
     differences = [{"case": "the copied functions", "unlike": unlike}] if unlike else []
     unlike = [k for k in SHARED if not getattr(reduce, k) == getattr(cadence, k) == getattr(judge, k)]
     if unlike:

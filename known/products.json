@@ -1,7 +1,7 @@
 {
  "what": "What every machine makes of two windows of real recordings in checks/real: the name and size of each packed product and the answer the judge gives, which reading.py's self test holds a machine to before it makes an answer.",
- "reduce": "sha256:d05b458ea8f7c5cd8470ed82a307987af72f39afcda5b3953cfb5d447e0a1a40",
- "judge": "sha256:57c512fe5f60ad4fc22639820490f571a99e02c1516752bfa586831268bc9f4d",
+ "reduce": "sha256:3fd9e0123f1e22bc429892e4d110236a58cd0b30608da58986723407788a2dfa",
+ "judge": "sha256:65e864e6eaf7ca95e97730e89393017b76efb5f343a7ed3ebfe641e10c2fff54",
  "written_with": {
   "python": "3.11.2",
   "numpy": "2.4.6",
@@ -13,7 +13,7 @@
   {
    "file": "hip17147-a-186-473752.h5",
    "samples": "sha256:370c129c6675a3ab323346fd8374e143e83db673f1e25c1652d7dddf52611cf1",
-   "product": "sha256:5af81eb363986fa9800c26dc487bc01f72df5bf463669a5022b1de0e2cc4fca7",
+   "product": "sha256:540a54407b4c635ff117eb12e2fbba6982e2e6574bdf77677ecf3ece94a39a66",
    "bytes": 34591,
    "answer": {
     "events": 1,
@@ -54,7 +54,7 @@
   {
    "file": "hip17147-a-108-497664.h5",
    "samples": "sha256:9b07f79c25e12dc27ec222891532dba5fdec950c563413bb0242bbbd5aa7a349",
-   "product": "sha256:fc153b17b8d7ad60cf338198587404ee248b11438efcbe375e66e8e3bdb2cc1e",
+   "product": "sha256:c197e482ca372cd852e496840d8a72fb8a7f86b1f4631f143a33b026af1a5720",
    "bytes": 881132,
    "answer": {
     "events": 0,

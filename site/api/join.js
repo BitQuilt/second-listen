@@ -4,10 +4,10 @@
  *
  * `tools/site.py` copies JOIN.txt beside this as `join.template.txt` and writes `data/step.json`. The words in braces
  * there are filled here: the site, the tracker, where the executable and the archive are, the step the record takes
- * answers from, the reduction and the judge a problem of the new reading takes them from, as the build named them,
- * each star open for reading with how many slices still want a reading, the problem a new machine
- * reads first, and the problems of closer looks and of better searches where there are any. Where the tracker does
- * not answer, the page says so and still gives the way in.
+ * answers from, the reduction, the judge, the fast reduction and the fast judge a problem of the new reading takes
+ * them from, as the build named them in `data/step.json`, each star open for reading with how many slices still want
+ * a reading, the problem a new machine reads first, and the problems of closer looks and of better searches where
+ * there are any. Where the tracker does not answer, the page says so and still gives the way in.
  *
  * The site's address is the one the request came to, so the page is right under any name the site is served at.
  */
@@ -53,6 +53,8 @@ export function filled(template, cfg, site, step, open, names = {}) {
   const words = {
     REDUCE: names.reduce || unsaid,
     JUDGE: names.judge || unsaid,
+    FAST_REDUCE: names.fast_reduce || unsaid,
+    FAST_JUDGE: names.fast_judge || unsaid,
     SITE: site,
     TRACKER: cfg.tracker,
     RELEASES: cfg.releases,
@@ -64,7 +66,7 @@ export function filled(template, cfg, site, step, open, names = {}) {
     LOOKS: open.looks,
     SEARCHES: open.searches,
   };
-  return template.replace(/\{([A-Z]+)\}/g, (all, name) => (name in words ? words[name] : all));
+  return template.replace(/\{([A-Z_]+)\}/g, (all, name) => (name in words ? words[name] : all));
 }
 
 export default async function handler(req, res) {

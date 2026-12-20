@@ -16,7 +16,8 @@ middle of its level's channel, start = c - c % k, plus k - 1 halves, and is carr
     not_again       where, in a later scan on the target in order, the highest fast sum in the window is not above
                     STRONG, or the drift at its first channel is more than AGREE x k sixteenths from the hit's
     event           otherwise, with its strength in the first scan and in each later one
-    unjudged        a hit that could be an event and kept nothing to judge it by, in a slice too full for FAST_LIMIT
+    unjudged        a hit that could be an event and kept nothing to judge it by, in a slice too full for FAST_LIMIT,
+                    and each hit past the fast search's MOST, which the header's `beyond` counts and no row holds
 
 A window is the steady judge's: NEAR fine channels and a SHARE of the drift times the time samples either side of
 where the drift carries the hit, each product of floats one Python operation at a time. A fast hit drifts at least
@@ -25,14 +26,15 @@ reads a hit of the three.
 
 What the judge refuses, raising Refused with a sentence and giving no answer: a fast product of more than FAST_LIMIT
 bytes where the caller says its size; a header whose search, windows or floor are not this judge's; heads that are not
-exactly fch1, foff, tsamp and tstart as 64-bit floats and on as true or false; a sum that is not a number; a table
+exactly fch1, foff, tsamp and tstart as 64-bit floats and on as true or false; a whitened value that is not a finite
+number, which the header's `not_numbers` counts; a `beyond` that is not a whole number of 0 or more; a table
 missing, of another type, or with a row outside the slice or out of order; and a hit whose judging reads a channel the
 fast product does not speak for.
 
 The answer:
     events    each fast event: its channel, frequency_mhz the middle of its level's channel in the first scan on the
               target to a hertz, drift_hz_s to a hundredth, level, and strength, lowest frequency first
-    counts    hits, off_target_too, not_again and unjudged, of the slice's own hits
+    counts    hits, off_target_too, not_again and unjudged, of the slice's own hits, those past MOST among them
     planted   each planted line's fate: faint where no fast hit stands within the product's near of it in the first
               scan on the target, else an event where any of its hits is one, else unjudged where any of its hits
               is, else what became of the first, its strongest
@@ -153,7 +155,9 @@ def refused(header, tables, size=None):
     if header.get("judged_with") != JUDGED_WITH or header.get("floor") != FAINT:
         return "the fast product's windows were cut or kept with other values than this judge's"
     if header.get("not_numbers") != 0:
-        return f"{header.get('not_numbers')} of the slice's fast sums are not numbers"
+        return f"{header.get('not_numbers')} of the slice's whitened values are not finite numbers"
+    if type(header.get("beyond")) is not int or header["beyond"] < 0:
+        return f"the fast product says {header.get('beyond')!r} hits are beyond its rows, and that is a whole number"
     heads = header.get("heads")
     if not isinstance(heads, list) or not heads or not all(
             isinstance(h, dict) and sorted(h) == sorted(HEAD) and type(h["on"]) is bool
@@ -237,7 +241,8 @@ def fast_judge(header, tables, size=None):
             raise Refused(f"the fast hit at channel {int(row['channel'])} of group {g} is judged by reading "
                           f"{e}, which the fast product does not hold")
 
-    counts = {"hits": 0, "off_target_too": 0, "not_again": 0, "unjudged": 0}
+    beyond = header["beyond"]  # the slice's hits past MOST: each a hit with nothing kept to judge it by
+    counts = {"hits": beyond, "off_target_too": 0, "not_again": 0, "unjudged": beyond}
     events = []
     for row in hits[hits["group"] == 0]:
         counts["hits"] += 1

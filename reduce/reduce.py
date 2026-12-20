@@ -18,9 +18,11 @@ a reading. So the reduction's name covers every file but the judge whose change 
 the reduction and its ladder and searches, and beside them reading.py, which makes the reading's fields of what the
 judge says, read/source.py, which reads the slice's bytes, makes its samples and its heads and packs its source, and
 slice/fetch.py, whose reading of a recording read/source.py uses. These three are in the reduction's name and not in
-a third name, so that a reading carries the fields it carried, and a reading made by other code than these files is
-refused at the door as one made by another reduction. The judge's name stays the hash of judge/judge.py alone, so
-that a later judge is a change to one file, run over the products already kept.
+a third name, so that a reading carries the fields it carried. A name is a string in the answer, and anyone can copy
+it: the names tell honest copies of different code apart, so that two readings made by different code are not set
+beside each other as the same work, and they do not prove which code ran. That a product is what this code makes of
+the slice is held by reading the slice again, or in part by audit/audit.py. The judge's name stays the hash of
+judge/judge.py alone, so that a later judge is a change to one file, run over the products already kept.
 
 One slice, one product. The product keeps of the heads exactly what the judge reads, fch1, foff, tsamp and tstart
 as 64-bit floats and on as true or false, and of what the caller says of the slice exactly its samples hash, which
@@ -260,10 +262,12 @@ def wide(z):
     return (best / np.float32(np.sqrt(SHORT))).astype(np.float32)
 
 
-def searched(x):
+def searched(x, z=None):
     """A scan searched by the three searches: for each, its best sum at each channel in units of its noise, and for
-    steady the drift that gave it; and beside them the scan's plain sums with no drift and its wide ones."""
-    z = steady.whiten(x)
+    steady the drift that gave it; and beside them the scan's plain sums with no drift and its wide ones. `z` is the
+    scan as steady.whiten makes it, where the caller has made it already: reading.py whitens each scan once and hands
+    the same `z` to the fast search."""
+    z = steady.whiten(x) if z is None else z
     best, drift = steady.search(z)
     n = len(best)
     c = curved.search(z if SHARED["curved"] else curved.whiten(x))

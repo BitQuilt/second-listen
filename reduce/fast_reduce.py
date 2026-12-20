@@ -6,10 +6,11 @@
     fast_product(scans, heads, samples, product, z=None) -> the packed fast product of a slice as read
     fast_reduce(scans, heads, meta, product, z=None) -> (header, tables), to hand to reduce/packed.py
 
-reduce/fast.py finds narrow lines drifting faster than the three searches reach, from about 0.55 to 4.4 Hz/s. Its
-sums are kept here as reduce/reduce.py keeps the three's, in a blob of their own of at most FAST_LIMIT bytes, so the
-three searches' product, its name and what the judge says of it are not moved by it. judge/fast_judge.py is a pure
-function of the fast product, and judge/fast_equal_test.py holds it to the same rules run over the whole sums.
+reduce/fast.py finds narrow lines drifting faster than the three searches reach, from about 0.57 to 4.6 Hz/s in
+these L-band recordings. Its sums are kept here as reduce/reduce.py keeps the three's, in a blob of their own of at
+most FAST_LIMIT bytes, so the three searches' product and what the judge says of it are not moved by it. The
+product's name is: the reduction's name covers reading.py, which makes the fast fields. judge/fast_judge.py is a
+pure function of the fast product, and judge/fast_equal_test.py holds it to the same rules run over the whole sums.
 
 The name. It covers the files whose change can change a fast product or a fast field of a reading: the packing, the
 fast search and this file, the ladder, the steady search whose whitening the fast search reads, and, as the
@@ -23,6 +24,8 @@ What a fast product holds, its header and its tables, each little-endian with no
         cut. No judge reads these today: they are for the ones to come.
     fast_hits           The hits of the first scan on the target, `peaks(best, THRESHOLD, KEEP_APART, MOST)` in its
         order, the slice's own as group 0 and each planted line's as its group, with the level and the drift at each.
+        Every channel above THRESHOLD is asked; where the slice holds more than MOST hits, the header's `beyond`
+        counts the rest, which have no row, and the judge counts each as a hit and unjudged.
         `could` is 0 where a scan off the target holds a fast sum above FAINT in the window the hit's drift carries it
         to there: the judge's first rule, and final, so such a hit keeps nothing. `kept` says whether the product
         holds what the judge reads about a hit that could be an event.
@@ -45,6 +48,10 @@ Hits keep their windows in this order: the slice's before the planted lines', th
 FAST_LIMIT is reached, as reduce/reduce.py does, the rest are without, and the judge counts a hit that could be an
 event and kept nothing as unjudged. The header's `without_windows` counts the hits left without, by `never_events`
 (each hit that could not be an event) and `could_be_events`.
+
+The header's `not_numbers` counts the values of every whitened scan and every planted line's whitened window that are
+not finite numbers. A sum over one is never above any other, so it would leave its channels quiet rather than say
+so; the judge refuses a fast product where the count is not 0.
 
 Only arithmetic that is the same on every machine decides a value: reduce/fast.py says how for the sums, the windows
 are cut by Python's own arithmetic one operation at a time, and equal values are ordered by stable sorts.
@@ -168,13 +175,17 @@ def refused(heads, meta):
 
 
 def searched(x, z=None):
-    """A scan's fast sums, from its raw power or from its whitening where the caller has made it."""
-    return fast.search(z if z is not None else steady.whiten(np.asarray(x, dtype=np.float32)))
+    """A scan's fast sums, from its raw power or from its whitening where the caller has made it, and how many values
+    of the whitened scan are not finite numbers: a sum over one of those is never above any sum, so it hides nothing
+    from `best` and has to be counted here."""
+    z = np.asarray(z if z is not None else steady.whiten(np.asarray(x, dtype=np.float32)), dtype=np.float32)
+    return fast.search(z), int(z.size - np.count_nonzero(np.isfinite(z)))
 
 
 def planted_windows(scans, heads, on, n, plan):
     """For each planted line, its window in each scan on the target with the line added and fast-searched:
-    {scan: (lo, (core_lo, core_hi), (best, drift16, level))}, with no entry where the line has left the slice."""
+    {scan: (lo, (core_lo, core_hi), (best, drift16, level), values not finite)}, with no entry where the line has
+    left the slice."""
     first, out = on[0], []
     for row in plan:
         windows = {}
@@ -188,7 +199,8 @@ def planted_windows(scans, heads, on, n, plan):
                 continue
             x = np.array(scans[i][:, lo:hi], dtype=np.float32)
             inject.add(x, lo, heads[i], heads[first], row)
-            windows[i] = (lo, core, searched(x))
+            sums, bad = searched(x)
+            windows[i] = (lo, core, sums, bad)
         out.append(windows)
     return out
 
@@ -225,7 +237,11 @@ def fast_reduce(scans, heads, meta, product, z=None):
     n = int(scans[0].shape[1])
     heads = [{**{k: float(h[k]) for k in HEAD[:4]}, "on": bool(h["on"])} for h in heads]
     meta = {k: str(meta[k]) for k in META if k in meta}
-    found = [searched(x, None if z is None else z[i]) for i, x in enumerate(scans)]
+    found, not_numbers = [], 0
+    for i, x in enumerate(scans):
+        sums, bad = searched(x, None if z is None else z[i])
+        found.append(sums)
+        not_numbers += bad
     on = [i for i, h in enumerate(heads) if h["on"]]
     off = [i for i, h in enumerate(heads) if not h["on"]]
     first = on[0]
@@ -246,7 +262,7 @@ def fast_reduce(scans, heads, meta, product, z=None):
         """The sums a group reads in scan i, with the first channel they begin at and the channels they are good
         for: a planted line's window where it has one, else the slice's own."""
         if group and i in windows[group - 1]:
-            lo, core, arrays = windows[group - 1][i]
+            lo, core, arrays, _bad = windows[group - 1][i]
             return group, lo, core, arrays
         return 0, 0, (0, n), found[i]
 
@@ -275,18 +291,22 @@ def fast_reduce(scans, heads, meta, product, z=None):
             out.append((g, i, lo, hi))
         return out
 
+    not_numbers += sum(w[i][3] for w in windows for i in w)
     hits = []  # each: group, channel, value, drift16, level, could, reads
     for g in range(len(plan) + 1):
         if g == 0:
             best, drift16, level = found[first]
-            at = fast.peaks(best, fast.THRESHOLD, fast.KEEP_APART)
+            at, beyond = fast.peaks(best, fast.THRESHOLD, fast.KEEP_APART)
             base = 0
         else:
             if first not in windows[g - 1]:
                 continue
-            lo0, (core_lo, core_hi), (best, drift16, level) = windows[g - 1][first]
+            lo0, (core_lo, core_hi), (best, drift16, level), _bad = windows[g - 1][first]
             place = int(math.floor(float(plan[g - 1]["channel"]) + 0.5))
-            at = [core_lo + c for c in fast.peaks(best[core_lo - lo0:core_hi - lo0], fast.THRESHOLD, fast.KEEP_APART)]
+            # A core spans at most 2 HALF + 1 channels, so it holds far fewer than MOST hits KEEP_APART apart: none is
+            # ever beyond.
+            at, _none = fast.peaks(best[core_lo - lo0:core_hi - lo0], fast.THRESHOLD, fast.KEEP_APART)
+            at = [core_lo + c for c in at]
             at = [c for c in at if abs(c - place) <= PLANT_NEAR]
             base = lo0
         for c in at:
@@ -299,7 +319,6 @@ def fast_reduce(scans, heads, meta, product, z=None):
     # Which hits keep their reads where not all fit: the slice's own before the planted lines', the strongest first.
     order = sorted((j for j in range(len(hits)) if hits[j]["could"] and hits[j]["reads"] is not None),
                    key=lambda j: (hits[j]["group"] != 0, -float(hits[j]["value"]), j))
-    not_numbers = int(sum(int(np.isnan(f[0]).sum()) for f in found))
 
     def built(count):
         """The header and tables with the reads of the first `count` hits in that order kept."""
@@ -349,6 +368,7 @@ def fast_reduce(scans, heads, meta, product, z=None):
             "peaks": {"floor": PEAK_FLOOR, "apart": PEAK_APART, "most": PEAK_MOST, "held": held, "capped": capped},
             "floor": FLOOR,
             "not_numbers": not_numbers,
+            "beyond": beyond,
             "without_windows": without,
             "planted": {"lines": len(plan), "half": HALF, "guard": GUARD, "near": PLANT_NEAR,
                         "by": "reduce/inject.py" if inject is not None else None},

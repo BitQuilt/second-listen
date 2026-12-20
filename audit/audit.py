@@ -65,8 +65,12 @@ What it does.
    from stamps by the reduction's own functions and held value for value, with its mark `could` and its row of
    fresh_plain. Every event the judge reports is checked in full the same way unless --no-events is said; with
    --events, or --at, and no --draws, no window is drawn. A full check of slice 186's one event fetched about
-   12 MB in 229 requests. Before any stamp is read, each scan's head is held to its recording's own attributes,
-   and the chunks of each scan looked at to the recording's own index (`held_to_recording` in read/source.py).
+   12 MB in 229 requests. So are the hits of the slice left without their windows (`left_of`), whose mark `could`
+   says whether the judge may count them never an event and is held only here: all of them where there are LEFT_ALL
+   or fewer, else LEFT_DRAWS drawn by the salt, and none where there are more and no salt. The report's
+   `left_without_windows` says how many there were, how many were checked and how they were picked. Before any
+   stamp is read, each scan's head is held to its recording's own attributes, and the chunks of each scan looked at
+   to the recording's own index (`held_to_recording` in read/source.py).
    An address that is not the cadence's own archive is refused unless --mirror is said, since a stamp is held to
    the lengths of its blocks and to no hash: through a copy an audit shows only that the copy agrees with the
    product, and the report says so.
@@ -88,6 +92,10 @@ What it does not show.
    It holds the peaks tables to the archive only in the windows it looks at, and what the judge reads only where
    it checks a hit in full: a value in a run beside a hit that is not checked, and that no peak or hit speaks
    for, is held by nothing here.
+   It does not hold the samples hash to the archive. The planted table is held to it by the judge, which refuses a
+   table that is not reduce/inject.py's plan for the samples the product names, and the source's samples name the
+   same hash; that the hash is the hash of the slice's samples is held only by a whole read (`read_by` in
+   read/source.py).
    A product that is true to the archive but was judged by other code is not caught here. It is caught by running
    judge/judge.py on the product, which needs no archive at all.
    A stamp's bytes are held to the lengths of their blocks and to no hash, since a source keeps a hash of each
@@ -137,6 +145,8 @@ JUDGES = 2 * reduce.PEAK_APART  # channels either side of a sum that decide whet
 DRAWS = 16  # windows drawn where none is asked for
 WIDEST = 16 * WINDOW  # channels of one scan a hit's check holds at most: a wider read is not checked by stamps
 CONSIDERED = 20000  # the strongest channels above a threshold that `peaks` in reduce/reduce.py takes hits from
+LEFT_ALL = 8  # hits of the slice left without their windows that are all checked in full
+LEFT_DRAWS = 8  # of those, drawn by the salt where there are more
 PRODUCT = "second-listen product 1"
 MIRROR = "these bytes were read from a copy of the archive, and nothing here holds a copy's bytes to the archive's"
 
@@ -645,6 +655,25 @@ def events_of(header, tables):
     return out
 
 
+def left_of(tables, names, salt):
+    """The hits of the slice's own left without their windows, as (search, row of hits/<search>), the ones of them
+    checked in full, and how those were picked: all of them where there are LEFT_ALL or fewer, else LEFT_DRAWS drawn
+    with replacement from SHA-256 of the two names, the salt, `left` and k, as the windows are drawn, and none where
+    there are more and no salt, since a draw with no salt is the maker's to foresee."""
+    left = [(kind, int(r)) for kind in reduce.KINDS
+            for r in np.flatnonzero((tables[f"hits/{kind}"]["group"] == 0) & (tables[f"hits/{kind}"]["kept"] == 0))]
+    if len(left) <= LEFT_ALL:
+        return left, left, "all"
+    if not salt:
+        return left, [], "none: there are more than LEFT_ALL and no salt to draw them by"
+    picked = []
+    for k in range(LEFT_DRAWS):
+        number = int.from_bytes(hashlib.sha256(f"{names[0]}\n{names[1]}\n{salt}\nleft\n{k}\n".encode()).digest(), "big")
+        if left[number % len(left)] not in picked:
+            picked.append(left[number % len(left)])
+    return left, picked, f"{LEFT_DRAWS} drawn by the salt"
+
+
 def read_from(said, manifest, archive=None, mirror=False):
     """Where an audit reads the recordings, and whether that is a copy of the archive. The cadence's own archive is
     the one its manifest names, held to the places the manifest lists. Any other address, named with `archive` or
@@ -695,6 +724,8 @@ def audit(product, source, archive=None, draws=None, salt="", at=(), events=None
     wanted += [drawn(*names, salt, k, scans, windows) for k in range(draws)]
     if events is not False:
         hits += [(kind, r, "event") for kind, r in events_of(header, tables) if (kind, r, "at") not in hits]
+    left, picked, how = left_of(tables, names, salt)
+    hits += [(kind, r, "left") for kind, r in picked if (kind, r, "at") not in hits]
     if not wanted and not hits and events is not True:
         raise Refused("an audit looks at one window at least")
     address, copy = read_from(said, manifest, archive, mirror)
@@ -728,6 +759,7 @@ def audit(product, source, archive=None, draws=None, salt="", at=(), events=None
                 "hits_agreed": sum(1 for h in checked if h["agreed"]), "first_difference": first_difference,
                 "windows": [[scan, window * WINDOW] for scan, window in wanted], "fetched_windows": len(seen),
                 "hits": checked, "lists_held_whole": lists,
+                "left_without_windows": {"hits": len(left), "checked": len(picked), "how": how},
                 "source_held": {"heads": scans, "chunks_of_scans": sorted(looked_at), **held},
                 "requests": cost["requests"] + held["requests"], "bytes": cost["bytes"] + held["bytes"],
                 "seconds": round(time.time() - t0, 2)}

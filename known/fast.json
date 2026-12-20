@@ -1,7 +1,7 @@
 {
  "what": "What every machine makes of the same two windows by the fast search: the name and size of each packed fast product and the fast answer the fast judge gives, which reading.py's self test holds a machine to beside known/products.json.",
- "fast_reduce": "sha256:929b29e09095685b01c16ae91ecde72c4af758ace4573a00c2e25bfdba7f3263",
- "fast_judge": "sha256:89a5eaa1d0ac17a301d90882097c54c3858f91265c929a7e13d38db2d8a7d594",
+ "fast_reduce": "sha256:5b703c6b1b2cd323b7a78a28ab777ca6fb1b8c0c653100b2adc3482bcf0b405c",
+ "fast_judge": "sha256:8decc5d9d0b004b55b2f5f337c205dc6318a8f72eecad5bd22a424c985a7842c",
  "written_with": {
   "python": "3.11.2",
   "numpy": "2.4.6",
@@ -13,8 +13,8 @@
   {
    "file": "hip17147-a-186-473752.h5",
    "samples": "sha256:370c129c6675a3ab323346fd8374e143e83db673f1e25c1652d7dddf52611cf1",
-   "fast_product": "sha256:dfe146d2236736c8a264d5b007535dbfa7829f6b13478862202a8c7999aace8b",
-   "bytes": 5139,
+   "fast_product": "sha256:e0e9b098e56314480571443256eb0c9ef77e5f8419918b761f9eba334bea4e40",
+   "bytes": 5150,
    "answer": {
     "fast_events": 0,
     "fast_frequencies_mhz": [],
@@ -41,8 +41,8 @@
   {
    "file": "hip17147-a-108-497664.h5",
    "samples": "sha256:9b07f79c25e12dc27ec222891532dba5fdec950c563413bb0242bbbd5aa7a349",
-   "fast_product": "sha256:41783b645b1b333fe5c18de796902b9b6b4ddd1cc03af722cf238e155cad26b1",
-   "bytes": 26514,
+   "fast_product": "sha256:9d1f836867a44d89751c579ed63bdee0db152ceb9af3014379040668a2e6195f",
+   "bytes": 26525,
    "answer": {
     "fast_events": 0,
     "fast_frequencies_mhz": [],

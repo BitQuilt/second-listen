@@ -6,14 +6,21 @@ the same counts, case by case.
 
 For each case `fast_judge(*unpack(pack(*fast_reduce(...))))` is set beside `fast_judged`, written below over the
 whole fast sums of every scan with nothing packed: the rules of judge/fast_judge.py as the prototype of 19 December
-2026 ran them. The events are to be the same list and the counts the same numbers, with no hit unjudged. Each planted
-line's fate is to be the same, but where the fast product says unjudged: a planted line one of whose reads would
-fall outside its windows keeps nothing, as the product's planted lines do, and the count of those is said. The
-reference reads a planted line's window where it has one and the slice's own sums elsewhere, the same windows
-reduce/fast_reduce.py's `planted_windows` makes. The cases:
+2026 ran them. The events are to be the same list and the counts the same numbers, with no hit unjudged but any
+past the fast search's MOST, which both count so. Each planted line's fate is to be the same, but for one rule the
+reference keeps apart from the product: a planted line's hit that could be an event and whose window in a later
+scan on the target reaches outside that scan's core, the part of the line's window whose sums are the whole scan's,
+keeps nothing and is unjudged. So the line is unjudged where such a hit
+is among its hits and none of its others is an event, and those lines are counted as `planted_outside`, from the
+windows alone. The product's unjudged lines are to be exactly those. The reference reads a planted line's window
+where it has one and the slice's own sums elsewhere, the same windows reduce/fast_reduce.py's `planted_windows`
+makes. The cases:
     the eleven windows of real recordings in checks/real, each with its own ladder;
     the cadences of reduce/fast_cadence_test.py, fast lines at five drifts and one with nothing planted;
-    a whole slice named with --slice, alone.
+    a whole slice named with --slice, alone;
+    and two of the header: a product whose `beyond` says three hits past MOST counts each as a hit and unjudged, and
+    a cadence with one raw value that is not a number makes a product whose `not_numbers` is above 0, which the judge
+    refuses.
 
 It prints one line of JSON: the cases, each fast product's bytes and its events, the differences, and `names`, one
 hash over every fast product's name in order, which is to be the same under every Python the project runs with. It
@@ -86,7 +93,10 @@ def fast_judged(found, heads):
     best0, d0, lv0 = found[first]
     counts = {"hits": 0, "off_target_too": 0, "not_again": 0, "unjudged": 0}
     events = []
-    for c in fast.peaks(best0, STRONG, fast.KEEP_APART):
+    at, beyond = fast.peaks(best0, STRONG, fast.KEEP_APART)
+    counts["hits"] += beyond
+    counts["unjudged"] += beyond
+    for c in at:
         counts["hits"] += 1
         fate, again = fast_fate(found, heads, c)
         if fate == "event":
@@ -101,29 +111,50 @@ def fast_judged(found, heads):
     return events, counts
 
 
+def outside(w, heads, c, found_first):
+    """Whether a planted line's hit at c reads, in a later scan on the target, a window reaching outside that scan's
+    core: its windows `w` as {scan: (lo, (core_lo, core_hi), ...)} and the first scan's sums as the line reads them."""
+    on = [i for i, h in enumerate(heads) if h["on"]]
+    n = len(found_first[0])
+    k, d16 = int(found_first[2][c]), int(found_first[1][c])
+    for i in on[1:]:
+        lo, hi = window(heads, on[0], i, c - c % k, k, d16, n)
+        if hi <= lo:
+            return False
+        if i in w and not (w[i][1][0] <= lo and hi <= w[i][1][1]):
+            return True
+    return False
+
+
 def planted_fates(scans, heads, found, samples):
-    """Each planted line's fate over whole sums, a line's windows on the target set in place of the scan's own."""
+    """Each planted line's fate over whole sums, a line's windows on the target set in place of the scan's own, and
+    the fate the product is to give it, where a hit that could be an event and reads outside a core is unjudged."""
     n = len(found[0][0])
     on = [i for i, h in enumerate(heads) if h["on"]]
     first = on[0]
     plan = inject.plan(samples, heads, n)
     windows = fast_reduce.planted_windows(scans, heads, on, n, plan)
-    out = []
+    whole, product = [], []
     for row, w in zip(plan, windows):
         mine = [tuple(np.copy(a) for a in f) for f in found]
-        for i, (lo, (core_lo, core_hi), arrays) in w.items():
+        for i, (lo, (core_lo, core_hi), arrays, _bad) in w.items():
             for a, b in zip(mine[i], arrays):
                 a[core_lo:core_hi] = b[core_lo - lo:core_hi - lo]
         if first not in w:
-            out.append("faint")
+            whole.append("faint")
+            product.append("faint")
             continue
-        _lo, (c0, c1), _arrays = w[first]
+        _lo, (c0, c1), _arrays, _bad = w[first]
         place = int(math.floor(float(row["channel"]) + 0.5))
-        hits = [c0 + c for c in fast.peaks(mine[first][0][c0:c1], STRONG, fast.KEEP_APART)
-                if abs(c0 + c - place) <= fast_reduce.PLANT_NEAR]
+        at, _none = fast.peaks(mine[first][0][c0:c1], STRONG, fast.KEEP_APART)
+        hits = [c0 + c for c in at if abs(c0 + c - place) <= fast_reduce.PLANT_NEAR]
         fates = [fast_fate(mine, heads, c)[0] for c in hits]
-        out.append("faint" if not fates else "event" if "event" in fates else fates[0])
-    return out
+        theirs = ["unjudged" if f != "off_target_too" and outside(w, heads, c, mine[first]) else f
+                  for c, f in zip(hits, fates)]
+        whole.append("faint" if not fates else "event" if "event" in fates else fates[0])
+        product.append("faint" if not theirs else "event" if "event" in theirs else "unjudged" if "unjudged" in theirs
+                       else theirs[0])
+    return whole, product
 
 
 def samples_of(scans):
@@ -154,8 +185,30 @@ def slices(path):
     yield "slice " + os.path.basename(path), [z[f"scan{i}"] for i in range(len(heads))], heads, str(z["name"])
 
 
+def header_problems(header, tables, got):
+    """What is wrong with how the judge reads `beyond` and `not_numbers`, or nothing: `header`, `tables` and `got` are
+    one case's fast product and its answer."""
+    out = []
+    more = fast_judge.fast_judge({**header, "beyond": header["beyond"] + 3}, tables)["counts"]
+    if more != {**got["counts"], "hits": got["counts"]["hits"] + 3, "unjudged": got["counts"]["unjudged"] + 3}:
+        out.append({"what": "beyond", "counts": more, "before": got["counts"]})
+    rng = np.random.default_rng(5)
+    heads = [{"fch1": 1500.0, "foff": -2.7939677238464355e-06, "tsamp": 18.253611008,
+              "tstart": 61000.5 + i * 330.0 / 86400.0, "on": i % 2 == 0} for i in range(6)]
+    scans = [(100.0 + rng.standard_normal((16, 32768))).astype(np.float32) for _ in range(6)]
+    scans[2][3, 1000] = np.nan
+    bad = fast_reduce.fast_reduce(scans, heads, {}, PRODUCT)[0]
+    try:
+        fast_judge.fast_judge(bad, tables)
+        out.append({"what": "not_numbers", "not_numbers": bad["not_numbers"], "refused": False})
+    except fast_judge.Refused:
+        if bad["not_numbers"] < 1:
+            out.append({"what": "not_numbers", "not_numbers": bad["not_numbers"]})
+    return out
+
+
 def main(argv):
-    t0, failed, cases, names = time.time(), [], {}, hashlib.sha256()
+    t0, failed, cases, names, last = time.time(), [], {}, hashlib.sha256(), None
     cases_of = slices(argv[argv.index("--slice") + 1]) if "--slice" in argv else None
     for case, scans, heads, samples in cases_of or (c for part in (windows(), cadences()) for c in part):
         t1 = time.time()
@@ -174,17 +227,21 @@ def main(argv):
         if got["counts"] != counts:
             failed.append({"case": case, "what": "counts", "judge": got["counts"], "whole": counts})
         if samples:
-            whole = planted_fates(scans, heads, found, samples)
+            whole, theirs = planted_fates(scans, heads, found, samples)
             fates = [p["fate"] for p in got["planted"]]
-            unlike = [i for i, (a, b) in enumerate(zip(fates, whole)) if a != b and a != "unjudged"]
             said["planted_unjudged"] = fates.count("unjudged")
+            said["planted_outside"] = theirs.count("unjudged")
             said["planted_events"] = fates.count("event")
-            if unlike or len(fates) != len(whole):
-                failed.append({"case": case, "what": "planted", "judge": fates, "whole": whole})
+            if fates != theirs:
+                failed.append({"case": case, "what": "planted", "judge": fates, "whole": whole, "product": theirs})
+        if last is None:
+            last = (header, tables, got)
         names.update(packed.name(data).encode())
         cases[case] = said
         del found
         print(json.dumps({case: said}), file=sys.stderr, flush=True)
+    if "--slice" not in argv:
+        failed += header_problems(*last)
     print(json.dumps({"passed": not failed, "failed": failed, "cases": cases, "names": "sha256:" + names.hexdigest(),
                       "largest": max(c["bytes"] for c in cases.values()), "seconds": round(time.time() - t0, 1)}))
     return 0 if not failed else 1

@@ -1,8 +1,8 @@
-"""The fast search: narrow lines drifting from about 0.55 to 4.4 Hz/s, either way, in one whitened scan.
+"""The fast search: narrow lines drifting from about 0.57 to 4.6 Hz/s, either way, in one whitened scan.
 
     search(z) -> (best, drift16, level)    z is a scan whitened by search/steady.py's whiten, time samples by channels
-    peaks(best, least, apart, most)        the channels of its hits, strongest first, the lower channel first among
-                                           equals
+    peaks(best, least, apart, most)        the channels of its first `most` hits, strongest first, the lower channel
+                                           first among equals, and how many hits there are beyond them
 
 It is not a command: reduce/fast_reduce.py runs it over a slice's scans, and reduce/fast_test.py holds it.
 
@@ -119,16 +119,17 @@ def search(z):
 
 def peaks(best, least, apart, most=MOST):
     """The channels where the best sum stands above `least`, strongest first, no two within `apart`: the live judge's
-    `peaks`, with equal sums taken the lower channel first by a stable sort."""
-    order = np.argsort(-best, kind="stable")
-    order = order[best[order] > least][:20000]
-    kept, near = [], []  # the hits in the order found, and the same in channel order, to ask only the two beside
-    for c in order:
-        c = int(c)
-        at = bisect.bisect_left(near, c)
-        if (at == len(near) or near[at] - c > apart) and (at == 0 or c - near[at - 1] > apart):
-            kept.append(c)
-            near.insert(at, c)
-        if len(kept) >= most:
-            break
-    return kept
+    rule, with equal sums taken the lower channel first by a stable sort, and every channel above `least` asked.
+    Gives (the first `most` hits, how many more hits there are), so a hit past `most` is counted and not lost."""
+    at = np.flatnonzero(best > least)
+    order = at[np.argsort(-best[at], kind="stable")]  # at is in channel order, so equal sums keep the lower channel
+    kept, near, beyond = [], [], 0  # near: every hit so far in channel order, to ask only the two beside
+    for c in order.tolist():
+        i = bisect.bisect_left(near, c)
+        if (i == len(near) or near[i] - c > apart) and (i == 0 or c - near[i - 1] > apart):
+            near.insert(i, c)
+            if len(kept) < most:
+                kept.append(c)
+            else:
+                beyond += 1
+    return kept, beyond

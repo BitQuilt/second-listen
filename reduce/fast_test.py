@@ -9,8 +9,14 @@ What it holds:
     cell. A line is found where the fast sum stands above THRESHOLD within 60 channels of its place at the scan's
     start. Each cell finds at least what the prototype found there (RECOVERED), less one line. On ten lines a cell
     in other arrangements the counts near half recovery move by more than a line or two from run to run of the
-    noise, so the cells are the measured ones;
-    noise: ten fixed arrangements of the noise with nothing planted hold no hit above THRESHOLD;
+    noise, so the cells are the measured ones. They reuse the prototype's own seeds, so they pin the search to what
+    the prototype measured, a regression pin, and are not a fresh measurement of it;
+    noise: ten fixed arrangements of the noise with nothing planted hold no fast sum above NOISE_TOP, 6.0. The highest
+    the prototype measured, in 45 arrangements, was 5.77, so a change that lifts the noise toward THRESHOLD is seen
+    before it makes hits. checks/plant.py's fresh() rolls only the middle 70% of each time sample, so arrangements
+    share the rest and are not independent scans: those 45 are worth about 32;
+    peaks: on a band of 25,000 channels above THRESHOLD and one channel above it far off, every separate hit is
+    counted, the ones past `most` as beyond, and the hits kept and beyond are those a plain greedy pass finds;
     the grid: every drift from LOW to HIGH sixteenths either way, once, in the order of its boxcar's width and then
     the drift; every width (|j| + 8) // 16 + PAD; every offset a whole number made from whole numbers; and each level
     the one before it with every two neighbouring channels added, bit for bit;
@@ -36,6 +42,7 @@ import plant  # noqa: E402
 import steady  # noqa: E402
 
 LINES, NEAR = 20, 60
+NOISE_TOP = 6.0  # the most a fast sum of the noise with nothing planted may be: the measured highest is 5.77
 # Lines of twenty found by the prototype in noise, by drift and strength, measured on 19 December 2026; and the seed
 # of each cell there: 5000 and the cell's place among six drifts (0.6, 1.0, 1.5, 2.0, 3.0, 4.0 Hz/s) by eleven
 # strengths (8, 11, 14, 18, 22, 27, 33, 40, 50, 60, 75).
@@ -102,6 +109,32 @@ def grid_problems():
     return out
 
 
+def greedy(best, least, apart):
+    """Every separate hit, strongest first and the lower channel first among equals, asked against every hit before
+    it: the rule `peaks` keeps, written the slow way."""
+    out = []
+    for c in sorted(np.flatnonzero(best > least).tolist(), key=lambda c: (-float(best[c]), c)):
+        if all(abs(c - h) > apart for h in out):
+            out.append(c)
+    return out
+
+
+def peaks_problems():
+    """What is wrong where `peaks` loses a hit in a crowded scan, or nothing."""
+    best = np.full(1 << 17, -np.inf, dtype=np.float32)
+    best[:25000] = 7.0 + (np.arange(25000) % 97).astype(np.float32) / 10.0
+    best[100000] = 6.5
+    out = []
+    for most in (fast.MOST, 50):
+        kept, beyond = fast.peaks(best, fast.THRESHOLD, fast.KEEP_APART, most)
+        every = greedy(best, fast.THRESHOLD, fast.KEEP_APART)
+        if kept != every[:most] or beyond != len(every) - len(kept):
+            out.append(f"peaks with most {most} keeps {len(kept)} and counts {beyond} beyond, of {len(every)} hits")
+        if most > len(every) and 100000 not in kept:
+            out.append("peaks loses the lone hit far from a crowded band")
+    return out
+
+
 def tripwire_problems():
     """What is wrong where the three searches' reduction would be moved by the fast search, or nothing."""
     with open(os.path.join(HERE, "reduce.py"), encoding="utf-8") as f:
@@ -132,9 +165,9 @@ def main():
         best, _d, _lv = fast.search(steady.whiten(plant.fresh(x, np.random.default_rng(1000 + n))))
         top = float(best.max())
         said["noise_tops"].append(round(top, 2))
-        if top > fast.THRESHOLD:
+        if top > NOISE_TOP:
             failed.append(f"arrangement {n} of the noise holds a fast sum of {top} with nothing planted")
-    failed += grid_problems() + tripwire_problems()
+    failed += grid_problems() + peaks_problems() + tripwire_problems()
     print(json.dumps({"passed": not failed, "failed": failed, **said, "seconds": round(time.time() - t0, 1)}))
     return 0 if not failed else 1
 

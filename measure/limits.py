@@ -20,7 +20,8 @@ real transmitter needs more power than is printed and never less. For the channe
 channel with no window, the search adding two channels: worked from memory of how the recordings are made, and not
 measured here. A line wider than a channel, one that scintillates, a telescope pointed a little off, and a receiver
 noisier than the nominal 10 Jy each ask for more again, and none is put in a number here. Nothing that drifts faster
-than MOST_DRIFT_CH channels a time sample, about 0.57 Hz/s, is searched at all (search/steady.py).
+than MOST_DRIFT_CH channels a time sample, about 0.58 Hz/s, is searched by the live step (search/steady.py). The new
+reading's fast search reaches about 4.6 Hz/s; its recovery is not in completeness.json, and nothing here reads it.
 
 The formula is the one the published searches of these recordings use for a narrow line:
 
@@ -87,7 +88,7 @@ LEAVES_OUT = ("A real transmitter needs more power than is printed, never less: 
               "response alone (worked out by the review of 19 December 2026, not measured here), and more again for "
               "a line wider than a channel, one that scintillates, a telescope pointed a little off, or a receiver "
               "noisier than the nominal 10 Jy. Nothing drifting faster than about "
-              f"{MOST_DRIFT_CH * CHANNEL_HZ / TSAMP:.2f} Hz/s is searched at all.")
+              f"{MOST_DRIFT_CH * CHANNEL_HZ / TSAMP:.2f} Hz/s is searched by the live step.")
 PUBLISHED = {"who": "Price et al. 2020, AJ 159, 86, as quoted in this project's notes", "watts": 2.1e12,
              "strength": 10.0, "sefd_jy": 10.0, "polarisations": 2, "channel_hz": 2.7939677238464355,
              "seconds": 300.0, "distance_pc": 50.0}
