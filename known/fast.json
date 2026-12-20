@@ -1,0 +1,70 @@
+{
+ "what": "What every machine makes of the same two windows by the fast search: the name and size of each packed fast product and the fast answer the fast judge gives, which reading.py's self test holds a machine to beside known/products.json.",
+ "fast_reduce": "sha256:5b703c6b1b2cd323b7a78a28ab777ca6fb1b8c0c653100b2adc3482bcf0b405c",
+ "fast_judge": "sha256:8decc5d9d0b004b55b2f5f337c205dc6318a8f72eecad5bd22a424c985a7842c",
+ "written_with": {
+  "python": "3.11.2",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "machine": "arm64",
+  "system": "Darwin"
+ },
+ "windows": [
+  {
+   "file": "hip17147-a-186-473752.h5",
+   "samples": "sha256:370c129c6675a3ab323346fd8374e143e83db673f1e25c1652d7dddf52611cf1",
+   "fast_product": "sha256:e0e9b098e56314480571443256eb0c9ef77e5f8419918b761f9eba334bea4e40",
+   "bytes": 5150,
+   "answer": {
+    "fast_events": 0,
+    "fast_frequencies_mhz": [],
+    "fast_drifts_hz_s": [],
+    "fast_also": [],
+    "fast_hits": 0,
+    "fast_off_target": 0,
+    "fast_not_again": 0,
+    "fast_unjudged": 0,
+    "fast_planted_found": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "fast_planted_faint": 4,
+    "fast_planted_off_target": 0,
+    "fast_planted_not_again": 1,
+    "fast_planted_unjudged": 0
+   }
+  },
+  {
+   "file": "hip17147-a-108-497664.h5",
+   "samples": "sha256:9b07f79c25e12dc27ec222891532dba5fdec950c563413bb0242bbbd5aa7a349",
+   "fast_product": "sha256:9d1f836867a44d89751c579ed63bdee0db152ceb9af3014379040668a2e6195f",
+   "bytes": 26525,
+   "answer": {
+    "fast_events": 0,
+    "fast_frequencies_mhz": [],
+    "fast_drifts_hz_s": [],
+    "fast_also": [],
+    "fast_hits": 47,
+    "fast_off_target": 47,
+    "fast_not_again": 0,
+    "fast_unjudged": 0,
+    "fast_planted_found": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fast_planted_faint": 2,
+    "fast_planted_off_target": 4,
+    "fast_planted_not_again": 0,
+    "fast_planted_unjudged": 0
+   }
+  }
+ ]
+}

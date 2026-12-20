@@ -5,6 +5,23 @@
     python3 measure/across.py <folder> [slides] [--out=FILE]   measures every slice made into the folder, writes
                                                                measure/across.json, or the file named, and prints
                                                                one line of JSON
+    python3 measure/across.py --rule <rule.json> <folder> [slides] [--out=FILE]
+                                                               holds a rule written down beforehand to the slices
+                                                               it names, from their products alone, writes
+                                                               measure/across-<first>-<last>.json, or the file
+                                                               named, and prints one line of JSON
+
+What `--rule` reads and gives. The folder holds product-<n>.bin for each slice the rule names, as reduce/reduce.py
+writes one, and nothing else is read: no extra peaks, no archive. The rule file gives the height J and the slices,
+and the rest is as measure/across-rule.json says it: a candidate is judge/across.py's with in_all, the lines are the
+planted lines of drifts up to 0.45 Hz/s judged through `with_planted`, the live rule finds a line where its fate is
+`event`, and a gain is claimed where the low end of the ratio's 95% interval is above 1 and the swapped labels give
+at most one candidate over the slices. Nothing here chooses a height. The background is this rule's candidates with
+the labels swapped, and with the second and third scans on the target slid k x STEP and 2k x STEP for k up to the
+slides, beside the live rule's events under the real labels. The answer keeps the rule file's hash and each
+product's name, and the two judges' finds line by line, as pairs. The ratio's interval is from numpy's generator
+(`spread`), which no rule here holds to be the same on every machine: the whole answer for slice 169 alone was the
+same under the three Pythons it was run with on 20 December 2026.
 
 What `make` writes for slice n.
     product-<n>.bin    the product, by reduce/reduce.py's `reduce` and reduce/packed.py.
@@ -503,9 +520,130 @@ def measured(folder, slides):
     return out
 
 
+def rule_hash(path):
+    """The hash of a rule file's bytes, with a line's ending read as a line feed."""
+    import hashlib
+    with open(path, "rb") as f:
+        return "sha256:" + hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def tested(path, folder, slides=SLIDES):
+    """A rule written down beforehand, held to the slices it names, from their products alone: the planted lines
+    each judge finds, the halves and their ratio, the background, and the verdict by the rule's own criterion.
+    The rule file is read for its height and its slices; what a candidate is, which lines are scored and what counts
+    as a gain are fixed here as that file says them, and nothing here chooses a height."""
+    with open(path) as f:
+        rule = json.load(f)
+    J = float(rule["rule"]["J"])
+    names = [s.split()[-1] for s in rule["scored_on"]]
+    missing = [n for n in names if not os.path.exists(os.path.join(folder, f"product-{n}.bin"))]
+    if missing:
+        raise SystemExit(f"no product in {folder} for slices {missing}: measure/across.py's --rule reads each")
+    per, lines = {}, []
+    for n in names:
+        with open(os.path.join(folder, f"product-{n}.bin"), "rb") as f:
+            data = f.read()
+        header, tables = packed.unpack(data)
+        today = judge.judge(header, tables, size=len(data))
+        first = next(h for h in header["heads"] if h["on"])
+        live_at = [(e["frequency_mhz"] - first["fch1"]) / first["foff"] for e in today["events"]]
+        on = [i for i, h in enumerate(header["heads"]) if h["on"]]
+        off = [i for i in range(len(header["heads"])) if i not in on]
+        real = sums.candidates(sums.across(header, tables, least=J), J, in_all=True)
+        swapped = sums.candidates(sums.across(header, tables, on=off, least=J), J, in_all=True)
+        slid = [len(sums.candidates(sums.across(header, tables, slide={on[1]: k * STEP, on[2]: 2 * k * STEP},
+                                                least=J), J, in_all=True)) for k in range(1, slides + 1)]
+        made_with, reduction = os.path.join(folder, f"made-{n}.json"), None
+        if os.path.exists(made_with):  # the line reduce/reduce.py printed when it made the product, where kept
+            with open(made_with) as f:
+                reduction = json.load(f)["reduction"]
+        per[n] = {"product": packed.name(data), "bytes": len(data), "made_with_reduction": reduction,
+                  "capped": header["peaks"]["capped"], "planted_without_peaks": header["planted"]["without_peaks"],
+                  "live": {"events": today["events"], "counts": today["counts"]},
+                  "real": len(real), "real_not_todays": [shown(t) for t in real
+                                                         if all(abs(t["channel"] - c) > 200 for c in live_at)],
+                  "swapped": len(swapped), "swapped_listed": [shown(t) for t in swapped],
+                  "slid_on": sum(slid), "slid_on_by_slide": slid}
+        for g, (row, live) in enumerate(zip(tables["planted"], today["planted"]), 1):
+            strength, hz_s = inject.LADDER[int(row["id"])]
+            if hz_s > REACHED:
+                continue
+            tracks = sums.planted_tracks(header, tables, g, least=J)
+            lines.append({"slice": n, "id": int(row["id"]), "strength": strength, "drift_hz_s": hz_s,
+                          "live": live["fate"], "scored": tracks is not None,
+                          "across": bool(tracks and sums.candidates(tracks, J, in_all=True))})
+    scored = [x for x in lines if x["scored"] and x["live"] != "unjudged"]
+    of = [sum(1 for x in scored if x["strength"] == s) for s in inject.STRENGTHS]
+    live_by = [sum(x["live"] == "event" for x in scored if x["strength"] == s) for s in inject.STRENGTHS]
+    mine_by = [sum(x["across"] for x in scored if x["strength"] == s) for s in inject.STRENGTHS]
+    live_half = half([a / max(1, b) for a, b in zip(live_by, of)])
+    mine_half = half([a / max(1, b) for a, b in zip(mine_by, of)])
+    paired = {kind: [sum(1 for x in scored if x["strength"] == s and test(x)) for s in inject.STRENGTHS]
+              for kind, test in (("both", lambda x: x["across"] and x["live"] == "event"),
+                                 ("across_alone", lambda x: x["across"] and x["live"] != "event"),
+                                 ("live_alone", lambda x: not x["across"] and x["live"] == "event"),
+                                 ("neither", lambda x: not x["across"] and x["live"] != "event"))}
+    the_ratio = ratio(live_half, mine_half, live_by, mine_by, of) if live_half and mine_half else None
+    swapped_total = sum(p["swapped"] for p in per.values())
+    low = the_ratio["interval_95"][0] if the_ratio else None
+    claimed = bool(low is not None and low > 1.0 and swapped_total <= 1)
+    why = []
+    if low is None:
+        why.append("a half was not reached by one of the judges, so there is no ratio")
+    elif not low > 1.0:
+        why.append(f"the low end of the ratio's 95% interval is {low}, not above 1")
+    if swapped_total > 1:
+        why.append(f"the swapped labels give {swapped_total} candidates over the {len(names)} slices, more than one")
+    return {
+        "what": "second-listen across, the rule tested on slices it was not chosen on",
+        "rule_file": os.path.relpath(path, ROOT), "rule_hash": rule_hash(path), "rule": rule,
+        "J": J, "in_all": True, "slices": names, "slides": slides, "step": STEP,
+        "judge": judge.named(), "reduction_when_scored": reduce.named(),
+        "products": {n: p["product"] for n, p in per.items()},
+        "intervals_are": "exact 95% intervals, measure/exact.py's: a share's for lines found of lines planted, a "
+                         "Poisson count's for candidates a run. Each is the count's alone and the truth is wider. "
+                         "The ratio's is the spread of draws from both judges' counts, each apart (`spread`).",
+        "lines_are": "the planted lines of drifts up to 0.45 Hz/s. A line the product kept no peaks for, or whose "
+                     "live fate is unjudged, is left out of both sides; one whose live fate is crowded is counted "
+                     "as not found by the live rule, as measure/across.py has always counted them",
+        "strengths": list(inject.STRENGTHS), "lines_by_strength": of,
+        "lines_left_out_without_peaks": sum(1 for x in lines if not x["scored"]),
+        "lines_left_out_unjudged": sum(1 for x in lines if x["scored"] and x["live"] == "unjudged"),
+        "lines_crowded_counted_not_found": sum(1 for x in scored if x["live"] == "crowded"),
+        "across_found_by_strength": mine_by, "across_found_interval_95": shares(mine_by, of),
+        "live_found_by_strength": live_by, "live_found_interval_95": shares(live_by, of),
+        "across_half": mine_half, "live_half": live_half, "ratio": the_ratio,
+        "paired_by_strength": paired,
+        "background": {
+            "this_rule_swapped_labels": a_run(swapped_total, len(names)),
+            "this_rule_slid_on_the_target": a_run(sum(p["slid_on"] for p in per.values()), len(names) * slides),
+            "this_rule_real_labels": a_run(sum(p["real"] for p in per.values()), len(names)),
+            "live_rule_events_real_labels": a_run(sum(len(p["live"]["events"]) for p in per.values()), len(names)),
+            "a_run_is": "a count over its runs: the slices for the labels, the slices times the slides for the slid",
+        },
+        "verdict": "a gain claimed" if claimed else "no gain shown",
+        "verdict_why": why or ["the low end of the ratio's 95% interval is above 1 and the swapped labels give at "
+                               "most one candidate"],
+        "criterion": rule["a_gain_is_claimed_where"],
+        "per_slice": per, "planted": lines,
+    }
+
+
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--out=")]
     named = [a[6:] for a in sys.argv[1:] if a.startswith("--out=")]
+    if len(args) in (3, 4) and args[0] == "--rule":
+        result = tested(args[1], args[2], int(args[3]) if len(args) == 4 else SLIDES)
+        first, last = result["slices"][0], result["slices"][-1]
+        with open(named[0] if named else os.path.join(HERE, f"across-{first}-{last}.json"), "w") as f:
+            json.dump(result, f, indent=1)
+            f.write("\n")
+        print(json.dumps({k: result[k] for k in ("rule_hash", "J", "slices", "lines_by_strength",
+                                                 "lines_left_out_without_peaks", "lines_left_out_unjudged",
+                                                 "across_found_by_strength", "live_found_by_strength",
+                                                 "across_half", "live_half", "ratio", "background", "verdict",
+                                                 "verdict_why")}, separators=(",", ":")))
+        sys.exit(0)
     if len(args) == 4 and args[0] == "make":
         print(json.dumps(made(args[1], args[2], args[3])))
         sys.exit(0)

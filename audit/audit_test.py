@@ -81,7 +81,7 @@ def pair():
         except audits.Refused:
             pass
     source, xs, heads, samples, _cost = sources.made(CADENCE, SLICE)
-    product = packed.pack(*reduce.reduce(xs, heads, {"samples": samples}))
+    product = reduce.product(xs, heads, samples)
     os.makedirs(KEPT, exist_ok=True)
     for p, data in zip(paths, (product, source)):
         with open(p, "wb") as f:
@@ -93,7 +93,7 @@ def changed(product, name, rows):
     """A copy of a product with one table put in another's place."""
     header, tables = packed.unpack(product)
     tables = dict(tables)
-    tables[name] = np.ascontiguousarray(rows, dtype=reduce.PEAK)
+    tables[name] = np.ascontiguousarray(rows, dtype=tables[name].dtype)
     return packed.pack(header, tables)
 
 
@@ -102,7 +102,7 @@ def made_up(rows, lo, hi, value):
     taken = rows["channel"].astype(np.int64)
     for c in range(lo + 64, hi - 64):
         if not len(taken) or np.abs(taken - c).min() > 3 * reduce.PEAK_APART:
-            new = np.zeros(1, dtype=reduce.PEAK)
+            new = np.zeros(1, dtype=rows.dtype)
             new["channel"], new["value"], new["drift"] = c, value, 0.0
             out = np.concatenate([rows, new])
             return out[np.argsort(out["channel"], kind="stable")], c

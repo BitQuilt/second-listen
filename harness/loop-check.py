@@ -98,12 +98,15 @@ def main(argv):
                               "planted_found": judged["planted_found"], "judge": code["names"]["judge"],
                               "answer_judge": a.get("judge"), "slice": where.get("slice"),
                               "samples_same": where.get("samples") == a.get("samples") == meta.get("samples"),
-                              "bound": meta.get("source") == a.get("source") and
+                              # The product names the samples it was made of, and the source is the blob the
+                              # answer names that holds those samples: the two are bound through the samples.
+                              "bound": meta.get("samples") == where.get("samples") == a.get("samples") and
+                                       code["packed"].name(source) == a.get("source") and
                                        header.get("reduction") == a.get("reduce")}
             if archive and os.path.exists(os.path.join(ROOT, "audit", "audit.py")):
                 ran = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "audit", "audit.py"),
                                       blobs[a["product"]]["path"], blobs[a["source"]]["path"], "--archive", archive,
-                                      "--draws", draws, "--salt", salt], capture_output=True, text=True)
+                                      "--draws", draws, "--salt", salt, "--mirror"], capture_output=True, text=True)
                 try:
                     said["audit"] = {"exit": ran.returncode, **json.loads(ran.stdout.strip().splitlines()[-1])}
                 except (ValueError, IndexError):

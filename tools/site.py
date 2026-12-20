@@ -7,14 +7,16 @@ It writes, under site/:
 
     second-listen.tar.gz    what a machine needs to read slices and take closer looks: the README, the join page, the
                             licence, the manifest, and slice/, search/ and look/; and what the new reading needs
-                            beside them: reading.py, the files its reduction and its judge are named by, the file
-                            that reads a slice with its source, known/products.json, and the two windows of
-                            checks/real its self test reduces. The two windows are nearly all of the archive's
+                            beside them: reading.py, the files its reduction and its judge are named by, the files its
+                            fast reduction and its fast judge are named by, the file that reads a slice with its
+                            source, known/products.json, known/fast.json, and the two windows of checks/real its self
+                            test reduces. The two windows are nearly all of the archive's
                             size. The rest of the checks a better search is held to, a hundred megabytes of
                             recordings, are in the repository and not here, and so are the tests, the audit and the
                             measures.
-    data/step.json          the name of the step this archive holds, the names of its reduction and its judge, each
-                            of its files with its size and hash, and the commit the archive was built from
+    data/step.json          the name of the step this archive holds, the names of its reduction and its judge and of
+                            its fast reduction and its fast judge, each of its files with its size and hash, and the
+                            commit the archive was built from
     data/bands.json         look/bands.json, the bands of known transmitters the pages label
     data/limits.json        measure/limits.py's conversion for the planted lines' six strengths: the flux and the
                             transmitter's power each stands for at each star the file knows, with what is assumed
@@ -24,13 +26,14 @@ The archive is the same bytes whenever it is built from the same files: names in
 built from a clean tree, so that what the site serves is a commit of the repository; --dirty builds from the tree as
 it stands, for trying the site before a commit.
 
-The names of the reduction and the judge are reading.py's own, so this runs in a Python that can make a reading:
-numpy 2 or later and scipy. It refuses where known/products.json was written for another reduction or judge than
-the tree holds, since a copy made from such an archive would fail its own self test; with --dirty it says so and
-builds all the same.
+The names of the reductions and the judges are reading.py's own, so this runs in a Python that can make a reading:
+numpy 2 or later and scipy. It refuses where known/products.json or known/fast.json was written for another
+reduction or judge than the tree holds, since a copy made from such an archive would fail its own self test; with
+--dirty it says so and builds all the same.
 
 --check then unpacks the archive it wrote into a folder of its own and runs, in that copy and with this Python,
 `reading.py --selftest`, `reading.py --name` and `slice/run.py --step`, and holds what they print to data/step.json.
+`files()` gives the archive's list of files without building it.
 It prints one line of JSON and ends non-zero where the copy fails. It takes about half a minute.
 """
 import gzip
@@ -61,6 +64,7 @@ KEPT = (".py", ".json")
 # file that reads a slice and makes its source.
 READING = ("reading.py", "read/source.py")
 JUDGE_FILES = ("judge/judge.py",)  # judge/judge.py names itself by its own bytes
+FAST_JUDGE_FILES = ("judge/fast_judge.py",)  # and judge/fast_judge.py by its own
 TEXT = (".py", ".json", ".md", ".txt")
 # The stars measure/limits.py holds a distance for, by the name a problem's rows give the target.
 LIMIT_STARS = {"HIP17147": {"also": "HD 22879", "distance_pc": limits.DISTANCE_PC, "parallax_mas": limits.PARALLAX_MAS}}
@@ -73,30 +77,44 @@ def names():
         for name in sorted(os.listdir(os.path.join(ROOT, folder))):
             if name.endswith(KEPT):
                 out.append(f"{folder}/{name}")
-    return out + [n for n in reading_files() if n not in out]
+    for name in reading_files():
+        if name not in out:  # reading.py and read/source.py are both the reading's and in the reduction's name
+            out.append(name)
+    return out
 
 
 def reading_files():
-    """What the new reading needs beside the live step's files: the command, the files its reduction and its judge
+    """What the new reading needs beside the live step's files: the command, the files its reductions and its judges
     are named by, the read, the known answers of its self test and the two windows the self test reduces."""
-    reduce_files = reading.loaded()["reduce"].NAME_FILES
-    known = os.path.relpath(reading.KNOWN, ROOT).replace(os.sep, "/")
+    code = reading.loaded()
+    reduce_files = [*code["reduce"].NAME_FILES, *code["fast_reduce"].NAME_FILES]
+    reduce_files = [n for i, n in enumerate(reduce_files) if n not in reduce_files[:i]]
+    known = [os.path.relpath(path, ROOT).replace(os.sep, "/") for path in (reading.KNOWN, reading.KNOWN_FAST)]
     windows = os.path.relpath(reading.WINDOWS, ROOT).replace(os.sep, "/")
-    return [*READING, *reduce_files, *JUDGE_FILES, known, *(f"{windows}/{name}" for name in reading.TESTED)]
+    return [*READING, *reduce_files, *JUDGE_FILES, *FAST_JUDGE_FILES, *known,
+            *(f"{windows}/{name}" for name in reading.TESTED)]
+
+
+def files():
+    """The archive's files, in order, as `names` lists them: what a check of the archive's list reads."""
+    return names()
 
 
 def known_for(names_now):
-    """What to say where known/products.json is not this tree's, or None: a copy would fail its own self test."""
-    with open(reading.KNOWN, encoding="utf-8") as f:
-        known = json.load(f)
-    unlike = [k for k in ("reduce", "judge") if known.get(k) != names_now[k]]
-    listed = [w["file"] for w in known.get("windows", [])]
-    if unlike:
-        return (f"known/products.json was written for another {' and '.join(unlike)} than this tree holds, so a copy "
-                "made from this archive would fail its own self test: python3 reading.py --write-known writes it "
-                "again, where the Pythons were shown to agree")
-    if sorted(listed) != sorted(reading.TESTED):
-        return "known/products.json names other windows than reading.py's self test reads, so the archive lacks one"
+    """What to say where known/products.json or known/fast.json is not this tree's, or None: a copy would fail its own
+    self test."""
+    for path, fields in ((reading.KNOWN, ("reduce", "judge")), (reading.KNOWN_FAST, ("fast_reduce", "fast_judge"))):
+        word = "known/" + os.path.basename(path)
+        with open(path, encoding="utf-8") as f:
+            known = json.load(f)
+        unlike = [k for k in fields if known.get(k) != names_now[k]]
+        listed = [w["file"] for w in known.get("windows", [])]
+        if unlike:
+            return (f"{word} was written for another {' and '.join(unlike)} than this tree holds, so a copy made from "
+                    "this archive would fail its own self test: python3 reading.py --write-known writes it again, "
+                    "where the Pythons were shown to agree")
+        if sorted(listed) != sorted(reading.TESTED):
+            return f"{word} names other windows than reading.py's self test reads, so the archive lacks one"
     return None
 
 
@@ -169,7 +187,7 @@ def check(packed, step):
         code, said, err = ran("slice/run.py", "--step")
         out["step"] = said if code == 0 else err
     out["passed"] = bool(out["selftest"].get("passed") is True and out["step"] == step["step"]
-                         and out["names"] == {"reduce": step["reduce"], "judge": step["judge"]})
+                         and out["names"] == {k: step[k] for k in reading.NAMES})
     print(json.dumps(out))
     return 0 if out["passed"] else 1
 
@@ -207,7 +225,12 @@ def main(argv):
         "reduce_files": list(code["reduce"].NAME_FILES),
         "judge": with_names["judge"],
         "judge_files": list(JUDGE_FILES),
+        "fast_reduce": with_names["fast_reduce"],
+        "fast_reduce_files": list(code["fast_reduce"].NAME_FILES),
+        "fast_judge": with_names["fast_judge"],
+        "fast_judge_files": list(FAST_JUDGE_FILES),
         "selftest": {"known": os.path.relpath(reading.KNOWN, ROOT).replace(os.sep, "/"),
+                     "known_fast": os.path.relpath(reading.KNOWN_FAST, ROOT).replace(os.sep, "/"),
                      "windows": [f for f in files if f.startswith("checks/real/")]},
         "commit": git("rev-parse", "HEAD") + ("+changes" if dirty else ""),
         "archive": {"bytes": len(packed), "sha256": "sha256:" + hashlib.sha256(packed).hexdigest()},
@@ -226,7 +249,8 @@ def main(argv):
     say = sys.stderr.write if "--check" in argv else sys.stdout.write
     say(f"the archive: {len(files)} files, {len(packed)} bytes, {windows} of them the self test's windows before "
         f"packing, {sum(f['lines'] for f in python)} lines of Python in {len(python)} files; the step is "
-        f"{step['step']}, the reduction {step['reduce']}, the judge {step['judge']}, built from {step['commit']}\n")
+        f"{step['step']}, the reduction {step['reduce']}, the judge {step['judge']}, the fast reduction "
+        f"{step['fast_reduce']}, the fast judge {step['fast_judge']}, built from {step['commit']}\n")
     return check(packed, step) if "--check" in argv else 0
 
 

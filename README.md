@@ -122,18 +122,19 @@ The slice step reads 300 MB, searches it and judges it in one go, so a change to
 slice again, and a reading on the record is a key's word for a few numbers. The new reading, built beside the step
 and not yet asked for by any published problem, splits the work and keeps what it read.
 
-- `reading.py` reads a slice once and keeps two things by the hash of their bytes, which the loop puts at the
+- `reading.py` reads a slice once and keeps three things by the hash of their bytes, which the loop puts at the
   tracker beside its answer. The product (`reduce/reduce.py`) is every separate peak above a floor in every scan,
   at most 3,000 to a table with the strongest kept, and everything the judge reads, at most a megabyte. The source
   (`read/source.py`) is each of the 96 chunks of the archive the slice was read from, with its offset, its length,
-  its SHA-256 and the lengths of its 512 blocks.
+  its SHA-256 and the lengths of its 512 blocks. The third, the fast product, is the fast search's, below.
 - `judge/judge.py` is a pure function of the product, so a new rule for judging is run over the products already
   kept, a star in seconds, with no byte read again. `judge/equal_test.py` holds it to the step's events and counts
   on the eleven real windows, five planted cadences and three whole real slices; where a slice is too full for its
   product (slice 108, 530 hits), every hit it could not keep is one the step's own rules say is never an event.
-- `audit/audit.py` checks a reading against the archive's own bytes without reading the slice: it holds what the
-  judge reads together with nothing fetched, checks each event in full from about 12 MB of stamps, and draws
-  windows of 2,048 channels, a little over a megabyte each, from a salt the reading's maker could not foresee.
+- `audit/audit.py` checks a reading's product against the archive's own bytes without reading the slice: it holds
+  what the judge reads together with nothing fetched, checks each event in full from about 12 MB of stamps, and
+  draws windows of 2,048 channels, a little over a megabyte each, from a salt the reading's maker could not foresee.
+  It samples the product's windows and does not check every one, and it does not audit the fast product.
 - Each reading plants 24 lines in its slice's own scans on the target (`reduce/inject.py`, the same on every
   machine), one at each of six strengths and four drifts, and says which came back: a rough sign, slice by slice,
   of how faint a line would have been found there.
@@ -142,6 +143,31 @@ and not yet asked for by any published problem, splits the work and keeps what i
   numbers differ makes no answer. Two equal sums are taken the lower channel first: the step leaves their order to
   numpy's sort, which orders them differently on arm64 and x86-64 machines (`known/README.md`). The check on every
   push (`.github/workflows/check.yml`) runs all of this on x86-64 and arm64 Linux, arm64 macOS and x86-64 Windows.
+
+Beside the three searches the new reading runs a fourth, the fast search (`reduce/fast.py`), for narrow lines
+drifting from about 0.57 to 4.6 Hz/s either way in these L-band recordings, where the steady search stops at about
+0.58 Hz/s. It sums neighbouring channels two, four and eight at a time and runs the steady search's sum on each, with
+every drift a whole number of sixteenths of a channel a time sample, so its numbers are the same on every machine.
+`reduce/fast_reduce.py` keeps what it found in a third blob, the fast product, at most 200,000 bytes, and
+`judge/fast_judge.py` judges it alone, following a hit where its drift carries it as the steady judge does. So the
+three's events and counts are what they would be without it. Their product's name is not: the reduction's name
+covers `reading.py`, which the fast search changed, so a slice's product made now has another name than before. The
+answer gains fields of its own, `fast_events` and the 1.5 Hz/s planted lines found among them, named by
+`fast_reduce`, `fast_judge` and `fast_product`. `reduce/fast_test.py` and `reduce/fast_cadence_test.py` hold how
+faint a line it finds in noise and that at least 28 of thirty lines of each drift come back as fast events,
+`judge/fast_equal_test.py` holds the judge over the packed bytes to the same rules over the whole sums, and the self
+test holds each machine to `known/fast.json` as well as `known/products.json`. `reduce/FAST-DESIGN.md` is its design
+and what the prototype measured.
+
+A tracker takes a reading that has the schema's shape, so an answer may name blobs kept nowhere, or a product that
+judges to another answer. `tools/backed.py <tracker> <problem>` says of every reading of the new kind on a
+problem's record whether it is backed: the product, the source and the fast product at the tracker, each hashing to
+the name the answer gives it; the blobs holding together and being the slice its piece asks for; and the judges over
+the products giving the answer field for field. With `--draws N --salt-from-log` it also audits each backed
+reading's product, salted by the first line of the log after its reveal that another key signed. It reads the
+tracker alone and takes its word for which key signed a line and for the log's chain, since it checks no signature
+and no line's hash. It cannot show that the key that signed a reading read the slice: a product is public once it
+is revealed.
 
 ## The site
 

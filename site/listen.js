@@ -368,6 +368,25 @@
         ),
       );
     if (!opts.tall) return box;
+    // The fast search, in one line: a fast event is a narrow line drifting faster than the three searches reach.
+    if (star.fast) {
+      const f = star.fast;
+      const back = f.found.reduce((a, n) => a + n, 0);
+      const of = f.of.reduce((a, n) => a + n, 0);
+      const at = f.events.map((e) => `${e.f.toFixed(3)} MHz at ${e.drift} Hz/s`).slice(0, 5);
+      box.append(
+        el(
+          'p',
+          'A fast event is a narrow line drifting faster than the three searches reach, from about 0.57 to 4.6 hertz a second, ' +
+            `seen again in each scan on the star and in none off it. In ${plural(f.slices, 'slice', 'slices')} read so far the fast search found ` +
+            (f.events.length
+              ? `${plural(f.events.length, 'fast event', 'fast events')}, ${at.join(', ')}${f.events.length > at.length ? ' and more' : ''}`
+              : 'no fast event') +
+            `, and ${count(back)} of the ${count(of)} lines planted at 1.5 hertz a second came back.`,
+          'fine',
+        ),
+      );
+    }
     const details = el('details');
     details.append(
       el('summary', `What each slice kept at the tracker, for the ${plural(r.slices, 'slice', 'slices')} read so far`),
@@ -445,24 +464,47 @@
       return;
     }
     for (const star of s.stars) {
-      const sec = el('section', undefined, 'star');
-      sec.append(
-        el('h2', `${star.target.replace(/^HIP/, 'HIP ')}, as the Green Bank Telescope recorded it on ${star.date}`),
-        countsOf(star),
+      drawStar(
+        host,
+        s,
+        opts,
+        star,
+        `${star.target.replace(/^HIP/, 'HIP ')}, as the Green Bank Telescope recorded it on ${star.date}`,
       );
-      const band = el('div');
-      const mine = opts.key ? star.by.findIndex((k) => k.toLowerCase() === opts.key) : -1;
-      sec.append(band, legend(star, mine));
-      if (star.reading && star.planted) sec.append(plantedOf(star, s, opts));
-      host.append(sec);
-      drawBand(band, star, {
-        tall: opts.tall,
-        mine,
-        resting:
-          'A bar is a slice, about 3 MHz of the band. Its height is how many narrow lines the search found there. The names under the band are the transmitters of ours that send there, phones, radar and satellites, and the one stretch kept quiet.',
-      });
+      // The readings kept on an earlier version of the star's problem, which a newer version replaced. On the home
+      // page they are said in a sentence; on the board each earlier version is drawn as the newest is.
+      for (const was of star.earlier || []) {
+        if (!was.counts.readings && !was.counts.sealed) continue;
+        const words = `${star.target.replace(/^HIP/, 'HIP ')}, version ${was.version} of its problem, which version ${star.versions} replaced: the readings kept on it`;
+        if (opts.tall) drawStar(host, s, opts, was, words);
+        else {
+          const sec = el('section', undefined, 'star');
+          sec.append(el('h2', words), countsOf(was));
+          host.append(sec);
+        }
+      }
     }
   }
+
+  /* One version of a star's problem: its heading, its sentence, its band and what the colours mean. */
+  function drawStar(host, s, opts, star, heading) {
+    const sec = el('section', undefined, 'star');
+    sec.append(el('h2', heading), countsOf(star));
+    const band = el('div');
+    const mine = opts.key ? star.by.findIndex((k) => k.toLowerCase() === opts.key) : -1;
+    sec.append(band, legend(star, mine));
+    if (star.reading && star.planted) sec.append(plantedOf(star, s, opts));
+    host.append(sec);
+    drawBand(band, star, {
+      tall: opts.tall,
+      mine,
+      resting:
+        'A bar is a slice, about 3 MHz of the band. Its height is how many narrow lines the search found there. The names under the band are the transmitters of ours that send there, phones, radar and satellites, and the one stretch kept quiet.',
+    });
+  }
+
+  /* A star's newest version and each earlier one it has. */
+  const versionsOf = (star) => [star, ...(star.earlier || [])];
 
   /* Voyager 1's line, from the samples in data/voyager.json, drawn in the colours a recording is drawn in. */
   const RAMP = [
@@ -528,7 +570,9 @@
       if (ours.has(k.key.toLowerCase())) mine += k.slices;
       else if (k.slices) others++;
     }
-    const held = `It holds ${plural(t.readings, 'reading', 'readings')} now, of ${plural(t.read_twice + t.read_once, 'slice', 'slices')}`;
+    const earlier = t.earlier && t.earlier.readings ? t.earlier.readings : 0;
+    const slices = s.stars.flatMap(versionsOf).reduce((a, v) => a + v.counts.read_twice + v.counts.read_once, 0);
+    const held = `It holds ${plural(t.readings, 'reading', 'readings')} now, of ${plural(slices, 'slice', 'slices')}`;
     if (!t.readings) p.textContent = 'It holds no reading yet.';
     else if (mine === t.readings)
       p.textContent = `${held}, all from the maintainers' own keys. No volunteer's machine has a reading on it yet.`;
@@ -536,6 +580,9 @@
       p.textContent = `${held}, from ${plural(others, 'key', 'keys')}, none of them the maintainers' own.`;
     else
       p.textContent = `${held}: ${count(mine)} from the maintainers' own keys and ${count(t.readings - mine)} from ${plural(others, 'other key', 'other keys')}.`;
+    // A slice read on two versions of its star's problem is counted on each, and the sentence says how many are old.
+    if (earlier)
+      p.textContent += ` ${plural(earlier, 'reading is', 'readings are')} on an earlier version of a star's problem.`;
   }
 
   /* The home page: the stars, and the line to hand an agent only while there is a star to read. */
@@ -568,12 +615,15 @@
     }
     const t = s.totals;
     const totals = document.getElementById('totals');
+    const earlier = t.earlier && t.earlier.readings ? t.earlier.readings : 0;
     totals.textContent = t.readings
-      ? `${plural(t.readings, 'reading', 'readings')} kept, from ${plural(t.keys, 'key', 'keys')}. ${plural(t.read_twice, 'slice', 'slices')} of ${count(t.slices)} read twice, across ${plural(t.stars, 'star', 'stars')}${t.read_twice ? `, ${count(t.blind)} of those pairs blind` : ''}. ${plural(t.events, 'event', 'events')}.`
+      ? `${plural(t.readings, 'reading', 'readings')} kept${earlier ? `, ${count(earlier)} of them on an earlier version of a star's problem,` : ''} from ${plural(t.keys, 'key', 'keys')}. ${plural(t.read_twice, 'slice', 'slices')} of ${count(t.slices)} read twice${earlier ? ' on the newest versions' : ''}, across ${plural(t.stars, 'star', 'stars')}${t.read_twice ? `, ${count(t.blind)} of those pairs blind` : ''}. ${plural(t.events, 'event', 'events')}.`
       : 'No reading is on the record yet.';
     const events = document.getElementById('events');
     events.replaceChildren();
-    const all = s.stars.flatMap((star) => star.events.map((e) => ({ star, e })));
+    const all = s.stars.flatMap((star) =>
+      versionsOf(star).flatMap((v) => v.events.map((e) => ({ star, e, version: v === star ? 0 : v.version }))),
+    );
     if (!all.length) {
       const tr = el('tr');
       const td = el(
@@ -584,14 +634,14 @@
       tr.append(td);
       events.append(tr);
     }
-    for (const { star, e } of all) {
+    for (const { star, e, version } of all) {
       const tr = el('tr');
       const looks = !e.looks
         ? 'not asked yet'
         : (e.looks.verdicts.length ? e.looks.verdicts.join(', ') : 'none opened yet') +
           (e.looks.sealed ? `, ${e.looks.sealed} sealed` : '');
       tr.append(
-        el('td', `${star.target.replace(/^HIP/, 'HIP ')}, slice ${e.slice}`),
+        el('td', `${star.target.replace(/^HIP/, 'HIP ')}, slice ${e.slice}${version ? `, version ${version}` : ''}`),
         el('td', `${e.f.toFixed(6)} MHz`, 'mono'),
         el('td', `${e.drift >= 0 ? '+' : ''}${e.drift.toFixed(2)} Hz/s, ${e.kind}`, 'mono'),
         el('td', `${e.found} of ${e.of}`),
@@ -640,7 +690,7 @@
   async function refresh() {
     try {
       last = await summary();
-      if (!limitsAsked && last.stars.some((star) => star.reading)) {
+      if (!limitsAsked && last.stars.flatMap(versionsOf).some((star) => star.reading)) {
         limitsAsked = true;
         try {
           const r = await fetch('/data/limits.json');

@@ -1,0 +1,2331 @@
+{
+ "what": "second-listen across, the rule tested on slices it was not chosen on",
+ "rule_file": "measure/across-rule.json",
+ "rule_hash": "sha256:104491b3b4285ba01593e8cd91e5d6055397e4c139ef3fea3de54aae20a28f08",
+ "rule": {
+  "what": "The rule judge/across.py is held to on slices it was not chosen on, written down before any of those slices was judged by it. measure/across.py's first run chose the rule and the height on slices 186 and 168, after seeing their background, so its gain could not be told from the choice. This file fixes both, and says beforehand what would count as a gain, so the next run on other slices is a test of the rule and not a search for one.",
+  "written": "2026-12-20T04:24Z",
+  "rule": {
+   "judge": "judge/across.py's `candidates`, with in_all true and nothing_off false: a track sums to J or more over the three scans on the target, with a peak in each of the three, and to under J over the three scans off it",
+   "J": 8.5,
+   "chosen_on": [
+    "hip17147-a 186",
+    "hip17147-a 168"
+   ],
+   "chosen_as": "the lowest height at which the swapped labels gave no candidate in the two slices, on 19 December 2026"
+  },
+  "scored_on": [
+   "hip17147-a 169",
+   "hip17147-a 170",
+   "hip17147-a 171",
+   "hip17147-a 172",
+   "hip17147-a 173",
+   "hip17147-a 174",
+   "hip17147-a 175",
+   "hip17147-a 176"
+  ],
+  "scored_on_are": "eight slices of 1400 to 1424 MHz, the band kept quiet for the hydrogen line, read from the archive on 19 December 2026 and never judged by this rule before this file was written",
+  "lines": "the planted lines of reduce/inject.py's ladder with drifts up to 0.45 Hz/s, three a strength a slice, 24 a strength over the eight slices, each judged from the product alone (judge/across.py's with_planted)",
+  "gain_is": "the live rule's strength at half recovery over this rule's, each from the planted lines found at each strength, a straight line between the two strengths either side, with the 95% interval its counts allow",
+  "background_is": "this rule's candidates over the eight slices with the scans on and off the target swapped, and with the scans on the target slid against one another, beside the live rule's events under the real labels",
+  "a_gain_is_claimed_where": "the low end of the ratio's 95% interval is above 1, and the swapped labels give at most one candidate over the eight slices. Anything else is reported as no gain shown, whatever the ratio's middle."
+ },
+ "J": 8.5,
+ "in_all": true,
+ "slices": [
+  "169",
+  "170",
+  "171",
+  "172",
+  "173",
+  "174",
+  "175",
+  "176"
+ ],
+ "slides": 20,
+ "step": 3001,
+ "judge": "sha256:57c512fe5f60ad4fc22639820490f571a99e02c1516752bfa586831268bc9f4d",
+ "reduction_when_scored": "sha256:5ab0ab585da282ed60aed5f091dc8430560caf4bde36e61878cadf3aeb768de6",
+ "products": {
+  "169": "sha256:111e7f69343e3d56012af039b90cda06dd607352ec806df0816cf615882b4931",
+  "170": "sha256:7838153b68c80440e11602bf8616139a6c8dbf3c11ac6851c1a4787ac2f6b23d",
+  "171": "sha256:7ca627d0e7a11a4e22c1efb02cfd5b5bdade33f74e2e8a92359f755c2d3c6827",
+  "172": "sha256:7f92393b357f6e962b2e5c44af3ebe5a3576ab55c1b3832c994b204e84593b13",
+  "173": "sha256:95b3f9d6d0c96cdfef6c4c8027404d4063ffc876c77c2251729e1402c596efb1",
+  "174": "sha256:68d0d0cea679434a014bf6018df5ad1779efc4f964f90b046d8dffa94aca15f6",
+  "175": "sha256:716e2145cad787596a81159b414fd46a52911537ac8809063f3725ad30cc6dbb",
+  "176": "sha256:4a06685ff7758a5fe893995061dfbb42d511eabcbdcf7521a66084c0a7fdf4d9"
+ },
+ "intervals_are": "exact 95% intervals, measure/exact.py's: a share's for lines found of lines planted, a Poisson count's for candidates a run. Each is the count's alone and the truth is wider. The ratio's is the spread of draws from both judges' counts, each apart (`spread`).",
+ "lines_are": "the planted lines of drifts up to 0.45 Hz/s. A line the product kept no peaks for, or whose live fate is unjudged, is left out of both sides; one whose live fate is crowded is counted as not found by the live rule, as measure/across.py has always counted them",
+ "strengths": [
+  6.0,
+  8.0,
+  10.0,
+  14.0,
+  20.0,
+  40.0
+ ],
+ "lines_by_strength": [
+  24,
+  24,
+  24,
+  24,
+  24,
+  24
+ ],
+ "lines_left_out_without_peaks": 0,
+ "lines_left_out_unjudged": 0,
+ "lines_crowded_counted_not_found": 0,
+ "across_found_by_strength": [
+  1,
+  13,
+  18,
+  24,
+  24,
+  24
+ ],
+ "across_found_interval_95": [
+  [
+   0.0011,
+   0.2112
+  ],
+  [
+   0.3282,
+   0.7445
+  ],
+  [
+   0.5329,
+   0.9023
+  ],
+  [
+   0.8575,
+   1.0
+  ],
+  [
+   0.8575,
+   1.0
+  ],
+  [
+   0.8575,
+   1.0
+  ]
+ ],
+ "live_found_by_strength": [
+  0,
+  0,
+  6,
+  16,
+  24,
+  23
+ ],
+ "live_found_interval_95": [
+  [
+   0.0,
+   0.1425
+  ],
+  [
+   0.0,
+   0.1425
+  ],
+  [
+   0.0977,
+   0.4671
+  ],
+  [
+   0.4468,
+   0.8437
+  ],
+  [
+   0.8575,
+   1.0
+  ],
+  [
+   0.7888,
+   0.9989
+  ]
+ ],
+ "across_half": 7.83,
+ "live_half": 12.4,
+ "ratio": {
+  "of_the_halves": 1.58,
+  "interval_95": [
+   1.2,
+   1.98
+  ],
+  "median_of_draws": 1.57,
+  "holds_1": false,
+  "share_of_draws_under_1.2": 0.024,
+  "share_of_draws_at_or_under_1": 0.001,
+  "draws": 20000,
+  "draws_with_no_half": 0,
+  "draws_are": "each judge's counts apart, not as pairs"
+ },
+ "paired_by_strength": {
+  "both": [
+   0,
+   0,
+   6,
+   16,
+   24,
+   23
+  ],
+  "across_alone": [
+   1,
+   13,
+   12,
+   8,
+   0,
+   1
+  ],
+  "live_alone": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "neither": [
+   23,
+   11,
+   6,
+   0,
+   0,
+   0
+  ]
+ },
+ "background": {
+  "this_rule_swapped_labels": {
+   "count": 6,
+   "runs": 8,
+   "a_run": 0.75,
+   "interval_95": [
+    0.2752,
+    1.632
+   ]
+  },
+  "this_rule_slid_on_the_target": {
+   "count": 1,
+   "runs": 160,
+   "a_run": 0.00625,
+   "interval_95": [
+    0.0001582,
+    0.03482
+   ]
+  },
+  "this_rule_real_labels": {
+   "count": 5,
+   "runs": 8,
+   "a_run": 0.625,
+   "interval_95": [
+    0.2029,
+    1.459
+   ]
+  },
+  "live_rule_events_real_labels": {
+   "count": 0,
+   "runs": 8,
+   "a_run": 0.0,
+   "interval_95": [
+    0.0,
+    0.4611
+   ]
+  },
+  "a_run_is": "a count over its runs: the slices for the labels, the slices times the slides for the slid"
+ },
+ "verdict": "no gain shown",
+ "verdict_why": [
+  "the swapped labels give 6 candidates over the 8 slices, more than one"
+ ],
+ "criterion": "the low end of the ratio's 95% interval is above 1, and the swapped labels give at most one candidate over the eight slices. Anything else is reported as no gain shown, whatever the ratio's middle.",
+ "per_slice": {
+  "169": {
+   "product": "sha256:111e7f69343e3d56012af039b90cda06dd607352ec806df0816cf615882b4931",
+   "bytes": 305390,
+   "made_with_reduction": "sha256:5ab0ab585da282ed60aed5f091dc8430560caf4bde36e61878cadf3aeb768de6",
+   "capped": [
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    }
+   ],
+   "planted_without_peaks": [],
+   "live": {
+    "events": [],
+    "counts": {
+     "hits": 8,
+     "still": 2,
+     "wide": 0,
+     "off_target_too": 6,
+     "not_again": 0,
+     "crowded": 0,
+     "unjudged": 0
+    }
+   },
+   "real": 1,
+   "real_not_todays": [
+    {
+     "channel": 503704.47,
+     "frequency_mhz": 1422.363575,
+     "drift_hz_s": 0.2743,
+     "sum": 9.18,
+     "found": 3,
+     "values": [
+      5.05,
+      5.29,
+      5.57
+     ],
+     "off": 7.25,
+     "off_found": 1,
+     "still": false
+    }
+   ],
+   "swapped": 1,
+   "swapped_listed": [
+    {
+     "channel": 503519.0,
+     "frequency_mhz": 1422.364101,
+     "drift_hz_s": -0.4761,
+     "sum": 9.23,
+     "found": 3,
+     "values": [
+      4.69,
+      5.37,
+      5.94
+     ],
+     "off": 8.45,
+     "off_found": 3,
+     "still": false
+    }
+   ],
+   "slid_on": 0,
+   "slid_on_by_slide": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "170": {
+   "product": "sha256:7838153b68c80440e11602bf8616139a6c8dbf3c11ac6851c1a4787ac2f6b23d",
+   "bytes": 324821,
+   "made_with_reduction": "sha256:5ab0ab585da282ed60aed5f091dc8430560caf4bde36e61878cadf3aeb768de6",
+   "capped": [
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    }
+   ],
+   "planted_without_peaks": [],
+   "live": {
+    "events": [],
+    "counts": {
+     "hits": 13,
+     "still": 5,
+     "wide": 0,
+     "off_target_too": 8,
+     "not_again": 0,
+     "crowded": 0,
+     "unjudged": 0
+    }
+   },
+   "real": 1,
+   "real_not_todays": [
+    {
+     "channel": 488414.44,
+     "frequency_mhz": 1419.433689,
+     "drift_hz_s": 0.5502,
+     "sum": 8.58,
+     "found": 3,
+     "values": [
+      5.2,
+      4.24,
+      5.41
+     ],
+     "off": 7.66,
+     "off_found": 2,
+     "still": false
+    }
+   ],
+   "swapped": 1,
+   "swapped_listed": [
+    {
+     "channel": 488445.52,
+     "frequency_mhz": 1419.433601,
+     "drift_hz_s": 0.5281,
+     "sum": 8.83,
+     "found": 3,
+     "values": [
+      5.13,
+      5.51,
+      4.66
+     ],
+     "off": 7.62,
+     "off_found": 1,
+     "still": false
+    }
+   ],
+   "slid_on": 0,
+   "slid_on_by_slide": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "171": {
+   "product": "sha256:7ca627d0e7a11a4e22c1efb02cfd5b5bdade33f74e2e8a92359f755c2d3c6827",
+   "bytes": 308317,
+   "made_with_reduction": "sha256:5ab0ab585da282ed60aed5f091dc8430560caf4bde36e61878cadf3aeb768de6",
+   "capped": [
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    }
+   ],
+   "planted_without_peaks": [],
+   "live": {
+    "events": [],
+    "counts": {
+     "hits": 8,
+     "still": 2,
+     "wide": 0,
+     "off_target_too": 6,
+     "not_again": 0,
+     "crowded": 0,
+     "unjudged": 0
+    }
+   },
+   "real": 0,
+   "real_not_todays": [],
+   "swapped": 1,
+   "swapped_listed": [
+    {
+     "channel": 58425.0,
+     "frequency_mhz": 1417.679685,
+     "drift_hz_s": -0.4761,
+     "sum": 8.74,
+     "found": 3,
+     "values": [
+      5.0,
+      4.92,
+      5.21
+     ],
+     "off": 7.22,
+     "off_found": 2,
+     "still": false
+    }
+   ],
+   "slid_on": 1,
+   "slid_on_by_slide": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "172": {
+   "product": "sha256:7f92393b357f6e962b2e5c44af3ebe5a3576ab55c1b3832c994b204e84593b13",
+   "bytes": 306370,
+   "made_with_reduction": "sha256:5ab0ab585da282ed60aed5f091dc8430560caf4bde36e61878cadf3aeb768de6",
+   "capped": [
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    }
+   ],
+   "planted_without_peaks": [],
+   "live": {
+    "events": [],
+    "counts": {
+     "hits": 10,
+     "still": 2,
+     "wide": 0,
+     "off_target_too": 8,
+     "not_again": 0,
+     "crowded": 0,
+     "unjudged": 0
+    }
+   },
+   "real": 0,
+   "real_not_todays": [],
+   "swapped": 0,
+   "swapped_listed": [],
+   "slid_on": 0,
+   "slid_on_by_slide": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "173": {
+   "product": "sha256:95b3f9d6d0c96cdfef6c4c8027404d4063ffc876c77c2251729e1402c596efb1",
+   "bytes": 313047,
+   "made_with_reduction": "sha256:5ab0ab585da282ed60aed5f091dc8430560caf4bde36e61878cadf3aeb768de6",
+   "capped": [
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    }
+   ],
+   "planted_without_peaks": [],
+   "live": {
+    "events": [],
+    "counts": {
+     "hits": 12,
+     "still": 4,
+     "wide": 0,
+     "off_target_too": 8,
+     "not_again": 0,
+     "crowded": 0,
+     "unjudged": 0
+    }
+   },
+   "real": 0,
+   "real_not_todays": [],
+   "swapped": 0,
+   "swapped_listed": [],
+   "slid_on": 0,
+   "slid_on_by_slide": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "174": {
+   "product": "sha256:68d0d0cea679434a014bf6018df5ad1779efc4f964f90b046d8dffa94aca15f6",
+   "bytes": 281065,
+   "made_with_reduction": "sha256:5ab0ab585da282ed60aed5f091dc8430560caf4bde36e61878cadf3aeb768de6",
+   "capped": [
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    }
+   ],
+   "planted_without_peaks": [],
+   "live": {
+    "events": [],
+    "counts": {
+     "hits": 8,
+     "still": 2,
+     "wide": 0,
+     "off_target_too": 6,
+     "not_again": 0,
+     "crowded": 0,
+     "unjudged": 0
+    }
+   },
+   "real": 0,
+   "real_not_todays": [],
+   "swapped": 0,
+   "swapped_listed": [],
+   "slid_on": 0,
+   "slid_on_by_slide": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "175": {
+   "product": "sha256:716e2145cad787596a81159b414fd46a52911537ac8809063f3725ad30cc6dbb",
+   "bytes": 324815,
+   "made_with_reduction": "sha256:5ab0ab585da282ed60aed5f091dc8430560caf4bde36e61878cadf3aeb768de6",
+   "capped": [
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    }
+   ],
+   "planted_without_peaks": [],
+   "live": {
+    "events": [],
+    "counts": {
+     "hits": 8,
+     "still": 2,
+     "wide": 0,
+     "off_target_too": 6,
+     "not_again": 0,
+     "crowded": 0,
+     "unjudged": 0
+    }
+   },
+   "real": 2,
+   "real_not_todays": [
+    {
+     "channel": 411306.0,
+     "frequency_mhz": 1404.786126,
+     "drift_hz_s": -0.3106,
+     "sum": 9.51,
+     "found": 3,
+     "values": [
+      5.33,
+      5.08,
+      6.07
+     ],
+     "off": 6.93,
+     "off_found": 0,
+     "still": false
+    },
+    {
+     "channel": 411629.0,
+     "frequency_mhz": 1404.78521,
+     "drift_hz_s": 0.5723,
+     "sum": 9.37,
+     "found": 3,
+     "values": [
+      5.66,
+      4.62,
+      5.96
+     ],
+     "off": 7.53,
+     "off_found": 2,
+     "still": false
+    }
+   ],
+   "swapped": 0,
+   "swapped_listed": [],
+   "slid_on": 0,
+   "slid_on_by_slide": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "176": {
+   "product": "sha256:4a06685ff7758a5fe893995061dfbb42d511eabcbdcf7521a66084c0a7fdf4d9",
+   "bytes": 345603,
+   "made_with_reduction": "sha256:5ab0ab585da282ed60aed5f091dc8430560caf4bde36e61878cadf3aeb768de6",
+   "capped": [
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    },
+    {
+     "blinking": false,
+     "curved": false,
+     "steady": false
+    }
+   ],
+   "planted_without_peaks": [],
+   "live": {
+    "events": [],
+    "counts": {
+     "hits": 14,
+     "still": 5,
+     "wide": 0,
+     "off_target_too": 9,
+     "not_again": 0,
+     "crowded": 0,
+     "unjudged": 0
+    }
+   },
+   "real": 1,
+   "real_not_todays": [
+    {
+     "channel": 396196.86,
+     "frequency_mhz": 1401.855727,
+     "drift_hz_s": 0.495,
+     "sum": 8.61,
+     "found": 3,
+     "values": [
+      5.81,
+      4.84,
+      4.26
+     ],
+     "off": 7.66,
+     "off_found": 2,
+     "still": false
+    }
+   ],
+   "swapped": 3,
+   "swapped_listed": [
+    {
+     "channel": 837535.0,
+     "frequency_mhz": 1400.604311,
+     "drift_hz_s": 0.5833,
+     "sum": 11.54,
+     "found": 3,
+     "values": [
+      5.56,
+      5.8,
+      8.62
+     ],
+     "off": 7.02,
+     "off_found": 1,
+     "still": false
+    },
+    {
+     "channel": 396263.99,
+     "frequency_mhz": 1401.855537,
+     "drift_hz_s": 0.3957,
+     "sum": 9.48,
+     "found": 3,
+     "values": [
+      5.4,
+      5.49,
+      5.52
+     ],
+     "off": 6.93,
+     "off_found": 0,
+     "still": false
+    },
+    {
+     "channel": 395961.0,
+     "frequency_mhz": 1401.856396,
+     "drift_hz_s": -0.443,
+     "sum": 9.09,
+     "found": 3,
+     "values": [
+      4.42,
+      5.26,
+      6.06
+     ],
+     "off": 7.44,
+     "off_found": 1,
+     "still": false
+    }
+   ],
+   "slid_on": 0,
+   "slid_on_by_slide": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "planted": [
+  {
+   "slice": "169",
+   "id": 8,
+   "strength": 10.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 9,
+   "strength": 10.0,
+   "drift_hz_s": 0.2,
+   "live": "not_again",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 0,
+   "strength": 6.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "169",
+   "id": 4,
+   "strength": 8.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 5,
+   "strength": 8.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 22,
+   "strength": 40.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 20,
+   "strength": 40.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 1,
+   "strength": 6.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "169",
+   "id": 17,
+   "strength": 20.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 13,
+   "strength": 14.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 14,
+   "strength": 14.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 6,
+   "strength": 8.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "169",
+   "id": 18,
+   "strength": 20.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 16,
+   "strength": 20.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 21,
+   "strength": 40.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 12,
+   "strength": 14.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "169",
+   "id": 10,
+   "strength": 10.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "169",
+   "id": 2,
+   "strength": 6.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "170",
+   "id": 14,
+   "strength": 14.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 17,
+   "strength": 20.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 8,
+   "strength": 10.0,
+   "drift_hz_s": 0.05,
+   "live": "not_again",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 9,
+   "strength": 10.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 13,
+   "strength": 14.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 20,
+   "strength": 40.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 21,
+   "strength": 40.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 0,
+   "strength": 6.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "170",
+   "id": 5,
+   "strength": 8.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 12,
+   "strength": 14.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 4,
+   "strength": 8.0,
+   "drift_hz_s": 0.05,
+   "live": "not_again",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 18,
+   "strength": 20.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 22,
+   "strength": 40.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 6,
+   "strength": 8.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "170",
+   "id": 2,
+   "strength": 6.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "170",
+   "id": 16,
+   "strength": 20.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "170",
+   "id": 10,
+   "strength": 10.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "170",
+   "id": 1,
+   "strength": 6.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "171",
+   "id": 12,
+   "strength": 14.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 10,
+   "strength": 10.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 21,
+   "strength": 40.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 14,
+   "strength": 14.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 13,
+   "strength": 14.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 8,
+   "strength": 10.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 9,
+   "strength": 10.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 22,
+   "strength": 40.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 5,
+   "strength": 8.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 0,
+   "strength": 6.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "171",
+   "id": 20,
+   "strength": 40.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 17,
+   "strength": 20.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 6,
+   "strength": 8.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "171",
+   "id": 18,
+   "strength": 20.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 4,
+   "strength": 8.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "171",
+   "id": 2,
+   "strength": 6.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "171",
+   "id": 1,
+   "strength": 6.0,
+   "drift_hz_s": 0.2,
+   "live": "off_target_too",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "171",
+   "id": 16,
+   "strength": 20.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 8,
+   "strength": 10.0,
+   "drift_hz_s": 0.05,
+   "live": "not_again",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 17,
+   "strength": 20.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 22,
+   "strength": 40.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 13,
+   "strength": 14.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 9,
+   "strength": 10.0,
+   "drift_hz_s": 0.2,
+   "live": "off_target_too",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 20,
+   "strength": 40.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 21,
+   "strength": 40.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 2,
+   "strength": 6.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "172",
+   "id": 10,
+   "strength": 10.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "172",
+   "id": 0,
+   "strength": 6.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 1,
+   "strength": 6.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "172",
+   "id": 6,
+   "strength": 8.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "172",
+   "id": 16,
+   "strength": 20.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 4,
+   "strength": 8.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 5,
+   "strength": 8.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "172",
+   "id": 18,
+   "strength": 20.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 12,
+   "strength": 14.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "172",
+   "id": 14,
+   "strength": 14.0,
+   "drift_hz_s": 0.45,
+   "live": "not_again",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 8,
+   "strength": 10.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 20,
+   "strength": 40.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 6,
+   "strength": 8.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "173",
+   "id": 21,
+   "strength": 40.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 17,
+   "strength": 20.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 0,
+   "strength": 6.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "173",
+   "id": 2,
+   "strength": 6.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "173",
+   "id": 16,
+   "strength": 20.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 13,
+   "strength": 14.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 22,
+   "strength": 40.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 14,
+   "strength": 14.0,
+   "drift_hz_s": 0.45,
+   "live": "not_again",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 10,
+   "strength": 10.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "173",
+   "id": 1,
+   "strength": 6.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "173",
+   "id": 12,
+   "strength": 14.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 4,
+   "strength": 8.0,
+   "drift_hz_s": 0.05,
+   "live": "not_again",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 9,
+   "strength": 10.0,
+   "drift_hz_s": 0.2,
+   "live": "not_again",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 18,
+   "strength": 20.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "173",
+   "id": 5,
+   "strength": 8.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 22,
+   "strength": 40.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 2,
+   "strength": 6.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "174",
+   "id": 1,
+   "strength": 6.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "174",
+   "id": 4,
+   "strength": 8.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 17,
+   "strength": 20.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 16,
+   "strength": 20.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 21,
+   "strength": 40.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 6,
+   "strength": 8.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "174",
+   "id": 9,
+   "strength": 10.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 18,
+   "strength": 20.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 0,
+   "strength": 6.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "174",
+   "id": 13,
+   "strength": 14.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 8,
+   "strength": 10.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 20,
+   "strength": 40.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 14,
+   "strength": 14.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 5,
+   "strength": 8.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "174",
+   "id": 12,
+   "strength": 14.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "174",
+   "id": 10,
+   "strength": 10.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "175",
+   "id": 14,
+   "strength": 14.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 0,
+   "strength": 6.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "175",
+   "id": 21,
+   "strength": 40.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 20,
+   "strength": 40.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 13,
+   "strength": 14.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 16,
+   "strength": 20.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 8,
+   "strength": 10.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 12,
+   "strength": 14.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 9,
+   "strength": 10.0,
+   "drift_hz_s": 0.2,
+   "live": "not_again",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 2,
+   "strength": 6.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "175",
+   "id": 1,
+   "strength": 6.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "175",
+   "id": 17,
+   "strength": 20.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 5,
+   "strength": 8.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "175",
+   "id": 10,
+   "strength": 10.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 6,
+   "strength": 8.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "175",
+   "id": 4,
+   "strength": 8.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 22,
+   "strength": 40.0,
+   "drift_hz_s": 0.45,
+   "live": "off_target_too",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "175",
+   "id": 18,
+   "strength": 20.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 6,
+   "strength": 8.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "176",
+   "id": 22,
+   "strength": 40.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 10,
+   "strength": 10.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "176",
+   "id": 5,
+   "strength": 8.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 8,
+   "strength": 10.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 1,
+   "strength": 6.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "176",
+   "id": 2,
+   "strength": 6.0,
+   "drift_hz_s": 0.45,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "176",
+   "id": 0,
+   "strength": 6.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": false
+  },
+  {
+   "slice": "176",
+   "id": 16,
+   "strength": 20.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 21,
+   "strength": 40.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 4,
+   "strength": 8.0,
+   "drift_hz_s": 0.05,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 14,
+   "strength": 14.0,
+   "drift_hz_s": 0.45,
+   "live": "not_again",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 13,
+   "strength": 14.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 12,
+   "strength": 14.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 18,
+   "strength": 20.0,
+   "drift_hz_s": 0.45,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 17,
+   "strength": 20.0,
+   "drift_hz_s": 0.2,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 20,
+   "strength": 40.0,
+   "drift_hz_s": 0.05,
+   "live": "event",
+   "scored": true,
+   "across": true
+  },
+  {
+   "slice": "176",
+   "id": 9,
+   "strength": 10.0,
+   "drift_hz_s": 0.2,
+   "live": "faint",
+   "scored": true,
+   "across": true
+  }
+ ]
+}

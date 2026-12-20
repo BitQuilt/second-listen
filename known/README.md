@@ -1,10 +1,11 @@
 # Known answers
 
 Two machines' readings of a slice stand beside each other only where the two compute the same numbers. A known
-answer is a result the slice step gives on bytes every copy of this repository holds, written down once and held on
-every machine after: a name for every sum the step makes there, and a real transmitter in a real recording that the
-searches find. `.github/workflows/check.yml` holds each push and pull request to them on x86-64 Linux, arm64 Linux,
-arm64 macOS and x86-64 Windows, under Python 3.11 and 3.13, and once more with the newest numpy and scipy.
+answer is a result given on bytes every copy of this repository holds, written down once and held on every machine
+after: a name for every sum the slice step makes there, the names of what the new reading makes of two real windows,
+and a real transmitter in a real recording that the searches find. `.github/workflows/check.yml` holds each push and
+pull request to them on x86-64 Linux, arm64 Linux, arm64 macOS and x86-64 Windows, under Python 3.11 and 3.13, and
+once more with the newest numpy and scipy.
 
 ## What each file holds
 
@@ -13,6 +14,15 @@ arm64 macOS and x86-64 Windows, under Python 3.11 and 3.13, and once more with t
   with `digests.json` and names the first table and value that differ, and what it ran on. It refuses numpy before 2.
 - `digests.json` is the known names: one for all, one a table, and each array's, so a difference is traced to its
   scan and its search. `python3 known/digest.py --write` writes it.
+- `products.json` is what the new reading makes of two windows of `checks/real`, a quiet one (186-473752) and a
+  crowded one (108-497664): the reduction's and the judge's names, and for each window its samples, the name and
+  size of its packed product and the answer the judge gives. `python3 reading.py --selftest` holds a machine to it
+  before any answer, and `python3 reading.py --write-known` writes it.
+- `fast.json` is the same for the fast search, written and held beside `products.json`: the fast reduction's and the
+  fast judge's names, and for each of the two windows its samples, the name and size of its packed fast product and
+  the fast answer. It is a file of its own so that a change to the fast search's own files, which the reduction's
+  name does not cover, does not rewrite `products.json`; a change to `reading.py`, which both names cover, rewrites
+  both.
 - `voyager.h5` is sixteen time samples by 16,384 channels of Breakthrough Listen's test recording of the Voyager 1
   spacecraft, unchanged, with the carrier crossing the middle. It is a recording in Breakthrough Listen's own format,
   so a search runs on it as on any other.
@@ -22,10 +32,13 @@ arm64 macOS and x86-64 Windows, under Python 3.11 and 3.13, and once more with t
   is.
 - `voyager_test.py` measures the carrier's line with no search, and holds the steady, curved and blinking searches
   to it.
-- `all.py` runs every `reduce/*_test.py`, `judge/*_test.py` and `read/*_test.py` that needs no network, and says
-  which failed.
+- `all.py` runs every `*_test.py` in `reduce/`, `judge/`, `read/`, `audit/`, `tools/` and `measure/` that does not
+  say it needs the network, and says which failed.
 
 ## What they are known to be
+
+The names in `products.json` and `fast.json` change whenever the code their names cover changes, and are written
+again then; each file says the Python, numpy, scipy and machine it was written with.
 
 The slice step named `sha256:b6228e77f4ca3b0e5f46267bf1bdf6d14de28d229c94d881e23ca83f11083cd2` gives, over the
 noise and the eleven windows, 12,779,520 sums from 34,078,720 samples, and their one name is

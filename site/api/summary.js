@@ -16,7 +16,18 @@
  *
  * A star's slices are read by the slice step or by the new reading (reading.py), and a reading says which by its
  * fields: one of the new kind names a reduction and counts the planted lines it found. For a star with any such
- * reading the summary adds two things, `reading` and `planted`, and for a star with none it is what it was.
+ * reading the summary adds two things, `reading` and `planted`, and for a star with none it is what it was. Where such
+ * a reading carries the fast search's fields, narrow lines drifting faster than the three searches reach, the star
+ * gains `fast` too: its fast events, and its planted lines at 1.5 Hz/s found again at each strength.
+ *
+ * A star's next version, as a new reading asks for, is published with `prev` naming the one before, and the
+ * tracker's index lists the newest version alone. The readings already kept stay on the record of the version they
+ * were made on, which the tracker still serves by its hash. So for a star whose listing says it has more than one
+ * version, the summary follows `prev` back from the newest and reads each earlier version as it reads a star, and
+ * gives them as the star's `earlier`, newest first, each with `version`, its number along the line. The totals count
+ * every version's readings, keys and events, and `totals.earlier` says how many of them are on earlier versions;
+ * the counts of slices, the pairs among them and what is sealed are the newest versions' alone, since a slice of an
+ * earlier version is the same slice asked for again.
  *
  * SL_TRACKER and SL_OWNER take the place of the tracker and the owner, and SL_RELEASES of where the executable is,
  * for trying the site against another tracker.
@@ -88,6 +99,15 @@ function newKind(ret) {
     unjudged: whole(ret.unjudged),
     product: blobName(ret.product),
     source: blobName(ret.source),
+    fast: Array.isArray(ret.fast_planted_found)
+      ? {
+          frequencies: (ret.fast_frequencies_mhz || []).map(Number),
+          drifts: (ret.fast_drifts_hz_s || []).map(Number),
+          also: (ret.fast_also || []).map(String),
+          found: ret.fast_planted_found.map(whole),
+          product: blobName(ret.fast_product),
+        }
+      : null,
   };
 }
 
@@ -115,6 +135,8 @@ function starOf(problem, envelope, rows, state, answers) {
   // The new reading: for each slice, what its first reading of that kind says, or null; and the star's sums.
   const planted = [];
   let reading = null;
+  // The fast search's word, where a reading of the new kind carries it: its events and its 1.5 Hz/s planted lines.
+  let fast = null;
   for (const p of pieces) {
     const row = rows[numberOf(p.name) - 1] || {};
     const readings = read.get(p.name) || [];
@@ -195,6 +217,22 @@ function starOf(problem, envelope, rows, state, answers) {
         crowded: 0,
         unjudged: 0,
       };
+      if (kept.fast) {
+        fast = fast || { slices: 0, events: [], found: [], of: [] };
+        fast.slices++;
+        kept.fast.frequencies.forEach((f, i) =>
+          fast.events.push({
+            slice: row.number,
+            f,
+            drift: kept.fast.drifts[i] || 0,
+            also: kept.fast.also[i] || '',
+          }),
+        );
+        kept.fast.found.forEach((n, i) => {
+          fast.found[i] = (fast.found[i] || 0) + n;
+          fast.of[i] = (fast.of[i] || 0) + 1;
+        });
+      }
       reading.slices++;
       reading.crowded += kept.crowded;
       reading.unjudged += kept.unjudged;
@@ -224,6 +262,7 @@ function starOf(problem, envelope, rows, state, answers) {
     by,
     who,
     ...(reading ? { reading, planted } : {}),
+    ...(fast ? { fast } : {}),
     readers: [...keys.values()],
   };
 }
@@ -279,6 +318,23 @@ export async function summarize(cfg, get, kept = KEPT) {
     ]);
     return { envelope, rows, state, answers };
   };
+  // The versions before a star's newest, newest first, each read as a star is: back along `prev` from the newest's
+  // envelope, as many as the listing counts, and never past a hash already read.
+  const earlierOf = async (p, envelope) => {
+    const out = [];
+    const seen = new Set([p.problem]);
+    let at = envelope;
+    for (let version = Number(p.versions || 1) - 1; version >= 1; version--) {
+      const prev = (at.problem || {}).prev;
+      if (typeof prev !== 'string' || seen.has(prev)) break;
+      seen.add(prev);
+      const was = { problem: prev, slug: p.slug, versions: version };
+      const w = await whole(was, 'slices');
+      out.push({ ...starOf(was, w.envelope, w.rows, w.state, w.answers), version });
+      at = w.envelope;
+    }
+    return out;
+  };
   const stars = await Promise.all(
     listed
       .filter((p) => !isLooks(p) && !isSearches(p))
@@ -288,15 +344,19 @@ export async function summarize(cfg, get, kept = KEPT) {
         if (had && had.head === head && Date.now() - had.at < KEPT_MS) return had.star;
         const w = await whole(p, 'slices');
         const star = starOf(p, w.envelope, w.rows, w.state, w.answers);
+        if (Number(p.versions || 1) > 1) star.earlier = await earlierOf(p, w.envelope);
         kept.set(p.problem, { head, at: Date.now(), star });
         return star;
       }),
   );
   // A star's events take their closer looks below, so each star is a copy and what is kept stays as it was read.
-  for (let i = 0; i < stars.length; i++)
-    stars[i] = { ...stars[i], events: stars[i].events.map((e) => ({ ...e, looks: null })) };
+  const fresh = (star) => ({ ...star, events: star.events.map((e) => ({ ...e, looks: null })) });
+  for (let i = 0; i < stars.length; i++) {
+    stars[i] = fresh(stars[i]);
+    if (stars[i].earlier) stars[i].earlier = stars[i].earlier.map(fresh);
+  }
   for (const star of stars) {
-    for (const r of star.readers) {
+    for (const r of [star, ...(star.earlier || [])].flatMap((v) => v.readers)) {
       const k = keys.get(r.key) || { key: r.key, model: r.model, slices: 0, looks: 0 };
       k.slices += r.slices;
       keys.set(r.key, k);
@@ -308,7 +368,7 @@ export async function summarize(cfg, get, kept = KEPT) {
     const w = await whole(p, 'events');
     const looks = looksOf(w.rows, w.state, w.answers, keys);
     for (const star of stars) {
-      for (const e of star.events) {
+      for (const e of [star, ...(star.earlier || [])].flatMap((v) => v.events)) {
         const l = looks.get(`${e.cadence} ${e.slice} ${e.f.toFixed(2)}`);
         if (l) e.looks = l;
       }
@@ -363,10 +423,18 @@ export async function summarize(cfg, get, kept = KEPT) {
     readings: 0,
     events: 0,
     keys: keys.size,
+    earlier: { versions: 0, readings: 0, events: 0 },
   };
   for (const s of stars) {
     for (const k of Object.keys(s.counts)) totals[k] += s.counts[k];
     totals.events += s.events.length;
+    for (const e of s.earlier || []) {
+      totals.earlier.versions++;
+      totals.earlier.readings += e.counts.readings;
+      totals.earlier.events += e.events.length;
+      totals.readings += e.counts.readings;
+      totals.events += e.events.length;
+    }
   }
   const people = [...keys.values()].sort((a, b) => b.slices + b.looks - (a.slices + a.looks)).slice(0, KEYS_SHOWN);
   return {
@@ -375,7 +443,9 @@ export async function summarize(cfg, get, kept = KEPT) {
     tracker: cfg.tracker,
     repository: cfg.repository,
     totals,
-    stars: stars.map(({ readers, ...star }) => star),
+    stars: stars.map(({ readers, ...star }) =>
+      star.earlier ? { ...star, earlier: star.earlier.map(({ readers: _r, ...e }) => e) } : star,
+    ),
     said: said.slice(-ROOM_LINES),
     searches,
     keys: people,

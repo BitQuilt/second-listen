@@ -3,7 +3,7 @@
     python3 judge/judge.py <packed product file>    prints the answer as one line of JSON
     python3 judge/judge.py --name                   prints the judge's name: the hash of this file
 
-    judge(header, tables) -> answer
+    judge(header, tables, size=None) -> answer, where size is the packed product's length in bytes
 
 A pure function of the product reduce/reduce.py makes: it reads no file, no network, no clock and no environment, so
 a change to the judging reads no slice again. The rules are the live step's, `judged` in slice/cadence.py, to the
@@ -16,7 +16,32 @@ live judge reads them, with -inf where a channel stood at or under the floor, an
 product does not speak for: reduce/reduce.py says why no rule here can tell the difference. One read is not a read
 of sums: whether a plain place is the line itself is answered from fresh_plain, the highest plain sum that is new at
 its place, which the reduction made with this file's SKIRT, STANDS, WIDE, STILL and JITTER. A product made with
-others is refused.
+others is refused. The product keeps each sum exactly, in the narrowest type that holds it (STORED), and `Kept`
+gives each back in the type its search made it in (MADE), so the judge reads the live judge's values to the last
+bit and does its arithmetic on them in the live judge's types.
+
+What the judge refuses, raising Refused with a sentence and giving no answer: a product of more than LIMIT bytes,
+reckoned as reduce/packed.py packs it (`packed_length`), and a size from the caller that is not that length; a
+header whose limit, thresholds, floors, cuts, marks or fresh_plain are not this judge's; a head that is not exactly
+fch1, foff, tsamp and tstart as 64-bit floats and on as true or false, or whose values are not finite, whose foff is
+0, or whose tsamp or tstart is outside TSAMP or TSTART; a sum that is not a number anywhere in the slice
+(`not_numbers` above 0), since such a slice is not promised to judge as the live step does; a table missing by
+name, of another type or shape than the reduction writes, or a run, a cover or a hit outside the slice or out of
+order; a planted table that is not reduce/inject.py's `plan` for the header's samples, heads and channels, so the
+ladder is the code's and not the maker's word; a product that leaves a hit of the slice without its windows and is
+not full (below); a curved or blinking hit that kept its windows whose own value is not the value its run in the
+first scan on the target holds at its channel; and a hit whose judging reads something the product does not hold.
+So where the judge answers, `unread` is 0.
+
+Full. The reduction leaves a hit without its windows only where keeping them would take the product over LIMIT
+(reduce/reduce.py keeps as many hits' windows as fit, in its order). So where a hit of the slice is left without,
+the product is to be within one hit's windows of LIMIT: `room` reckons the most bytes those can be from the reads
+`needs` in reduce/reduce.py lists for a hit, each at its widest and kept at its worst, a run for every other channel.
+For the scans of a real cadence that is about 105,000 bytes, where the windows of one hit in a full band take some
+fifteen thousand. A product further under LIMIT than that is refused. This holds a maker who marks an event's hit
+as never an event, and keeps nothing of it, to a product near the limit; one who pads a product to near the limit
+with rows this judge does not read is not caught here: audit/audit.py checks the hits of the slice left without
+their windows against the archive, their mark `could` among it, all of them where they are few.
 
 A slice too full for its product leaves hits without their windows, and the reduction, which held the whole scans,
 marks each such hit: `could` is 0 where the live judge's own rules say it can never be an event, since it is a burst
@@ -38,7 +63,8 @@ The answer:
               that could have been events and that the product kept nothing to judge by. Both count places, as
               `hits` does: they are not the header's `without_windows`, which counts the hits of the three lists
               left without windows, several of which may stand at one place
-    unread    hits whose judging asked for something the product does not hold (0 with the reduction as it is)
+    unread    hits whose judging asked for something the product does not hold: always 0, since the judge raises
+              where it would not be
     planted   each planted line's fate by the same rules: faint where no search's hit stands at it in the first
               scan on the target, else an event where any of its hits is one, else unjudged where any of its
               places is, else what became of its strongest hit, which may be crowded
@@ -54,6 +80,12 @@ from scipy.ndimage import maximum_filter1d
 
 if int(np.__version__.split(".")[0]) < 2:
     raise SystemExit("judge/judge.py needs numpy 2 or later: numpy 1 widens 32-bit floats another way")
+
+try:  # the ladder the planted table is held to: reduce/inject.py, in the reduction's name
+    import inject
+except ImportError:
+    sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "reduce"))
+    import inject
 
 KINDS = ("steady", "curved", "blinking")
 THRESHOLD = {"steady": 6.6, "curved": 6.2, "blinking": 7.0}  # each search's own, a sum's height that is a hit
@@ -73,6 +105,26 @@ WIDER = 64  # channels: a box many times wider than any track of the searches sm
 MOST = 400  # hits of the first scan that are followed, for each search
 AGREES = 0.6  # channels a time sample: how near a later steady hit's drift is to the first's, to be the hit again
 FATES = ("still", "wide", "off_target_too", "not_again", "crowded", "unjudged")
+LIMIT = 1000000  # bytes: the most a packed product is
+MOST_DRIFT = 3.7  # channels a time sample: the steady search's largest drift, MOST_DRIFT_CH in search/steady.py
+HEADER_SLACK = 1000  # bytes a header can grow by when one more hit keeps its windows: its counts and table offsets
+MAGIC = b"second-listen packed 1\n"  # reduce/packed.py's, which the packed length below counts
+TSTART = (40000.0, 100000.0)  # a sane start, as a modified Julian date: from 1968 to 2132
+TSAMP = (1e-6, 1e6)  # a sane time sample, in seconds
+CUT_WITH = {"still": STILL, "near": NEAR, "wide": WIDE, "jitter": JITTER, "reach": REACH, "wider": WIDER}
+HEAD = ("fch1", "foff", "tsamp", "tstart", "on")
+# The type each search makes its sums in, which the judge reads them in, and the type each table of them is kept in.
+MADE = {"steady": "<f8", "curved": "<f8", "blinking": "<f8", "wide": "<f4", "plain": "<f4"}
+VALUES = {"steady": "<f4", "curved": "<f4", "blinking": "<f8", "wide": "<f4", "plain": "<f4"}
+HIT = np.dtype([("group", "<u2"), ("channel", "<u4"), ("value", "<f8"), ("drift", "<f4"), ("kept", "u1"),
+                ("could", "u1")])
+COVER = np.dtype([("group", "<u2"), ("scan", "u1"), ("lo", "<u4"), ("hi", "<u4")])
+RUN = np.dtype([("group", "<u2"), ("scan", "u1"), ("start", "<u4"), ("count", "<u4")])
+PLANTED = np.dtype([("id", "<u2"), ("channel", "<f8"), ("drift", "<f4"), ("strength", "<f4")])
+
+
+class Refused(ValueError):
+    """A product this judge does not answer for: the sentence says why."""
 
 
 class Unread(Exception):
@@ -84,8 +136,8 @@ class Kept:
     value where a run holds the channel, -inf where the product speaks for the channel and keeps nothing, and
     Unread where it does not speak for it."""
 
-    def __init__(self, n, cover, starts, counts, begins, values):
-        self.n, self.values = n, values
+    def __init__(self, n, cover, starts, counts, begins, values, made=np.float32):
+        self.n, self.values, self.made = n, values, np.dtype(made)
         self.lo, self.hi = [int(c) for c in cover["lo"]], [int(c) for c in cover["hi"]]
         self.starts, self.counts, self.begins = [int(s) for s in starts], counts, begins
 
@@ -96,7 +148,7 @@ class Kept:
         if not isinstance(key, slice):
             return self[int(key):int(key) + 1][0]
         lo, hi, _ = key.indices(self.n)
-        out = np.full(max(0, hi - lo), -np.inf, dtype=np.float32)
+        out = np.full(max(0, hi - lo), -np.inf, dtype=self.made)
         if hi <= lo:
             return out
         j = bisect.bisect_right(self.lo, lo) - 1
@@ -303,11 +355,140 @@ def judged(found, heads, hits, tops, n):
     return out, counts, places, unread
 
 
-def refused(header):
-    """Why this judge cannot read a product, or nothing: the product's searches, floors and fresh_plain are to be
-    the ones the rules here were written against."""
-    if header.get("what") != "second-listen product 1":
+def refused_tables(header, tables):
+    """Why a product's tables cannot be read rightly, or nothing: each is there by name, of the reduction's type and
+    shape, and its rows within the slice and in the order the judge reads them in."""
+    n, later = header["channels"], sum(1 for h in header["heads"] if h["on"]) - 1
+    wanted = {"planted": PLANTED, "windows": COVER, "drifts/steady": np.dtype("<f4")}
+    for what in KINDS + ("wide", "plain"):
+        wanted.update({f"cover/{what}": COVER, f"runs/{what}": RUN, f"values/{what}": np.dtype(VALUES[what])})
+    for kind in KINDS:
+        wanted[f"hits/{kind}"] = HIT
+        if kind != "steady":
+            wanted[f"fresh_plain/{kind}"] = np.dtype("<f4")
+    for name, dtype in wanted.items():
+        if name not in tables:
+            return f"the product has no table {name}"
+        if tables[name].dtype != dtype or tables[name].ndim != (2 if name.startswith("fresh_plain/") else 1):
+            return f"the product's table {name} is not of the type the reduction writes it in, {dtype}"
+    groups = len(tables["planted"])
+    for kind in KINDS:
+        rows = tables[f"hits/{kind}"]
+        if len(rows) and (int(rows["group"].max()) > groups or int(rows["channel"].max()) >= n):
+            return f"hits/{kind} holds a hit of no planted line or outside the slice"
+        if kind != "steady" and tables[f"fresh_plain/{kind}"].shape != (len(rows), later):
+            return f"fresh_plain/{kind} is not a row a hit and a number for each later scan on the target"
+    for what in KINDS + ("wide", "plain"):
+        cover, runs = tables[f"cover/{what}"], tables[f"runs/{what}"]
+        if int(runs["count"].astype(np.int64).sum()) != len(tables[f"values/{what}"]):
+            return f"values/{what} is not as long as its runs"
+        ends = runs["start"].astype(np.int64) + runs["count"]
+        for rows, lo, hi, word in ((cover, cover["lo"].astype(np.int64), cover["hi"].astype(np.int64), "cover"),
+                                   (runs, runs["start"].astype(np.int64), ends, "runs")):
+            if not len(rows):
+                continue
+            where = rows["group"].astype(np.int64) * 256 + rows["scan"]
+            if int(rows["group"].max()) > groups or int(rows["scan"].max()) >= len(header["heads"]) \
+                    or (hi <= lo).any() or int(hi.max()) > n:
+                return f"{word}/{what} holds a row outside the slice or of no channels"
+            if not ((np.diff(where) > 0) | ((np.diff(where) == 0) & (lo[1:] >= hi[:-1]))).all():
+                return f"{word}/{what} is not in the order of its groups, scans and channels"
+    if len(tables["drifts/steady"]) != len(tables["values/steady"]):
+        return "drifts/steady is not as long as values/steady"
+    samples = (header.get("meta") or {}).get("samples")
+    plan = inject.plan(samples, header["heads"], n) if samples else []
+    if tables["planted"].tobytes() != (np.array(plan, dtype=PLANTED) if len(plan) else np.zeros(0, PLANTED)).tobytes():
+        return "the planted table is not reduce/inject.py's plan for the product's samples, heads and channels"
+    return None
+
+
+def packed_length(header, tables):
+    """The length reduce/packed.py's pack gives a header and its tables: MAGIC, four bytes, the header as JSON with
+    where each table is, then the tables' bytes."""
+    said, at = [], 0
+    for key in sorted(tables):
+        dtype = tables[key].dtype
+        descr = [list(f) for f in dtype.descr] if dtype.fields else dtype.str
+        said.append([key, descr, list(tables[key].shape), at, tables[key].nbytes])
+        at += tables[key].nbytes
+    text = json.dumps({**header, "tables": said}, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return len(MAGIC) + 4 + len(text.encode()) + at
+
+
+def kept_most(what, channels):
+    """The most bytes the reduction keeps of one read of `channels` channels of one kind: its cover row, a run for
+    every other channel at most, since two runs stand apart by a channel at or under the floor (plain, kept whole,
+    is one run), and each channel's value, with the steady search's drift beside it."""
+    runs = 1 if what == "plain" else (channels + 1) // 2
+    value = np.dtype(VALUES[what]).itemsize + (4 if what == "steady" else 0)
+    return COVER.itemsize + RUN.itemsize * runs + channels * value
+
+
+def room(heads, n):
+    """The most bytes the windows of one hit of the slice add to a product: the reads reduce/reduce.py's `needs`
+    lists for it, each at its widest, kept at kept_most, and HEADER_SLACK. A curved or blinking hit reads its own
+    search within WIDE and narrow of it in each scan on the target, the wide sums WIDER further, the plain ones
+    REACH, and the three searches within WIDE of it in each scan off the target; a steady hit reads, in each other
+    scan, NEAR and a quarter of how far its drift, at most MOST_DRIFT, carries it. Not counted: a steady hit near the
+    slice's first channel whose window numpy reads from the far end of a scan (reduce/reduce.py, the oddity kept)."""
+    on = [i for i, h in enumerate(heads) if h["on"]]
+    off = [i for i, h in enumerate(heads) if not h["on"]]
+    first, later = on[0], on[1:]
+    most = 0
+    for kind in ("curved", "blinking"):
+        w = max([narrow(heads, on, i) for i in later], default=0)
+        reads = [(kind, 2 * WIDE + 1 + 2 * w), ("wide", WIDER + 1), ("plain", 2 * REACH + 1)]
+        for i in later:
+            reads += [(kind, 2 * max(WIDE, narrow(heads, on, i)) + 1), ("wide", 2 * WIDE + 1 + WIDER),
+                      ("plain", 2 * REACH + 3)]
+        reads += [(k, 2 * WIDE + 1) for i in off for k in KINDS]
+        most = max(most, sum(kept_most(what, min(c, n)) for what, c in reads))
+    steps = [(heads[i]["tstart"] - heads[first]["tstart"]) * 86400.0 / heads[first]["tsamp"] for i in off + later]
+    most = max(most, sum(kept_most("steady", min(2 * int(NEAR + 0.25 * MOST_DRIFT * abs(s)) + 1, n)) for s in steps))
+    return most + HEADER_SLACK
+
+
+def refused_full(header, tables, size):
+    """Why a product that leaves a hit of the slice without its windows is not one the reduction makes, or nothing.
+    The reduction leaves a hit without its windows only where keeping them would take the product over LIMIT, so
+    such a product is within `room` of LIMIT."""
+    left = sum(int(((t["group"] == 0) & (t["kept"] == 0)).sum()) for t in (tables[f"hits/{k}"] for k in KINDS))
+    if left and size <= LIMIT - room(header["heads"], header["channels"]):
+        return (f"the product leaves {left} of the slice's hits without their windows and is {size} bytes, further "
+                f"under the limit of {LIMIT} than the {room(header['heads'], header['channels'])} bytes one hit's "
+                "windows can take: the reduction keeps every hit's windows where they fit")
+    return None
+
+
+def refused(header, tables=None, size=None):
+    """Why this judge cannot read a product, or nothing: the product's searches, floors, cuts, marks and fresh_plain
+    are to be the ones the rules here were written against, its heads what the judge reads, its sums all numbers,
+    its size within the limit where the caller says it, and its tables, where they are handed in, laid out as the
+    reduction lays them out."""
+    if not isinstance(header, dict) or header.get("what") != "second-listen product 1":
         return "this is not a product of reduce/reduce.py"
+    if size is not None and size > LIMIT:
+        return f"the product is {size} bytes, over the limit of {LIMIT}"
+    if header.get("limit") != LIMIT:
+        return f"the product says its limit is {header.get('limit')}, and a product is at most {LIMIT} bytes"
+    if header.get("not_numbers") != 0:
+        return (f"{header.get('not_numbers')} of the slice's sums are not numbers, and a slice with any is not "
+                "promised to judge as the live step does")
+    heads = header.get("heads")
+    if not isinstance(heads, list) or not heads or not all(
+            isinstance(h, dict) and sorted(h) == sorted(HEAD) and type(h["on"]) is bool
+            and all(type(h[k]) is float for k in HEAD[:4]) for h in heads) or not any(h["on"] for h in heads):
+        return "the product's heads are not exactly fch1, foff, tsamp, tstart and on, with a scan on the target"
+    for i, h in enumerate(heads):
+        if not all(np.isfinite(h[k]) for k in HEAD[:4]) or h["foff"] == 0:
+            return f"scan {i}'s head holds a value that is not a finite number, or a foff of 0"
+        if not TSAMP[0] < h["tsamp"] < TSAMP[1] or not TSTART[0] < h["tstart"] < TSTART[1]:
+            return (f"scan {i}'s tsamp {h['tsamp']} or tstart {h['tstart']} is outside the sane range: a time "
+                    f"sample of {TSAMP[0]} to {TSAMP[1]} seconds and a start of MJD {TSTART[0]} to {TSTART[1]}")
+    if type(header.get("channels")) is not int or header["channels"] < 1:
+        return "the product does not say its channels"
+    if header.get("cut_with") != CUT_WITH:
+        return "the product's windows were cut with other values than this judge's"
     searches = {k: {"threshold": THRESHOLD[k], "keep_apart": KEEP_APART[k]} for k in KINDS}
     if header["searches"] != searches or header["most"] != MOST:
         return "the product's hits were listed with other thresholds than this judge's"
@@ -323,7 +504,9 @@ def refused(header):
              "wide": min(THRESHOLD["curved"], THRESHOLD["blinking"])}
     if floors["plain"] is not None or any(not floors[k] < least[k] for k in least):
         return "the product's floors are not under every height this judge holds a sum against"
-    return None
+    if tables is None:
+        return None
+    return refused_tables(header, tables) or (refused_full(header, tables, size) if size is not None else None)
 
 
 def scans_of(header, tables):
@@ -337,7 +520,7 @@ def scans_of(header, tables):
             c = cover[(cover["group"] == group) & (cover["scan"] == i)]
             r = (runs["group"] == group) & (runs["scan"] == i)
             parts = (n, c, runs["start"][r], runs["count"][r], begins[r])
-            kept[(what, group, i)] = Kept(*parts, tables[f"values/{what}"])
+            kept[(what, group, i)] = Kept(*parts, tables[f"values/{what}"], MADE[what])
             if what == "steady":
                 kept[("drift", group, i)] = Kept(*parts, tables["drifts/steady"])
     nothing = Kept(n, np.zeros(0, dtype=[("lo", "<u4"), ("hi", "<u4")]), [], [], [], np.zeros(0, dtype=np.float32))
@@ -352,13 +535,36 @@ def scans_of(header, tables):
     return found
 
 
-def judge(header, tables):
-    """The answer for a slice from its product."""
-    why = refused(header)
+def judge(header, tables, size=None):
+    """The answer for a slice from its product, `size` its packed length where the caller has it. Refused, with
+    the sentence, where the docstring says."""
+    try:
+        length = packed_length(header, tables)
+        if size is not None and size != length:
+            raise Refused(f"the caller says the product is {size} bytes, and it packs to {length}")
+        why = refused(header, tables, length)
+    except Refused:
+        raise
+    except (KeyError, TypeError, AttributeError, ValueError, OverflowError, ZeroDivisionError) as e:
+        why = f"the product's header is not laid out as the reduction lays it out: {e!r}"
     if why:
-        raise ValueError(why)
+        raise Refused(why)
     n, heads = header["channels"], header["heads"]
     found = scans_of(header, tables)
+    first_on = next(i for i, h in enumerate(heads) if h["on"])
+    for kind in ("curved", "blinking"):
+        for row in tables[f"hits/{kind}"]:
+            if not row["kept"]:
+                continue
+            c = int(row["channel"])
+            try:
+                own = found(int(row["group"]), first_on)[kind][c:c + 1]
+            except Unread:
+                own = np.zeros(0, dtype=np.float64)
+            if own.tobytes() != np.asarray([row["value"]], dtype=MADE[kind]).tobytes():
+                raise Refused(f"the {kind} hit at channel {c} kept its windows, and its value "
+                              f"{float(row['value'])} is not the value its run in the first scan on the target "
+                              "holds at its channel")
 
     def group_of(g):
         rows = {kind: tables[f"hits/{kind}"] for kind in KINDS}
@@ -368,11 +574,15 @@ def judge(header, tables):
         return judged(scans, heads, {kind: rows[kind][mine[kind]] for kind in KINDS}, tops, n)
 
     events, counts, _places, unread = group_of(0)
+    if unread:
+        raise Refused(f"{unread} of the slice's hits are judged by reading channels the product does not hold")
     first = next(h for h in heads if h["on"])
     hz = first["foff"] * 1e6 / first["tsamp"]
     planted = []
     for g, row in enumerate(tables["planted"], 1):
         evs, _counts, places, lost = group_of(g)
+        if lost:
+            raise Refused(f"{lost} hits of planted line {g} are judged by reading channels the product does not hold")
         strongest = max(places, key=lambda p: p["value"]) if places else None
         fate = "faint" if not places else "event" if evs else strongest["fate"]
         if places and not evs and any(p["fate"] == "unjudged" for p in places):
@@ -401,5 +611,8 @@ if __name__ == "__main__":
 
     with open(sys.argv[1], "rb") as f:
         data = f.read()
-    answer = judge(*packed.unpack(data))
+    try:
+        answer = judge(*packed.unpack(data), size=len(data))
+    except ValueError as e:  # Refused, and bytes packed.unpack refuses
+        raise SystemExit(f"judge/judge.py: {e}")
     print(json.dumps({"judge": named(), "product": packed.name(data), **answer}, separators=(",", ":")))

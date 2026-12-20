@@ -9,19 +9,30 @@ The line below says it needs the network, or a copy of the archive named by SECO
 What it holds:
     the self test passes on this machine;
     the self test fails, with a sentence that names this machine's numerical stack, where one known product's name is
-    changed, and with another sentence where the known file was written for other code;
+    changed, in known/products.json or in known/fast.json, and with another sentence where a known file was written
+    for other code;
     the answer for slice 186 has the live answer's samples, events and counts, LIVE below, made by slice/run.py,
     with nothing crowded and nothing unjudged;
     two runs of slice 186, one by the command with --keep and one by `answer` in this process, print the same bytes
     and keep the same product and the same source;
-    the product and the source written with --keep unpack, carry the names the answer gives, and say the same slice;
+    the product, the source and the fast product written with --keep unpack, carry the names the answer gives, and
+    say the same slice, the fast product naming the product beside it; the fast judge gives the fast fields again;
     the answer is a return the schema of tools/pattern.py's new pattern takes, by the rules of BitQuilt's closed
-    schema, written here by hand, and a return with one field changed is one it refuses.
+    schema, written here by hand, and a return with one field changed is one it refuses, a fast field among them;
+    one slice has one product: reduce/reduce.py's own command, over the self test's quiet window kept as
+    slice/fetch.py keeps a slice, with the heads as read/source.py gives them, the source's other words among them,
+    makes the product known/products.json names, which is the one reading.py makes; and the reduction refuses the
+    same slice spelled another way: an `on` of 1, a 32-bit tsamp, an extra key in a head or in the meta, a slice
+    number in the meta, a samples hash that is not one;
+    what cannot be read rightly is refused: packed bytes with a byte after the last table or with the header's
+    keys out of order, and by the judge, with its sentence, a product over the limit, a table missing by name, a
+    sum that is not a number, and a kept curved hit whose value is not its run's.
 
 It prints one line of JSON and ends with 0 where nothing failed.
 """
 import json
 import os
+import struct
 import subprocess
 import sys
 import tempfile
@@ -79,13 +90,76 @@ def return_problems(schema, value):
     return out
 
 
-def refusal(known):
-    """The sentence the self test refuses a known file with, or None where it passes."""
+def refusal(known, known_fast=None):
+    """The sentence the self test refuses known files with, or None where they pass."""
     try:
-        reading.selftest(known)
+        reading.selftest(known, known_fast)
     except reading.Refused as e:
         return str(e)
     return None
+
+
+def one_slice(hold, said):
+    """One slice, one product, and what cannot be read rightly refused: the docstring's last two parts."""
+    import numpy as np
+
+    code = reading.loaded()
+    reduce, judge, packed = code["reduce"], code["judge"], code["packed"]
+    with open(reading.KNOWN, encoding="utf-8") as f:
+        want = json.load(f)["windows"][0]
+    scans, heads, samples = reading.window(want["file"])
+    fuller = [{**h, "source": "HIP17147", "telescope": 6, "ra_deg": 55.09194, "dec_deg": -3.21698} for h in heads]
+    with tempfile.TemporaryDirectory() as folder:
+        kept, out = os.path.join(folder, "slice.npz"), os.path.join(folder, "slice.product")
+        np.savez(kept, **{f"scan{i}": x for i, x in enumerate(scans)}, heads=json.dumps(fuller), name=samples)
+        done = subprocess.run([sys.executable, "-I", os.path.join(HERE, "reduce", "reduce.py"), kept, out],
+                              capture_output=True, text=True)
+        data = open(out, "rb").read() if os.path.exists(out) else b""
+    said["one_slice"] = packed.name(data) if data else done.stderr[-300:]
+    hold("reduce/reduce.py's command makes the product reading.py makes of the same slice",
+         data and packed.name(data) == want["product"] and samples == want["samples"], said["one_slice"])
+
+    def refused(why, heads=heads, meta=None):
+        try:
+            reduce.reduce(scans, heads, {"samples": samples} if meta is None else meta)
+        except ValueError:
+            return
+        hold("the reduction refuses the same slice spelled another way", False, why)
+
+    first = dict(heads[0])
+    refused("on as 1", [{**first, "on": 1}] + heads[1:])
+    refused("tsamp as a 32-bit float", [{**first, "tsamp": np.float32(first["tsamp"])}] + heads[1:])
+    refused("a head with another key", [{**first, "source": "HIP17147"}] + heads[1:])
+    refused("a meta with another key", meta={"samples": samples, "cadence": "hip17147-a"})
+    refused("a slice number in the meta", meta={"samples": samples, "slice": "7"})
+    refused("a samples hash that is not one", meta={"samples": samples.upper()})
+
+    data = reduce.product(scans, heads, samples)
+    header, tables = packed.unpack(data)
+    start = len(packed.MAGIC) + 4
+    (n,) = struct.unpack("<I", data[len(packed.MAGIC):start])
+    text = json.dumps(dict(reversed(json.loads(data[start:start + n]).items())), separators=(",", ":")).encode()
+    unsorted = packed.MAGIC + struct.pack("<I", len(text)) + text + data[start + n:]
+    for why, wrong in (("a byte after the last table", data + b"\0"), ("the header's keys out of order", unsorted)):
+        try:
+            packed.unpack(wrong)
+            hold("packed bytes that do not pack again the same are refused", False, why)
+        except ValueError:
+            pass
+    curved = np.array(tables["hits/curved"])
+    kept_at = np.flatnonzero(curved["kept"] == 1)
+    curved["value"][kept_at[:1]] += 1.0
+    for why, h, t, size in (
+            ("a product over the limit", header, tables, judge.LIMIT + 1),
+            ("a table missing by name", header, {k: v for k, v in tables.items() if k != "runs/plain"}, None),
+            ("a sum that is not a number", {**header, "not_numbers": 1}, tables, None),
+            ("a kept curved hit whose value is not its run's", header, {**tables, "hits/curved": curved}, None)):
+        try:
+            judge.judge(h, t, size=size)
+            hold("the judge refuses what it cannot read rightly", False, why)
+        except judge.Refused as e:
+            said.setdefault("judge_refuses", []).append(str(e))
+    hold("the window holds a kept curved hit to change", len(kept_at) > 0)
 
 
 def main(argv):
@@ -119,16 +193,35 @@ def main(argv):
     why = refusal(other)
     hold("a known file written for other code is refused, and not as a numerical stack",
          why is not None and "another reduction or judge" in why and "numerical stack" not in why, why)
+    with open(reading.KNOWN_FAST, encoding="utf-8") as f:
+        known_fast = json.load(f)
+    changed = json.loads(json.dumps(known_fast))
+    name = changed["windows"][1]["fast_product"]
+    changed["windows"][1]["fast_product"] = name[:-1] + ("0" if name[-1] != "0" else "1")
+    why = refusal(known, changed)
+    said["fast_refused_with"] = why
+    hold("a changed known fast product's name is refused with a sentence that names the stack and the fast file",
+         why is not None and "numerical stack is not the others'" in why and "known/fast.json" in why
+         and here["numpy"] in why, why)
+    why = refusal(known, {**known_fast, "fast_judge": "sha256:" + "0" * 64})
+    hold("a known fast file written for another fast judge is refused, and not as a numerical stack",
+         why is not None and "known/fast.json was written for another" in why and "numerical stack" not in why, why)
 
     # The schema takes what a window's answer would be as a return, and refuses it with one field changed.
     like = {**names, "samples": known["windows"][0]["samples"], "source": "sha256:" + "0" * 64,
-            "product": known["windows"][0]["product"], **known["windows"][0]["answer"]}
+            "product": known["windows"][0]["product"], "fast_product": known_fast["windows"][0]["fast_product"],
+            **known["windows"][0]["answer"], **known_fast["windows"][0]["answer"]}
     hold("the schema takes a window's answer", not return_problems(schema, like), return_problems(schema, like))
     for wrong in ({**like, "reduce": "sha256:" + "0" * 64}, {**like, "judge": "sha256:" + "0" * 64},
+                  {**like, "fast_reduce": "sha256:" + "0" * 64}, {**like, "fast_judge": "sha256:" + "0" * 64},
+                  {k: v for k, v in like.items() if k != "fast_product"}, {**like, "fast_events": [1]},
+                  {**like, "fast_also": ["steady,curved,blinking,steady"]}, {**like, "fast_planted_found": [0] * 7},
                   {**like, "hits": 1.5}, {**like, "step": LIVE["step"]}, {**like, "planted_found": [0] * 7},
                   {k: v for k, v in like.items() if k != "crowded"}, {**like, "product": "sha256:00"},
                   {k: v for k, v in like.items() if k != "unjudged"}, {**like, "planted_unjudged": "0"}):
         hold("the schema refuses a return with one field changed", return_problems(schema, wrong), wrong)
+
+    one_slice(hold, said)
 
     if "--offline" not in argv:
         live = LIVE
@@ -164,7 +257,7 @@ def main(argv):
             hold("every planted line has a fate", ret["planted"] == sum(ret["planted_found"]) + sum(
                 ret[k] for k in reading.FATES.values()), ret)
             code = reading.loaded()
-            for what in ("product", "source"):
+            for what in reading.BLOBS:
                 path = os.path.join(folder, printed.get(what, ":").split(":")[1] + "." + what)
                 data = open(path, "rb").read() if os.path.exists(path) else b""
                 hold(f"the {what} kept by the command carries the name the answer gives",
@@ -172,14 +265,20 @@ def main(argv):
                 hold(f"the two runs keep the same {what}", data == kept[what], [len(data), len(kept[what])])
                 said[f"{what}_bytes"] = len(kept[what])
             header, tables = code["packed"].unpack(kept["product"])
-            hold("the product says its slice, its samples, its source and its reduction",
-                 header["meta"] == {"cadence": CADENCE, "slice": SLICE, "samples": ret["samples"],
-                                    "source": ret["source"]} and header["reduction"] == ret["reduce"]
+            hold("the product says its samples and its reduction, and the source the slice they are",
+                 header["meta"] == {"samples": ret["samples"]} and header["reduction"] == ret["reduce"]
                  and len(kept["product"]) <= header["limit"] and len(tables["planted"]) == ret["planted"],
                  header["meta"])
+            judged = code["judge"].judge(header, tables)
             hold("the judge gives the answer again from the product kept",
-                 reading.said(code["judge"].judge(header, tables)) == {k: ret[k] for k in reading.said(
-                     code["judge"].judge(header, tables))})
+                 reading.said(judged) == {k: ret[k] for k in reading.said(judged)})
+            fast_header, fast_tables = code["packed"].unpack(kept["fast_product"])
+            again = reading.fast_said(code["fast_judge"].fast_judge(fast_header, fast_tables), judged,
+                                      next(h for h in fast_header["heads"] if h["on"]))
+            hold("the fast judge gives the fast fields again from the fast product kept, which names the product",
+                 again == {k: ret[k] for k in again} and fast_header["product"] == ret["product"]
+                 and fast_header["meta"] == {"samples": ret["samples"]}
+                 and fast_header["reduction"] == ret["fast_reduce"], fast_header["product"])
             header, _tables = code["source"].opened(kept["source"])
             hold("the source says its slice and its samples",
                  (header["cadence"], header["slice"], header["samples"]) == (CADENCE, SLICE, ret["samples"]),

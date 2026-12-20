@@ -2,19 +2,24 @@
 
     python3 reading.py <cadence> <slice number> [--keep <folder>]   reads the slice, reduces it, judges it, and prints
                                                                     the answer as one line of JSON
-    python3 reading.py --name          the names of the code that makes an answer: the reduction's and the judge's
+    python3 reading.py --name          the names of the code that makes an answer: the reduction's and the judge's,
+                                       the fast reduction's and the fast judge's
     python3 reading.py --selftest      shows that this machine's numbers are every other machine's, in one line of JSON
-    python3 reading.py --write-known   writes known/products.json from this machine, for the self test to hold to
+    python3 reading.py --write-known   writes known/products.json and known/fast.json from this machine, for the self
+                                       test to hold to
 
     answer(cadence, number, manifest=None, say=None) -> (ret, took, kept), for the loop
 
 The live step, slice/run.py, searches a slice and judges it in one go, so a better judge reads 300 MB again. Here the
 slice is read with read/source.py, which makes its source in the same pass: exactly which bytes of the archive it was
 read from. It is reduced with reduce/reduce.py to a product of at most a megabyte, and judge/judge.py judges the
-product alone. The answer names both blobs, so a later judge is run over the products already kept and reads no slice.
+product alone. The answer names the blobs, so a later judge is run over the products already kept and reads no slice.
 
-The answer's fields, each a string, a whole number or a list, but for the two lists said below:
-    reduce, judge     the names of the code that made the answer: the reduction and the judge
+The answer's fields, each a string, a whole number or a list, but for the lists of frequencies and drifts said below:
+    reduce, judge     the names of the code that made the answer. The reduction's covers this file too, which makes
+                      the fields below of what the judge says, and read/source.py and slice/fetch.py, which read the
+                      slice and make its samples and its source: every file whose change can change a field or a
+                      kept blob, but the judge, whose name is its own file's (reduce/reduce.py says why)
     samples           the hash of the slice's samples, as slice/run.py gives it
     source, product   the names of the two blobs kept beside the answer: the packed source and the packed product
     events, frequencies_mhz, drifts_hz_s, kinds
@@ -42,14 +47,44 @@ The answer's fields, each a string, a whole number or a list, but for the two li
                       it knows
 What else the judge says, each event's strength and each planted line's own fate, is left to the product.
 
+Beside the three searches, the fast search (reduce/fast.py) looks for narrow lines drifting from about 0.57 to 4.6
+Hz/s either way, faster than the three reach: the steady search stops at about 0.58 Hz/s. The fast search reaches
+3.625 to 29 channels a time sample, so its reach in hertz a second is a recording's own: these L-band recordings'
+channels are 2.8355 Hz wide and their time samples 17.986 s long. reduce/fast_reduce.py keeps its sums in a third
+blob, the fast product, at most 200,000 bytes, and judge/fast_judge.py judges it alone, so the three's product, its
+answer and `events` are what they would be without it. The answer gains, each a string, a whole number or a list:
+    fast_reduce, fast_judge   the names of the code that made the fast answer. The fast reduction's covers this
+                      file, read/source.py and slice/fetch.py, as the reduction's does
+    fast_product      the name of the fast product blob, kept beside the product and the source
+    fast_events, fast_frequencies_mhz, fast_drifts_hz_s
+                      the fast events, the strongest MOST_EVENTS, lowest frequency first: each one's frequency, the
+                      middle of its level's channel in the first scan on the target, to a hertz, and its drift to a
+                      hundredth of a hertz a second
+    fast_also         for each fast event, the kinds of the three searches' events within ALSO channels of it, in the
+                      order steady, curved, blinking, joined by commas, or "": a strong line near 0.57 Hz/s, where
+                      the two reaches meet, is found by both
+    fast_hits, fast_off_target, fast_not_again, fast_unjudged
+                      the fast judge's counts of the slice's own fast hits
+    fast_planted_found
+                      for the ladder's lines at 1.5 Hz/s, one at each strength, weakest first, 1 where it came back as
+                      a fast event and 0 where it did not
+    fast_planted_faint, fast_planted_off_target, fast_planted_not_again, fast_planted_unjudged
+                      those of them that did not, by what became of them
+
 Before any answer is made, the machine shows that its numbers are every other machine's. The self test reduces and
 judges two windows of real recordings kept in checks/real, a quiet one and a crowded one, as slices of 16,384 channels,
-and holds each packed product's name and each answer to known/products.json. A machine that differs is told that its
+and holds each packed product's name and each answer to known/products.json, and each fast product's name and each
+fast answer to known/fast.json. A machine that differs is told that its
 numerical stack is not the others', and makes no answer. `answer` runs the self test once a process. The names of the
 code are taken when it is loaded and again before each answer, and a copy changed in between is refused.
 
-`--keep` writes the product as <its hash>.product and the source as <its hash>.source: the names without `sha256:`,
-since a colon is no part of a file's name on Windows.
+`--keep` writes the product as <its hash>.product, the source as <its hash>.source and the fast product as <its
+hash>.fast_product: the names without `sha256:`, since a colon is no part of a file's name on Windows.
+
+The product is made by reduce/reduce.py's `product`, as its own command makes one: of the slice's scans, the five
+values of each head the judge reads and the samples hash, and nothing else. So the same slice has the same product
+here and there. The judge is handed the product's size, and a product it refuses is no answer: Refused, with the
+judge's sentence.
 """
 import hashlib
 import json
@@ -60,6 +95,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KNOWN = os.path.join(HERE, "known", "products.json")
+KNOWN_FAST = os.path.join(HERE, "known", "fast.json")
 WINDOWS = os.path.join(HERE, "checks", "real")
 # The self test's two windows: the quiet one holds slice 186's one event, the crowded one is a navigation satellite's.
 TESTED = ("hip17147-a-186-473752.h5", "hip17147-a-108-497664.h5")
@@ -68,6 +104,12 @@ MOST_EVENTS = 50  # as slice/run.py: the strongest events an answer lists
 FATES = {"faint": "planted_faint", "still": "planted_still", "wide": "planted_wide",
          "off_target_too": "planted_off_target", "not_again": "planted_not_again", "crowded": "planted_crowded",
          "unjudged": "planted_unjudged"}
+FAST_FATES = {"faint": "fast_planted_faint", "off_target_too": "fast_planted_off_target",
+              "not_again": "fast_planted_not_again", "unjudged": "fast_planted_unjudged"}
+FAST_PLANTED_HZ_S = 1.5  # the ladder's drift the fast search is scored on: beyond the three, within its own reach
+ALSO = 200  # channels between a fast event and an event of the three that `fast_also` names
+BLOBS = ("product", "source", "fast_product")
+NAMES = ("reduce", "judge", "fast_reduce", "fast_judge")
 LOADED = None
 TESTED_HERE = None
 
@@ -96,29 +138,39 @@ def loaded():
                           "32-bit floats another way, so its numbers are not the other machines'")
         for folder in ("slice", "search", "reduce", "judge", "read"):
             sys.path.insert(0, os.path.join(HERE, folder))
+        import fast_judge
+        import fast_reduce
         import inject
         import judge
         import packed
         import reduce
         import source
 
-        if reduce.inject is None:
+        if reduce.inject is None or fast_reduce.inject is None:
             raise Refused("reduce/inject.py did not load, so a product would hold no planted lines")
         LOADED = {"reduce": reduce, "judge": judge, "packed": packed, "source": source, "inject": inject,
-                  "names": {"reduce": reduce.named(), "judge": judge.named()}}
+                  "fast_reduce": fast_reduce, "fast_judge": fast_judge, "names": named(reduce, judge, fast_reduce,
+                                                                                        fast_judge)}
     return LOADED
 
 
+def named(reduce, judge, fast_reduce, fast_judge):
+    """The four names of the code, in the order an answer gives them."""
+    return {"reduce": reduce.named(), "judge": judge.named(), "fast_reduce": fast_reduce.named(),
+            "fast_judge": fast_judge.named()}
+
+
 def names():
-    """The names of the code that makes an answer, as it was loaded: {"reduce": ..., "judge": ...}."""
+    """The names of the code that makes an answer, as it was loaded: {"reduce": ..., "judge": ..., "fast_reduce": ...,
+    "fast_judge": ...}."""
     return dict(loaded()["names"])
 
 
 def unchanged():
     """Refuses where the code's files are not the ones that were loaded: an answer names the code that ran."""
     code = loaded()
-    if {"reduce": code["reduce"].named(), "judge": code["judge"].named()} != code["names"]:
-        raise Refused("the files of the reduction or the judge changed after they were loaded; run it again")
+    if named(code["reduce"], code["judge"], code["fast_reduce"], code["fast_judge"]) != code["names"]:
+        raise Refused("the files of the reductions or the judges changed after they were loaded; run it again")
 
 
 def said(judged):
@@ -152,11 +204,68 @@ def said(judged):
     }
 
 
-def made(scans, heads, meta):
-    """A slice's packed product and what the judge says of those bytes."""
+def fast_said(fast, judged, head):
+    """The fields an answer keeps of what the fast judge says of a fast product, with the three's events beside it:
+    `judged` is what the judge says of the product, and `head` the head of the first scan on the target."""
+    near = ALSO * abs(head["foff"])
+    evs = sorted(sorted(fast["events"], key=lambda e: -e["strength"][0])[:MOST_EVENTS],
+                 key=lambda e: e["frequency_mhz"])
+    kinds = ("steady", "curved", "blinking")
+    also = [",".join(k for k in kinds if any(o["kind"] == k and abs(o["frequency_mhz"] - e["frequency_mhz"]) <= near
+                                             for o in judged["events"])) for e in evs]
+    strengths = [float(s) for s in loaded()["inject"].STRENGTHS]
+    found = [0] * len(strengths)
+    fates = {field: 0 for field in FAST_FATES.values()}
+    for p in fast["planted"]:
+        if abs(abs(p["drift_hz_s"]) - FAST_PLANTED_HZ_S) > 0.01:
+            continue
+        if p["fate"] == "event":
+            found[strengths.index(float(p["strength"]))] += 1
+        else:
+            fates[FAST_FATES[p["fate"]]] += 1
+    counts = fast["counts"]
+    return {
+        "fast_events": len(evs),
+        "fast_frequencies_mhz": [e["frequency_mhz"] for e in evs],
+        "fast_drifts_hz_s": [e["drift_hz_s"] for e in evs],
+        "fast_also": also,
+        "fast_hits": int(counts["hits"]),
+        "fast_off_target": int(counts["off_target_too"]),
+        "fast_not_again": int(counts["not_again"]),
+        "fast_unjudged": int(counts["unjudged"]),
+        "fast_planted_found": found,
+        **fates,
+    }
+
+
+def made(scans, heads, samples):
+    """A slice's packed product and its fast product, and what the two judges say of those bytes, as (product, fast
+    product, the fields of the answer): Refused where a judge refuses them or the fast product cannot be made."""
+    import numpy as np
+
     code = loaded()
-    data = code["packed"].pack(*code["reduce"].reduce(scans, heads, meta))
-    return data, said(code["judge"].judge(*code["packed"].unpack(data)))
+    # Each scan is whitened once, by the steady search's whiten, which the three searches and the fast search share:
+    # the same z is handed to both reductions, so each makes the bytes it would make whitening the scan itself.
+    xs = [np.asarray(x, dtype=np.float32) for x in scans]
+    z = [code["reduce"].steady.whiten(x) for x in xs]
+    found = [code["reduce"].searched(x, zi) for x, zi in zip(xs, z)]
+    data = code["reduce"].product(scans, heads, samples, found)
+    del found
+    try:
+        judged = code["judge"].judge(*code["packed"].unpack(data), size=len(data))
+    except ValueError as e:  # the judge's Refused, and bytes packed.unpack refuses
+        raise Refused(f"the judge gives no answer for this product: {e}")
+    try:
+        fast = code["fast_reduce"].fast_product(scans, heads, samples, code["packed"].name(data), z)
+    except ValueError as e:
+        raise Refused(f"the fast search makes no fast product of this slice: {e}")
+    try:
+        header, tables = code["packed"].unpack(fast)
+        fast_judged = code["fast_judge"].fast_judge(header, tables, size=len(fast))
+    except ValueError as e:
+        raise Refused(f"the fast judge gives no answer for this fast product: {e}")
+    head = next(h for h in header["heads"] if h["on"])
+    return data, fast, {**said(judged), **fast_said(fast_judged, judged, head)}
 
 
 def window(name):
@@ -179,66 +288,96 @@ def window(name):
 
 
 def tested(name):
-    """What this machine makes of one window: its samples, its product's name and size, and its answer."""
+    """What this machine makes of one window, as two records: its samples, its product's name and size and its
+    answer, as known/products.json keeps them; and its samples, its fast product's name and size and its fast
+    answer, as known/fast.json keeps them."""
     scans, heads, samples = window(name)
-    data, answer = made(scans, heads, {"samples": samples})
-    return {"file": name, "samples": samples, "product": loaded()["packed"].name(data), "bytes": len(data),
-            "answer": answer}
+    data, fast, answer = made(scans, heads, samples)
+    name_of = loaded()["packed"].name
+    three = {k: v for k, v in answer.items() if not k.startswith("fast_")}
+    return ({"file": name, "samples": samples, "product": name_of(data), "bytes": len(data), "answer": three},
+            {"file": name, "samples": samples, "fast_product": name_of(fast), "bytes": len(fast),
+             "answer": {k: v for k, v in answer.items() if k not in three}})
 
 
-def selftest(known=None):
-    """Holds this machine to known/products.json, or to `known` where one is handed in: {"passed": True, ...} where
-    each window's product has the known name and its answer is the known answer, else Refused with the sentence."""
+def selftest(known=None, known_fast=None):
+    """Holds this machine to known/products.json and known/fast.json, or to `known` and `known_fast` where they are
+    handed in: {"passed": True, ...} where each window's product and fast product have the known names and its
+    answers are the known answers, else Refused with the sentence."""
     t0 = time.time()
     code, here = loaded(), stack()
-    if known is None:
-        if not os.path.exists(KNOWN):
-            raise Refused("this copy holds no known/products.json, so the self test has nothing to hold to")
-        with open(KNOWN, encoding="utf-8") as f:
-            known = json.load(f)
-    if {k: known.get(k) for k in ("reduce", "judge")} != code["names"]:
-        raise Refused("known/products.json was written for another reduction or judge than this copy holds, so the "
-                      "self test has nothing to hold this code to: this copy's files are not a release's")
-    for want in known["windows"]:
-        got = tested(want["file"])
-        if got["samples"] != want["samples"]:
+    files = {}
+    for path, given in ((KNOWN, known), (KNOWN_FAST, known_fast)):
+        word = "known/" + os.path.basename(path)
+        if given is None:
+            if not os.path.exists(path):
+                raise Refused(f"this copy holds no {word}, so the self test has nothing to hold to")
+            with open(path, encoding="utf-8") as f:
+                given = json.load(f)
+        files[word] = given
+    known, known_fast = files["known/products.json"], files["known/fast.json"]
+    for word, fields in (("known/products.json", ("reduce", "judge")), ("known/fast.json",
+                                                                         ("fast_reduce", "fast_judge"))):
+        if any(files[word].get(k) != code["names"][k] for k in fields):
+            raise Refused(f"{word} was written for another reduction or judge than this copy holds, so the self test "
+                          "has nothing to hold this code to: this copy's files are not a release's")
+    if [w["file"] for w in known["windows"]] != [w["file"] for w in known_fast["windows"]]:
+        raise Refused("known/products.json and known/fast.json name other windows")
+    for want, want_fast in zip(known["windows"], known_fast["windows"]):
+        got, got_fast = tested(want["file"])
+        if got["samples"] != want["samples"] or got["samples"] != want_fast["samples"]:
             raise Refused(f"checks/real/{want['file']} is not the recording known/products.json names: its samples "
                           f"are {got['samples']} and not {want['samples']}")
-        unlike = [k for k in ("product", "bytes", "answer") if got[k] != want[k]]
-        if unlike:
-            raise Refused(
-                f"this machine's numerical stack is not the others': Python {here['python']}, numpy {here['numpy']} "
-                f"and scipy {here['scipy']} on {here['system']} {here['machine']} reduce {want['file']} to "
-                f"{got['product']}, and every machine known/products.json was written from reduces it to "
-                f"{want['product']} (what differs: {', '.join(unlike)}). No answer is made here, since it would "
-                "stand beside no other machine's.")
+        for word, key, mine, theirs in (("known/products.json", "product", got, want),
+                                        ("known/fast.json", "fast_product", got_fast, want_fast)):
+            unlike = [k for k in (key, "bytes", "answer") if mine[k] != theirs[k]]
+            if unlike:
+                raise Refused(
+                    f"this machine's numerical stack is not the others': Python {here['python']}, numpy "
+                    f"{here['numpy']} and scipy {here['scipy']} on {here['system']} {here['machine']} reduce "
+                    f"{want['file']} to the {key.replace('_', ' ')} {mine[key]}, and every machine {word} was written "
+                    f"from reduces it to {theirs[key]} (what differs: {', '.join(unlike)}). No answer is made here, "
+                    "since it would stand beside no other machine's.")
     return {"passed": True, "windows": [w["file"] for w in known["windows"]], **code["names"], **here,
             "seconds": round(time.time() - t0, 1)}
 
 
 def write_known():
-    """known/products.json from this machine: run it only where the three Pythons were shown to agree."""
+    """known/products.json and known/fast.json from this machine: run it only where the three Pythons were shown to
+    agree."""
     code = loaded()
+    both = [tested(name) for name in TESTED]
     known = {
         "what": "What every machine makes of two windows of real recordings in checks/real: the name and size of "
                 "each packed product and the answer the judge gives, which reading.py's self test holds a machine to "
                 "before it makes an answer.",
-        **code["names"],
+        "reduce": code["names"]["reduce"],
+        "judge": code["names"]["judge"],
         "written_with": stack(),
-        "windows": [tested(name) for name in TESTED],
+        "windows": [three for three, _fast in both],
     }
-    with open(KNOWN, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(known, f, indent=1)
-        f.write("\n")
-    return known
+    known_fast = {
+        "what": "What every machine makes of the same two windows by the fast search: the name and size of each "
+                "packed fast product and the fast answer the fast judge gives, which reading.py's self test holds a "
+                "machine to beside known/products.json.",
+        "fast_reduce": code["names"]["fast_reduce"],
+        "fast_judge": code["names"]["fast_judge"],
+        "written_with": stack(),
+        "windows": [fast for _three, fast in both],
+    }
+    for path, what in ((KNOWN, known), (KNOWN_FAST, known_fast)):
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(what, f, indent=1)
+            f.write("\n")
+    return known, known_fast
 
 
 def answer(cadence, number, manifest=None, say=None):
-    """The answer for one slice, what it took, and the two blobs kept beside it: (ret, took, kept), with kept
-    {"product": bytes, "source": bytes}. The cadence is read from the manifest handed in, as the loop hands the one a
-    problem carries, or from MANIFEST.json. `say` is told of the self test, before it begins and after, of the read
-    and of the reduction. Refused, with its sentence, where the machine fails the self test or the code changed
-    under it."""
+    """The answer for one slice, what it took, and the three blobs kept beside it: (ret, took, kept), with kept
+    {"product": bytes, "source": bytes, "fast_product": bytes}. The cadence is read from the manifest handed in, as
+    the loop hands the one a problem carries, or from MANIFEST.json. `say` is told of the self test, before it
+    begins and after, of the read and of the reduction. Refused, with its sentence, where the machine fails the self
+    test or the code changed under it."""
     global TESTED_HERE
     code = loaded()
     if TESTED_HERE is None:
@@ -254,21 +393,21 @@ def answer(cadence, number, manifest=None, say=None):
     t1 = time.time()
     if say:
         say(f"slice {number} of {cadence}: {round(cost['bytes'] / 1e6, 1)} MB read in {round(t1 - t0)} s, reducing")
-    meta = {"cadence": cadence, "slice": int(number), "samples": samples, "source": code["packed"].name(source)}
-    product, kept = made(xs, heads, meta)
+    product, fast, fields = made(xs, heads, samples)
     del xs
     unchanged()
-    ret = {**code["names"], "samples": samples, "source": meta["source"], "product": code["packed"].name(product),
-           **kept}
+    name_of = code["packed"].name
+    ret = {**code["names"], "samples": samples, "source": name_of(source), "product": name_of(product),
+           "fast_product": name_of(fast), **fields}
     took = {"megabytes": round(cost["bytes"] / 1e6, 1), "fetch_s": round(t1 - t0), "search_s": round(time.time() - t1)}
-    return ret, took, {"product": product, "source": source}
+    return ret, took, {"product": product, "source": source, "fast_product": fast}
 
 
 def keep(folder, ret, kept):
-    """Writes the two blobs under their names, and gives the two paths."""
+    """Writes the three blobs under their names, and gives the three paths."""
     os.makedirs(folder, exist_ok=True)
     paths = []
-    for what in ("product", "source"):
+    for what in BLOBS:
         paths.append(os.path.join(folder, ret[what].split(":")[1] + "." + what))
         with open(paths[-1], "wb") as f:
             f.write(kept[what])
@@ -289,9 +428,10 @@ def main(argv):
                 print(json.dumps({"passed": False, "why": str(e), **stack(), "seconds": round(time.time() - t0, 1)}))
                 return 1
         if argv == ["--write-known"]:
-            known = write_known()
-            print(json.dumps({"written": "known/products.json", "windows": [w["product"] for w in known["windows"]],
-                              **known["written_with"]}))
+            known, known_fast = write_known()
+            print(json.dumps({"written": ["known/products.json", "known/fast.json"],
+                              "windows": [w["product"] for w in known["windows"]],
+                              "fast": [w["fast_product"] for w in known_fast["windows"]], **known["written_with"]}))
             return 0
         folder = argv[argv.index("--keep") + 1] if "--keep" in argv else None
         rest = [a for i, a in enumerate(argv) if a != "--keep" and (i == 0 or argv[i - 1] != "--keep")]
@@ -301,8 +441,9 @@ def main(argv):
         if folder:
             keep(folder, ret, kept)
         sys.stderr.write(f"read {took['megabytes']} MB in {took['fetch_s']} s, reduced and judged in "
-                         f"{took['search_s']} s, {ret['events']} events, a product of {len(kept['product'])} bytes "
-                         f"and a source of {len(kept['source'])}\n")
+                         f"{took['search_s']} s, {ret['events']} events and {ret['fast_events']} fast events, a "
+                         f"product of {len(kept['product'])} bytes, a source of {len(kept['source'])} and a fast "
+                         f"product of {len(kept['fast_product'])}\n")
         print(json.dumps(ret, separators=(",", ":")))
         return 0
     except Refused as e:
