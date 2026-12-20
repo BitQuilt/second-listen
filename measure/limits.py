@@ -20,7 +20,7 @@ real transmitter needs more power than is printed and never less. For the channe
 channel with no window, the search adding two channels: worked from memory of how the recordings are made, and not
 measured here. A line wider than a channel, one that scintillates, a telescope pointed a little off, and a receiver
 noisier than the nominal 10 Jy each ask for more again, and none is put in a number here. Nothing that drifts faster
-than MOST_DRIFT_CH channels a time sample, about 0.58 Hz/s, is searched at all (search/steady.py).
+than MOST_DRIFT_CH channels a time sample, about 0.57 Hz/s, is searched at all (search/steady.py).
 
 The formula is the one the published searches of these recordings use for a narrow line:
 

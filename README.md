@@ -123,23 +123,25 @@ slice again, and a reading on the record is a key's word for a few numbers. The 
 and not yet asked for by any published problem, splits the work and keeps what it read.
 
 - `reading.py` reads a slice once and keeps two things by the hash of their bytes, which the loop puts at the
-  tracker beside its answer: the product (`reduce/reduce.py`), every separate peak of every scan and everything the
-  judge reads, at most a megabyte, and the source (`read/source.py`), each of the 96 chunks of the archive the
-  slice was read from, with its offset, its length, its SHA-256 and the lengths of its 512 blocks.
+  tracker beside its answer. The product (`reduce/reduce.py`) is every separate peak above a floor in every scan,
+  at most 3,000 to a table with the strongest kept, and everything the judge reads, at most a megabyte. The source
+  (`read/source.py`) is each of the 96 chunks of the archive the slice was read from, with its offset, its length,
+  its SHA-256 and the lengths of its 512 blocks.
 - `judge/judge.py` is a pure function of the product, so a new rule for judging is run over the products already
   kept, a star in seconds, with no byte read again. `judge/equal_test.py` holds it to the step's events and counts
   on the eleven real windows, five planted cadences and three whole real slices; where a slice is too full for its
   product (slice 108, 530 hits), every hit it could not keep is one the step's own rules say is never an event.
 - `audit/audit.py` checks a reading against the archive's own bytes without reading the slice: it holds what the
   judge reads together with nothing fetched, checks each event in full from about 12 MB of stamps, and draws
-  windows of 2,048 channels, about a megabyte each, from a salt the reading's maker could not foresee.
-- Each reading plants 24 lines in its slice's own scans (`reduce/inject.py`, the same on every machine) and says how
-  many came back, so a slice where nothing was found says how faint a line would have been found there.
+  windows of 2,048 channels, a little over a megabyte each, from a salt the reading's maker could not foresee.
+- Each reading plants 24 lines in its slice's own scans on the target (`reduce/inject.py`, the same on every
+  machine), one at each of six strengths and four drifts, and says which came back: a rough sign, slice by slice,
+  of how faint a line would have been found there.
   `measure/README.md` gives what was measured, with its intervals, and what may and may not be said of it.
 - Before any answer a machine reduces two real windows and holds them to `known/products.json`, so a machine whose
   numbers differ makes no answer. Two equal sums are taken the lower channel first: the step leaves their order to
   numpy's sort, which orders them differently on arm64 and x86-64 machines (`known/README.md`). The check on every
-  push (`.github/workflows/check.yml`) runs all of this on Linux, macOS and Windows, arm64 and x86-64.
+  push (`.github/workflows/check.yml`) runs all of this on x86-64 and arm64 Linux, arm64 macOS and x86-64 Windows.
 
 ## The site
 
@@ -150,7 +152,8 @@ the record small for the pages and lets the site's host hold the answer for twen
 is one reader to the tracker. `site/api/join.js` serves `JOIN.txt` at `/join.txt` with the addresses filled in and
 with what is open for reading now. `site/config.json` names the tracker and the key whose problems are Second
 Listen's there: a problem counts only where that key owns it. `python3 tools/site.py` builds what the site serves
-from the rest of the repository, the code as one archive of some forty kilobytes among it, and
+from the rest of the repository, the code as one archive of some nine megabytes among it, nearly all of it the two
+windows of real recordings the new reading's self test reads, and
 `node harness/site-dev.mjs` runs the site on one machine, against any tracker. `board/index.html` is the first
 board, one page that reads a tracker by itself.
 

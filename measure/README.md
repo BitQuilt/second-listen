@@ -19,7 +19,7 @@ The checks' noise had ten rounds of planted lines, each window sixteen, slice 18
 | Real slice 186 | 0.45 Hz/s | 0/3 (0.00-0.71) | 0/3 (0.00-0.71) | 3/3 (0.29-1.00) | 3/3 (0.29-1.00) |
 | Eleven real windows | up to 0.2 Hz/s | 0/43 (0.00-0.08) | 7/43 (0.07-0.31) | 10/43 (0.12-0.39) | 12/44 (0.15-0.43) |
 
-At 1.5 Hz/s nothing is recovered at any strength in any data: the steady search stops at about 0.58 Hz/s. Strengths
+At 1.5 Hz/s nothing is recovered at any strength in any data: the steady search stops at about 0.57 Hz/s. Strengths
 6 and 8 are never recovered. In the eight windows densest with interference, 1 line of 384 is recovered, strength 40
 among them: there a slice's "nothing found" says nothing of the sky.
 
@@ -62,7 +62,7 @@ slices other than the ones scored, and at least 30 lines a strength.
 
 The live step recovers every planted line of strength 14 drifting up to 0.2 Hz/s in one quiet real slice (6 of 6,
 at least 54% at 95%), and none of strength 10 (0 of 6). In clean noise its edge lies between strength 10 and 14 up to
-0.2 Hz/s, and between 14 and 20 at 0.45 Hz/s. Nothing drifting faster than about 0.58 Hz/s is searched. In bands full
+0.2 Hz/s, and between 14 and 20 at 0.45 Hz/s. Nothing drifting faster than about 0.57 Hz/s is searched. In bands full
 of interference it recovers almost nothing, and a reading there is no limit. For HIP 17147, strength 14 stands for
 about 8e11 W under a nominal 10 Jy, as a floor for an ideal line.
 
