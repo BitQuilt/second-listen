@@ -66,19 +66,37 @@ jobs:
           echo "this copy's step: $got"
           echo "the step expected: $STEP"
           test "$got" = "$STEP"
+      # Each test below runs whatever became of the ones before it, so one red step does not hide the rest.
       - name: Every value the step computes, against the known answers
+        if: ${{ !cancelled() }}
         run: python known/digest.py --check
       - name: Voyager 1's carrier
+        if: ${{ !cancelled() }}
         run: python known/voyager_test.py
       - name: The envelope
+        if: ${{ !cancelled() }}
         run: python slice/envelope_test.py
       - name: A line that has not moved
+        if: ${{ !cancelled() }}
         run: python slice/still_test.py
       - name: A burst wider than a line
+        if: ${{ !cancelled() }}
         run: python slice/wide_test.py
       - name: Planted lines kept as events
+        if: ${{ !cancelled() }}
         run: python slice/kept_test.py
       - name: The track of a closer look
+        if: ${{ !cancelled() }}
         run: python look/track_test.py
-      - name: The reduction, the judgment and the reading
+      - name: The new reading's self test, this machine's numbers against the known products
+        if: ${{ !cancelled() }}
+        run: python reading.py --selftest
+      - name: The new reading, with no archive
+        if: ${{ !cancelled() }}
+        run: python reading_test.py --offline
+      - name: The loop, with a quilt that only plays the part
+        if: ${{ !cancelled() }}
+        run: python slice/work_test.py
+      - name: The reduction, the judgment, the reading of the archive and the audit
+        if: ${{ !cancelled() }}
         run: python known/all.py

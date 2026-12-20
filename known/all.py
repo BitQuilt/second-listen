@@ -1,9 +1,10 @@
-"""Runs every test of the reduction, the judgment and the reading that needs no network, and says which failed.
+"""Runs every test of the reduction, the judgment, the reading of the archive, the audit, the tools and the measures
+that needs no network, and says which failed.
 
     python3 known/all.py           runs each and ends with 0 where none failed
     python3 known/all.py --list    prints the tests it would run and the ones it leaves out, and runs none
 
-The tests are the files matching reduce/*_test.py, judge/*_test.py and read/*_test.py, in the order of their names.
+The tests are the files matching <folder>/*_test.py for each folder in FOLDERS, in the order of their names.
 Each is a program of its own that ends with 0 where it passed, and is run as one, with the Python this was started
 with, from the repository's folder and with no arguments. A test that needs the network, or a copy of the archive,
 says so by a line of its own, `NETWORK = True`, and is left out here: the check that runs on every push reads
@@ -22,7 +23,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
-FOLDERS = ("reduce", "judge", "read")
+FOLDERS = ("reduce", "judge", "read", "audit", "tools", "measure")
 MOST_S = 1500  # the longest test took 326 s on a laptop when this was written, and a hosted runner is slower
 SAYS_NETWORK = re.compile(r"^NETWORK\s*=\s*True\b")
 
