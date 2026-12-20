@@ -19,6 +19,11 @@ same, each of the live step's still, wide and off_target_too at least the judge'
 sum to `crowded`: a crowded place is one of those three and never an event. The cases:
     the eleven windows of real recordings in checks/real, each searched by the live step and by the reduction apart;
     the cadences slice/kept_test.py, slice/still_test.py and slice/wide_test.py make, by their own planting code;
+    two cases made of kept_test.py's blinking cadence (`edges`): one whose blinking sum in a later scan on the target
+    is set to a 64-bit value whose tenth is not its 32-bit float's tenth, so the event's printed strength is the live
+    step's only where the product keeps the sum as the search made it; and one whose scans on the target are 80,000 s
+    apart, so that a line that has not moved may stand further from its place than WIDE, and the product is to speak
+    for every channel the judge reads there;
     each whole slice named with --slice.
 A cadence or a whole slice is searched once, by slice/cadence.py's `searched`, and the same sums are handed to the
 live judge and to the reduction, unless --whole asks for both: the reduction's `searched` and the functions under it
@@ -117,6 +122,45 @@ def cadences():
     yield "wide", scans, heads, None
 
 
+def at_a_tenth():
+    """A 64-bit value the blinking search can make, a 32-bit sum over the root of 3, whose tenth is not the tenth of
+    the same value as a 32-bit float, near 7.35."""
+    s = np.float32(7.35 * np.sqrt(3))
+    for step in range(-3, 4):
+        t = s
+        for _ in range(abs(step)):
+            t = np.nextafter(t, np.float32(np.inf if step > 0 else -np.inf))
+        v = t / np.sqrt(3)
+        if round(float(v), 1) != round(float(np.float32(v)), 1):
+            return v
+    raise SystemExit("no blinking sum near 7.35 parts from its 32-bit float at the tenth")
+
+
+def edges():
+    """The two cases made of kept_test.py's blinking cadence, each with its sums handed in: a blinking sum at a
+    tenth's boundary, and scans on the target far apart."""
+    x, attrs, _root = plant.load(NOISE)
+    scans, heads, _at = kept_test.cadence_of(x, attrs, "blinking", 77)
+    del x
+    found = [cadence.searched(s) for s in scans]
+    evs, _counts = cadence.judged(found, heads)
+    events = [e for e in evs if e["kind"] == "blinking"]
+    if not events:
+        raise SystemExit("kept_test.py's blinking cadence has no blinking event to set a sum beside")
+    c = int(round((events[0]["frequency_mhz"] - heads[0]["fch1"]) / heads[0]["foff"]))
+    on = [i for i, h in enumerate(heads) if h["on"]]
+    b = found[on[1]]["blinking"]
+    lo, hi = max(0, c - 320), min(len(b), c + 321)
+    j = lo + int(np.argmax(b[lo:hi]))
+    b[lo:hi] = np.minimum(b[lo:hi], 6.5)
+    b[j] = at_a_tenth()
+    yield "blinking at a tenth", scans, heads, None, found
+    far = [dict(h) for h in heads]
+    for k, i in enumerate(on[1:], 1):
+        far[i]["tstart"] = heads[on[0]]["tstart"] + k * 80000.0 / 86400.0
+    yield "far apart", scans, far, None, None
+
+
 def slices(paths):
     """Whole slices kept as slice/fetch.py keeps them."""
     for path in paths:
@@ -138,16 +182,18 @@ def main(argv):
 
     def held(sets, twice):
         nonlocal cases
-        for name, scans, heads, samples in sets:
+        for name, scans, heads, samples, *given in sets:
             t0 = time.time()
-            found = None if twice else [cadence.searched(x) for x in scans]
+            found = given[0] if given and given[0] is not None else None
+            twice = twice and found is None
+            found = found if found is not None or twice else [cadence.searched(x) for x in scans]
             searching = time.time() - t0
             t0 = time.time()
             evs, counts = cadence.events(scans, heads) if twice else cadence.judged(found, heads)
             t1 = time.time()
-            data = packed.pack(*reduce.reduce(scans, heads, {"samples": samples or samples_of(scans)}, found))
+            data = reduce.product(scans, heads, samples or samples_of(scans), found)
             t2 = time.time()
-            answer = judge.judge(*packed.unpack(data))
+            answer = judge.judge(*packed.unpack(data), size=len(data))
             t3 = time.time()
             seconds["live"] += searching + t1 - t0
             seconds["reduce"] += searching + t2 - t1
@@ -186,6 +232,7 @@ def main(argv):
         held(windows(), True)
     if not only_windows and "--slices" not in argv:
         held(cadences(), whole)
+        held(edges(), whole)
     if not only_windows:
         held(slices(paths), whole)
     passed = not differences

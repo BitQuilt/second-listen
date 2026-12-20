@@ -77,7 +77,12 @@ READING_BRIEF = (
 # The schema of a reading made by reading.py. A name is `sha256:` and sixty-four hex characters, 71 in all.
 #
 # `reduce` is fixed: a product is what one reduction makes of a slice, and two products stand beside each other only
-# where the same reduction made both, so the door refuses a reading made by any other.
+# where the same reduction made both, so the door refuses a reading made by any other. The reduction's name covers
+# every file but the judge whose change can change a field or a kept blob: the reduction with its ladder and searches,
+# and reading.py, which makes the fields of what the judge says, read/source.py, which reads the slice and makes its
+# samples and its source, and slice/fetch.py, which read/source.py reads a recording with (NAME_FILES in
+# reduce/reduce.py). They are in this name and not in a third one, so a reading keeps the fields it had, and one made
+# by other code than these files is refused here as one made by another reduction.
 #
 # `judge` is fixed too. The events and the counts of a reading are one judge's word on its product, and two readings
 # of a slice are compared field by field, so both are to be the same judge's: with the judge left open, a reading by

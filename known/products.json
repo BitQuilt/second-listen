@@ -1,7 +1,7 @@
 {
  "what": "What every machine makes of two windows of real recordings in checks/real: the name and size of each packed product and the answer the judge gives, which reading.py's self test holds a machine to before it makes an answer.",
- "reduce": "sha256:715ec2b18277320670457c89abce3571b3981920416a722b83166a41fca9b0e6",
- "judge": "sha256:01fab32139f48679012e87e4435a9ddba8d6f428b3d9e5fc6a4c658ad3bd72e1",
+ "reduce": "sha256:5ab0ab585da282ed60aed5f091dc8430560caf4bde36e61878cadf3aeb768de6",
+ "judge": "sha256:57c512fe5f60ad4fc22639820490f571a99e02c1516752bfa586831268bc9f4d",
  "written_with": {
   "python": "3.11.2",
   "numpy": "2.4.6",
@@ -13,8 +13,8 @@
   {
    "file": "hip17147-a-186-473752.h5",
    "samples": "sha256:370c129c6675a3ab323346fd8374e143e83db673f1e25c1652d7dddf52611cf1",
-   "product": "sha256:0074855dc40568bd276a4e931dc8ee3ebb2a32850443c11b0c8b7acb1fc8a921",
-   "bytes": 32729,
+   "product": "sha256:3be185dc0ca3db6f3ef6962fd7542c274fa6e2cb9e3ca80608b06f8ac7acb8dc",
+   "bytes": 34591,
    "answer": {
     "events": 1,
     "frequencies_mhz": [
@@ -54,8 +54,8 @@
   {
    "file": "hip17147-a-108-497664.h5",
    "samples": "sha256:9b07f79c25e12dc27ec222891532dba5fdec950c563413bb0242bbbd5aa7a349",
-   "product": "sha256:6daf572581e523b59224800d60b2590babb1c6509cbe07300fc26b1f6bd1e784",
-   "bytes": 725340,
+   "product": "sha256:447156b09528ea51c30185e374583f6705ee448b0e7602ca62e6dd274d3504b9",
+   "bytes": 881132,
    "answer": {
     "events": 0,
     "frequencies_mhz": [],

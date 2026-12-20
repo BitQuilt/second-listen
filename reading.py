@@ -14,7 +14,10 @@ read from. It is reduced with reduce/reduce.py to a product of at most a megabyt
 product alone. The answer names both blobs, so a later judge is run over the products already kept and reads no slice.
 
 The answer's fields, each a string, a whole number or a list, but for the two lists said below:
-    reduce, judge     the names of the code that made the answer: the reduction and the judge
+    reduce, judge     the names of the code that made the answer. The reduction's covers this file too, which makes
+                      the fields below of what the judge says, and read/source.py and slice/fetch.py, which read the
+                      slice and make its samples and its source: every file whose change can change a field or a
+                      kept blob, but the judge, whose name is its own file's (reduce/reduce.py says why)
     samples           the hash of the slice's samples, as slice/run.py gives it
     source, product   the names of the two blobs kept beside the answer: the packed source and the packed product
     events, frequencies_mhz, drifts_hz_s, kinds
@@ -50,6 +53,11 @@ code are taken when it is loaded and again before each answer, and a copy change
 
 `--keep` writes the product as <its hash>.product and the source as <its hash>.source: the names without `sha256:`,
 since a colon is no part of a file's name on Windows.
+
+The product is made by reduce/reduce.py's `product`, as its own command makes one: of the slice's scans, the five
+values of each head the judge reads and the samples hash, and nothing else. So the same slice has the same product
+here and there. The judge is handed the product's size, and a product it refuses is no answer: Refused, with the
+judge's sentence.
 """
 import hashlib
 import json
@@ -152,11 +160,14 @@ def said(judged):
     }
 
 
-def made(scans, heads, meta):
-    """A slice's packed product and what the judge says of those bytes."""
+def made(scans, heads, samples):
+    """A slice's packed product and what the judge says of those bytes: Refused where the judge refuses them."""
     code = loaded()
-    data = code["packed"].pack(*code["reduce"].reduce(scans, heads, meta))
-    return data, said(code["judge"].judge(*code["packed"].unpack(data)))
+    data = code["reduce"].product(scans, heads, samples)
+    try:
+        return data, said(code["judge"].judge(*code["packed"].unpack(data), size=len(data)))
+    except ValueError as e:  # the judge's Refused, and bytes packed.unpack refuses
+        raise Refused(f"the judge gives no answer for this product: {e}")
 
 
 def window(name):
@@ -181,7 +192,7 @@ def window(name):
 def tested(name):
     """What this machine makes of one window: its samples, its product's name and size, and its answer."""
     scans, heads, samples = window(name)
-    data, answer = made(scans, heads, {"samples": samples})
+    data, answer = made(scans, heads, samples)
     return {"file": name, "samples": samples, "product": loaded()["packed"].name(data), "bytes": len(data),
             "answer": answer}
 
@@ -254,12 +265,11 @@ def answer(cadence, number, manifest=None, say=None):
     t1 = time.time()
     if say:
         say(f"slice {number} of {cadence}: {round(cost['bytes'] / 1e6, 1)} MB read in {round(t1 - t0)} s, reducing")
-    meta = {"cadence": cadence, "slice": int(number), "samples": samples, "source": code["packed"].name(source)}
-    product, kept = made(xs, heads, meta)
+    product, kept = made(xs, heads, samples)
     del xs
     unchanged()
-    ret = {**code["names"], "samples": samples, "source": meta["source"], "product": code["packed"].name(product),
-           **kept}
+    ret = {**code["names"], "samples": samples, "source": code["packed"].name(source),
+           "product": code["packed"].name(product), **kept}
     took = {"megabytes": round(cost["bytes"] / 1e6, 1), "fetch_s": round(t1 - t0), "search_s": round(time.time() - t1)}
     return ret, took, {"product": product, "source": source}
 

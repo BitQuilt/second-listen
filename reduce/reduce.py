@@ -1,9 +1,11 @@
 """Reduces the six scans of a slice to a small product: what stands above the noise, as rows.
 
     python3 reduce/reduce.py --name               the reduction's name: one hash over the files that decide a product
+                                                  and the fields of a reading made from it (NAME_FILES below)
     python3 reduce/reduce.py <slice.npz> <out>    reduces a slice kept as slice/fetch.py keeps one, and writes the
-                                                  packed product
+                                                  packed product: the bytes reading.py makes of the same slice
 
+    product(scans, heads, samples) -> the packed product of a slice as read, which reading.py and this command make
     reduce(scans, heads, meta) -> (header, tables), to hand to reduce/packed.py
 
 The live step searches a slice and judges it in one go, so a change to the judging reads 300 MB again. Here the
@@ -11,11 +13,30 @@ searching is done once and kept, and judge/judge.py is a pure function of what i
 step's to the letter: `searched` below is slice/cadence.py's, and the three searches are imported from search/.
 It needs numpy 2 or later, where a 32-bit float is not widened by a Python number beside it.
 
+The name. A problem of the new kind fixes two names, the reduction's and the judge's, and compares every field of
+a reading. So the reduction's name covers every file but the judge whose change can change a field or a kept blob:
+the reduction and its ladder and searches, and beside them reading.py, which makes the reading's fields of what the
+judge says, read/source.py, which reads the slice's bytes, makes its samples and its heads and packs its source, and
+slice/fetch.py, whose reading of a recording read/source.py uses. These three are in the reduction's name and not in
+a third name, so that a reading carries the fields it carried, and a reading made by other code than these files is
+refused at the door as one made by another reduction. The judge's name stays the hash of judge/judge.py alone, so
+that a later judge is a change to one file, run over the products already kept.
+
+One slice, one product. The product keeps of the heads exactly what the judge reads, fch1, foff, tsamp and tstart
+as 64-bit floats and on as true or false, and of what the caller says of the slice exactly its samples hash, which
+seeds the planted lines. `reduce` refuses a head or a meta that is anything else: another key, a 32-bit float, an
+`on` of 1, a samples hash that is not one. So the product of a slice is decided by its scans, the five values of
+each head and its samples, whoever makes it: `product` takes the heads as read/source.py and slice/fetch.py give
+them, with the source's other words, and keeps the five, and this command and reading.py both make a product with
+it. Which cadence and slice the samples are, and which bytes of the archive they were read from, is the source's
+to say, and the reading names both.
+
 What a product holds, and why each table is enough.
 
     peaks/<scan>/<search>   For every scan and each search, every separate peak above a floor (steady 4.0, curved
         5.0, blinking 4.5): channel, value, and the steady search's drift at that channel. A peak stands where no
-        channel within 8 either side is higher and none within 8 below it is equal. At most 3,000 rows, the
+        channel within 8 either side is higher and none within 8 below it is equal. A value is kept exactly as the
+        search makes it (STORED below). At most 3,000 rows, the
         strongest kept; the header's `peaks.held` says the floor that then holds, and `peaks.capped` that it was
         cut. Every scan is reduced on its own. No judge reads these today: they are for the ones to come.
 
@@ -41,7 +62,15 @@ What a product holds, and why each table is enough.
         What the judge reads around the hits. `what` is steady, curved, blinking, wide or plain. cover says which
         channels of which scan are spoken for. Within them, every channel whose sum stands above the floor
         (`floors` in the header) is kept, value for value, as runs of neighbours; a channel spoken for and in no
-        run stands at or under the floor. plain has no floor: every channel spoken for is kept.
+        run stands at or under the floor. plain has no floor: every channel spoken for is kept. Each value is kept
+        exactly as its search makes it. The three searches make 64-bit floats and the plain and wide sums and the
+        steady search's drifts are 32-bit floats (MADE below), and `reduce` refuses sums of any other type. A
+        table is kept in the narrowest type that holds each of its values exactly (STORED): the blinking search's
+        sums, divided by the root of 3, as 64-bit floats; the steady and curved searches', divided by the root of
+        a scan's 16 time samples, as 32-bit floats, which hold them exactly, and `reduce` refuses a value its
+        table's type does not hold exactly (a scan of other than 16 samples) rather than round it. judge/judge.py
+        reads each back in the type its search made it in, so the value it reads is the live judge's to the last
+        bit, and the arithmetic it does on it is the live judge's.
 
         Why rows above a floor are enough. The judge reads these sums four ways, and none can tell a value under
         the floor from any other value under it.
@@ -57,6 +86,10 @@ What a product holds, and why each table is enough.
             both thresholds.
         (4) The strongest thing found again: it counts only above the threshold.
         Windows are cut by the judge's own arithmetic (`needs` below), and the judge refuses a read outside cover.
+
+        Where the scans on the target are far apart, a line that has not moved may stand further from its place in
+        a later scan than WIDE (`narrow`): a later scan's window is then cut that wide, so the judge's reads of it
+        are spoken for however long the gaps are.
 
     Two reads rows above a floor cannot answer, and what is kept for each.
         The plain sums at the hit. The judge takes the highest plain sum within REACH of a curved or blinking hit
@@ -126,13 +159,22 @@ try:
 except ImportError:  # the ladder is another file's; a product made without it says so
     inject = None
 
-# The files that decide a product, in the order they are hashed.
+# The files that decide a product or a field of a reading made from it, in the order they are hashed: the
+# docstring's "The name" says why reading.py, read/source.py and slice/fetch.py are among them.
 NAME_FILES = ("reduce/packed.py", "reduce/reduce.py", "reduce/inject.py", "search/steady.py", "search/curved.py",
-              "search/blinking.py")
+              "search/blinking.py", "reading.py", "read/source.py", "slice/fetch.py")
 LIMIT = 1000000  # bytes: the most a packed product is, and the most a tracker keeps under one hash
 KINDS = ("steady", "curved", "blinking")
 SEARCHES = {"steady": steady, "curved": curved, "blinking": blinking}
 WHATS = KINDS + ("wide", "plain")
+# The type each search makes its sums in, and the type each table of them is kept in: the narrowest that holds every
+# value made exactly. A value the kept type does not hold exactly is refused, never rounded.
+MADE = {"steady": "<f8", "curved": "<f8", "blinking": "<f8", "wide": "<f4", "plain": "<f4"}
+STORED = {"steady": "<f4", "curved": "<f4", "blinking": "<f8", "wide": "<f4", "plain": "<f4"}
+VALUES = STORED  # the values/<what> tables
+DRIFTS = "<f4"  # the steady search's drifts
+HEAD = ("fch1", "foff", "tsamp", "tstart", "on")  # what the judge reads of a head, and all a product keeps of one
+META = ("samples",)  # what the caller says of a slice, and all a product keeps of it
 
 # The separate peaks of every scan.
 PEAK_FLOOR = {"steady": 4.0, "curved": 5.0, "blinking": 4.5}
@@ -164,9 +206,11 @@ GUARD = 6400  # channels in from a window's edge before its sums are the whole s
 PLANT_NEAR = 100  # channels from a planted line's place that a hit is taken as the line's
 PLANTED_PEAKS_MOST = 600  # rows of separate peaks a planted line holds at most, over its scans and searches
 
-PEAK = np.dtype([("channel", "<u4"), ("value", "<f4"), ("drift", "<f4")])
-PLANTED_PEAK = np.dtype([("group", "<u2"), ("scan", "u1"), ("channel", "<u4"), ("value", "<f4"), ("drift", "<f4")])
-HIT = np.dtype([("group", "<u2"), ("channel", "<u4"), ("value", "<f4"), ("drift", "<f4"), ("kept", "u1"),
+PEAKS = {kind: np.dtype([("channel", "<u4"), ("value", STORED[kind]), ("drift", "<f4")]) for kind in KINDS}
+PLANTED_PEAKS = {kind: np.dtype([("group", "<u2"), ("scan", "u1"), ("channel", "<u4"), ("value", STORED[kind]),
+                                 ("drift", "<f4")]) for kind in KINDS}
+PEAK, PLANTED_PEAK = PEAKS["steady"], PLANTED_PEAKS["steady"]  # the steady and curved searches' rows
+HIT = np.dtype([("group", "<u2"), ("channel", "<u4"), ("value", "<f8"), ("drift", "<f4"), ("kept", "u1"),
                 ("could", "u1")])
 COVER = np.dtype([("group", "<u2"), ("scan", "u1"), ("lo", "<u4"), ("hi", "<u4")])
 RUN = np.dtype([("group", "<u2"), ("scan", "u1"), ("start", "<u4"), ("count", "<u4")])
@@ -175,7 +219,7 @@ PLANTED = np.dtype([("id", "<u2"), ("channel", "<f8"), ("drift", "<f4"), ("stren
 
 def named(root=None):
     """The reduction's name: one hash over each file's name, length and bytes, with a line's ending read as a line
-    feed, as slice/run.py names the step. reduce/inject.py is hashed where it exists."""
+    feed, as slice/run.py names the step, for each of NAME_FILES. reduce/inject.py is hashed where it exists."""
     h = hashlib.sha256()
     for name in NAME_FILES:
         path = os.path.join(root or os.path.join(HERE, ".."), *name.split("/"))
@@ -337,7 +381,8 @@ def needs(kind, c, d, heads, on, off, n):
     out.append((first, "wide", max(0, c - WIDER // 2), min(n, c + 1 + WIDER // 2)))
     out.append((first, "plain", max(0, c - REACH), min(n, c + REACH + 1)))
     for i in later:
-        out.append((i, kind, lo, hi))
+        far = max(WIDE, narrow(heads, on, i))  # the judge reads a later scan within narrow of the hit, and within WIDE
+        out.append((i, kind, max(0, c - far), min(n, c + far + 1)))
         out.append((i, "wide", max(0, lo - WIDER // 2), min(n, hi + WIDER // 2)))
         out.append((i, "plain", max(0, c - REACH - 1), min(n, c + REACH + 2)))
     for i in off:
@@ -410,19 +455,51 @@ def merged(spans):
     return out
 
 
-def plainly(value):
-    """A header's value as JSON keeps it."""
-    if isinstance(value, (bool, np.bool_)):
-        return bool(value)
-    if isinstance(value, (int, np.integer)):
-        return int(value)
-    if isinstance(value, (float, np.floating)):
-        return float(value)
-    if isinstance(value, dict):
-        return {str(k): plainly(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [plainly(v) for v in value]
-    return None if value is None else str(value)
+def exactly(values, dtype):
+    """Values in a narrower type, refused where the type does not hold one of them exactly: a sum is never rounded."""
+    out = np.asarray(values, dtype=dtype)
+    if not np.array_equal(out.astype(np.float64), np.asarray(values, dtype=np.float64), equal_nan=True):
+        raise ValueError(f"a sum is not held exactly by {np.dtype(dtype)}, the type the product keeps it in: the "
+                         "steady and curved searches make 32-bit values only where a scan has 16 time samples")
+    return out
+
+
+def heads_of(heads):
+    """The heads a product keeps, from heads as read/source.py or slice/fetch.py gives them: of each, the five values
+    the judge reads, and none of the source's other words. A value of another type is left for `reduce` to refuse."""
+    return [{k: h[k] for k in HEAD if k in h} for h in heads]
+
+
+def refused_heads(heads):
+    """Why a product cannot keep these heads, or None: each is to hold exactly fch1, foff, tsamp and tstart as 64-bit
+    floats, finite, tsamp above 0, and on as true or false, at least one scan on the target."""
+    if not isinstance(heads, (list, tuple)) or not heads:
+        return "the heads are a list of the scans' heads"
+    for i, h in enumerate(heads):
+        if not isinstance(h, dict) or sorted(h) != sorted(HEAD):
+            return f"scan {i}'s head holds {sorted(h) if isinstance(h, dict) else h}, and a head holds exactly {HEAD}"
+        for k in HEAD[:4]:
+            if not isinstance(h[k], float) or not math.isfinite(h[k]):
+                return f"scan {i}'s {k} is {h[k]!r}, and it is a finite 64-bit float"
+        if not h["tsamp"] > 0:
+            return f"scan {i}'s tsamp is {h['tsamp']}, and a time sample lasts more than nothing"
+        if not isinstance(h["on"], (bool, np.bool_)):
+            return f"scan {i}'s on is {h['on']!r}, and it is true or false"
+    if not any(h["on"] for h in heads):
+        return "no scan is on the target"
+    return None
+
+
+def refused_meta(meta):
+    """Why a product cannot keep this meta, or None: it holds the samples hash, `sha256:` and 64 lowercase hex
+    characters, or nothing, and no other key."""
+    if not isinstance(meta, dict) or set(meta) - set(META):
+        return f"the meta holds {sorted(meta) if isinstance(meta, dict) else meta}, and a meta holds {META} alone"
+    samples = meta.get("samples")
+    if samples is not None and not (isinstance(samples, str) and len(samples) == 71 and samples.startswith("sha256:")
+                                    and all(ch in "0123456789abcdef" for ch in samples[7:])):
+        return f"the samples are {samples!r}, and a samples hash is sha256: and 64 lowercase hex characters"
+    return None
 
 
 def planted_windows(scans, heads, on, n, rows):
@@ -450,12 +527,26 @@ def planted_windows(scans, heads, on, n, rows):
 
 def reduce(scans, heads, meta, found=None):
     """The product of a slice: its header and its tables. `scans` are the six scans as 32-bit floats, time samples
-    by channels, `heads` their headers (fch1, foff, tsamp, tstart, on) and `meta` what the caller says of the slice,
-    kept in the header as given; `meta["samples"]`, the slice's samples hash, seeds the planted lines. `found` is
-    each scan's sums where the caller has made them already with `searched`."""
+    by channels, `heads` their headers, each exactly fch1, foff, tsamp, tstart and on, and `meta` what the caller says
+    of the slice, {"samples": its samples hash} or nothing: the hash seeds the planted lines. Both are kept in the
+    header, and anything else is refused with a ValueError (the docstring's "One slice, one product"). `found` is each
+    scan's sums where the caller has made them already with `searched`."""
+    why = refused_heads(heads) or refused_meta(meta) or (None if len(scans) == len(heads) else
+                                                          "there are not as many scans as heads")
+    if why:
+        raise ValueError(why)
     n = int(scans[0].shape[1])
-    heads = [plainly(h) for h in heads]
+    heads = [{**{k: float(h[k]) for k in HEAD[:4]}, "on": bool(h["on"])} for h in heads]
+    meta = {k: str(meta[k]) for k in META if k in meta}
     found = found if found is not None else [searched(np.asarray(x, dtype=np.float32)) for x in scans]
+    for i, f in enumerate(found):
+        for what in WHATS:
+            if arrays(f, what)[0].dtype != np.dtype(MADE[what]):
+                raise ValueError(f"scan {i}'s {what} sums are {arrays(f, what)[0].dtype}, and the searches make them "
+                                 f"{np.dtype(MADE[what])}")
+        if f["steady"][1].dtype != np.dtype(DRIFTS):
+            raise ValueError(f"scan {i}'s drifts are {f['steady'][1].dtype}, and the steady search makes them "
+                             f"{np.dtype(DRIFTS)}")
     on = [i for i, h in enumerate(heads) if h["on"]]
     off = [i for i, h in enumerate(heads) if not h["on"]]
     first, later = on[0], on[1:]
@@ -466,8 +557,9 @@ def reduce(scans, heads, meta, found=None):
         capped.append({})
         for kind in KINDS:
             at, floor, cut = separate(best_of(f, kind), PEAK_FLOOR[kind])
-            rows = np.zeros(len(at), dtype=PEAK)
-            rows["channel"], rows["value"], rows["drift"] = at, best_of(f, kind)[at], f["steady"][1][at]
+            rows = np.zeros(len(at), dtype=PEAKS[kind])
+            rows["channel"], rows["drift"] = at, f["steady"][1][at]
+            rows["value"] = exactly(best_of(f, kind)[at], STORED[kind])
             tables[f"peaks/{i}/{kind}"] = rows
             held[i][kind], capped[i][kind] = floor, cut
 
@@ -492,9 +584,9 @@ def reduce(scans, heads, meta, found=None):
                 values = best_of(shifted, kind).values
                 at = separate(values, held[i][kind])[0]
                 at = at[(at + lo >= core_lo) & (at + lo < core_hi)]
-                rows = np.zeros(len(at), dtype=PLANTED_PEAK)
+                rows = np.zeros(len(at), dtype=PLANTED_PEAKS[kind])
                 rows["group"], rows["scan"], rows["channel"] = g, i, at + lo
-                rows["value"], rows["drift"] = values[at], shifted["steady"][1].values[at]
+                rows["value"], rows["drift"] = exactly(values[at], STORED[kind]), shifted["steady"][1].values[at]
                 mine[kind].append(rows)
         if sum(len(rows) for kind in KINDS for rows in mine[kind]) > PLANTED_PEAKS_MOST:
             without_peaks.append(g)
@@ -503,7 +595,7 @@ def reduce(scans, heads, meta, found=None):
             planted_peaks[kind] += mine[kind]
     for kind in KINDS:
         rows = planted_peaks[kind]
-        tables[f"planted_peaks/{kind}"] = np.concatenate(rows) if rows else np.zeros(0, dtype=PLANTED_PEAK)
+        tables[f"planted_peaks/{kind}"] = np.concatenate(rows) if rows else np.zeros(0, dtype=PLANTED_PEAKS[kind])
 
     # The hits of the first scan on the target, group by group, and what the judge reads about each.
     hits = []  # each: group, kind, channel, value, drift, and its reads as (group, scan, what, lo, hi), or None
@@ -560,14 +652,14 @@ def reduce(scans, heads, meta, found=None):
                     cover.append((group, i, lo, hi))
                     for a, b in runs_of(v, lo, hi, FLOORS[what]):
                         runs.append((group, i, a, b - a))
-                        values.append(np.asarray(v[a:b], dtype="<f4"))
+                        values.append(exactly(v[a:b], STORED[what]))
                         if d is not None:
-                            drifts.append(np.asarray(d[a:b], dtype="<f4"))
+                            drifts.append(np.asarray(d[a:b], dtype=DRIFTS))
             out[f"cover/{what}"] = np.array(cover, dtype=COVER)
             out[f"runs/{what}"] = np.array(runs, dtype=RUN)
-            out[f"values/{what}"] = np.concatenate(values) if values else np.zeros(0, dtype="<f4")
+            out[f"values/{what}"] = np.concatenate(values) if values else np.zeros(0, dtype=VALUES[what])
             if what == "steady":
-                out["drifts/steady"] = np.concatenate(drifts) if drifts else np.zeros(0, dtype="<f4")
+                out["drifts/steady"] = np.concatenate(drifts) if drifts else np.zeros(0, dtype=DRIFTS)
         for kind in KINDS:
             mine = [j for j in range(len(hits)) if hits[j]["kind"] == kind]
             rows = np.zeros(len(mine), dtype=HIT)
@@ -597,7 +689,7 @@ def reduce(scans, heads, meta, found=None):
         header = {
             "what": "second-listen product 1",
             "reduction": named(),
-            "meta": plainly(meta),
+            "meta": meta,
             "heads": heads,
             "channels": n,
             "limit": LIMIT,
@@ -634,11 +726,19 @@ def reduce(scans, heads, meta, found=None):
     return header, out
 
 
+def product(scans, heads, samples, found=None):
+    """The packed product of a slice as read: its scans, its heads as read/source.py or slice/fetch.py gives them,
+    and its samples hash. reading.py and this file's command both make a product here, so the same slice has the
+    same product whichever makes it."""
+    return packed.pack(*reduce(scans, heads_of(heads), {"samples": samples}, found))
+
+
 def loaded(path):
-    """A slice kept as slice/fetch.py keeps one: its scans, their headers and its samples hash."""
+    """A slice kept as slice/fetch.py keeps one: its scans, the heads a product keeps of theirs, and its samples
+    hash."""
     z = np.load(path)
     heads = json.loads(str(z["heads"]))
-    return [z[f"scan{i}"] for i in range(len(heads))], heads, str(z["name"])
+    return [z[f"scan{i}"] for i in range(len(heads))], heads_of(heads), str(z["name"])
 
 
 if __name__ == "__main__":
@@ -648,7 +748,7 @@ if __name__ == "__main__":
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
     scans, heads, samples = loaded(sys.argv[1])
-    data = packed.pack(*reduce(scans, heads, {"samples": samples}))
+    data = product(scans, heads, samples)
     with open(sys.argv[2], "wb") as f:
         f.write(data)
     print(json.dumps({"product": packed.name(data), "bytes": len(data), "reduction": named()}))

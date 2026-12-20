@@ -187,8 +187,8 @@ def dense(tables, what, scan, lo, hi, cache):
         if clo[j] >= hi:
             break
         spoken[max(lo, int(clo[j])) - lo:max(0, min(hi, int(chi[j])) - lo)] = True
-    values = np.full(hi - lo, -np.inf, dtype=np.float32)
-    drifts = np.full(hi - lo, np.nan, dtype=np.float32) if what == "steady" else None
+    values = np.full(hi - lo, -np.inf, dtype=reduce.MADE[what])
+    drifts = np.full(hi - lo, np.nan, dtype=reduce.DRIFTS) if what == "steady" else None
     for r in range(max(0, int(np.searchsorted(start, lo, "right")) - 1), len(start)):
         if start[r] >= hi:
             break
@@ -202,17 +202,19 @@ def dense(tables, what, scan, lo, hi, cache):
 
 
 def same_bits(a, b):
-    """Whether two 32-bit floats are the same to the last bit."""
-    return np.float32(a).tobytes() == np.float32(b).tobytes()
+    """Whether two floats are the same to the last bit: each is read as a 64-bit float, which holds a 32-bit one
+    exactly, so a sum kept as the search made it is held to the search's own."""
+    return np.float64(a).tobytes() == np.float64(b).tobytes()
 
 
 def laid_out(header, tables):
     """Refuses a product whose tables of hits, covers and runs are not laid out as the reduction lays them out."""
     n, scans = header["channels"], len(header["heads"])
     later = sum(1 for h in header["heads"] if h["on"]) - 1
-    wanted = {"planted": reduce.PLANTED, "windows": reduce.COVER, "drifts/steady": np.dtype("<f4")}
+    wanted = {"planted": reduce.PLANTED, "windows": reduce.COVER, "drifts/steady": np.dtype(reduce.DRIFTS)}
     for what in reduce.WHATS:
-        wanted.update({f"cover/{what}": reduce.COVER, f"runs/{what}": reduce.RUN, f"values/{what}": np.dtype("<f4")})
+        wanted.update({f"cover/{what}": reduce.COVER, f"runs/{what}": reduce.RUN,
+                       f"values/{what}": np.dtype(reduce.VALUES[what])})
     for kind in reduce.KINDS:
         wanted[f"hits/{kind}"] = reduce.HIT
         if kind != "steady":
@@ -316,9 +318,8 @@ def consistent(header, tables):
         j = np.searchsorted(peaks["channel"], mine["channel"])
         for h, k in zip(mine, j):
             c, d = int(h["channel"]), float(h["drift"])
-            if k < len(peaks) and int(peaks["channel"][k]) == c and (peaks["value"][k].tobytes(),
-                                                                     peaks["drift"][k].tobytes()) != (
-                    h["value"].tobytes(), h["drift"].tobytes()):
+            if k < len(peaks) and int(peaks["channel"][k]) == c and not (
+                    same_bits(peaks["value"][k], h["value"]) and peaks["drift"][k].tobytes() == h["drift"].tobytes()):
                 raise Refused(f"hits/{kind} and peaks/{first}/{kind} say two things of channel {c}")
             if not h["kept"]:
                 continue
@@ -339,7 +340,7 @@ def consistent(header, tables):
                 continue
             name, floor = f"peaks/{i}/{kind}", np.float32(reduce.FLOORS[kind])
             peaks = tables[name]
-            stands = max(floor, np.float32(reduce.PEAK_FLOOR[kind]), np.float32(held[i][kind]))
+            stands = max(np.float64(floor), np.float64(np.float32(reduce.PEAK_FLOOR[kind])), np.float64(held[i][kind]))
             for a, b in zip(clo.tolist(), chi.tolist()):
                 _spoken, values, drifts = dense(tables, kind, i, a, b, cache)
                 rows = peaks[np.searchsorted(peaks["channel"], a):np.searchsorted(peaks["channel"], b)]
@@ -409,7 +410,7 @@ def held_together(product, source, manifest=None):
                 floor, capped = peaks["held"][i][kind], peaks["capped"][i][kind]
             except (KeyError, IndexError, TypeError):
                 raise Refused(f"the product's header says nothing of peaks/{i}/{kind}")
-            if rows is None or rows.dtype != reduce.PEAK or rows.ndim != 1:
+            if rows is None or rows.dtype != reduce.PEAKS[kind] or rows.ndim != 1:
                 raise Refused(f"the product has no table peaks/{i}/{kind} of channel, value and drift")
             channels = rows["channel"].astype(np.int64)
             if len(rows) and (channels[-1] >= said["channels"] or (np.diff(channels) <= 0).any()):
@@ -419,7 +420,7 @@ def held_together(product, source, manifest=None):
             if capped is not True and (capped is not False or floor != reduce.PEAK_FLOOR[kind]
                                        or len(rows) > reduce.PEAK_MOST):
                 raise Refused(f"peaks/{i}/{kind} was not capped and does not hold its floor")
-            under = ~(rows["value"] >= np.float32(floor)) if capped else ~(rows["value"] > np.float32(floor))
+            under = ~(rows["value"] >= np.float64(floor)) if capped else ~(rows["value"] > np.float32(floor))
             if under.any():
                 raise Refused(f"peaks/{i}/{kind} has a row at channel {int(channels[under][0])} that does not stand "
                               f"above the floor its header says holds")
@@ -437,7 +438,7 @@ def drawn(product_name, source_name, salt, k, scans, windows):
     return number % scans, (number // scans) % windows
 
 
-def peaks_in(values, drifts, at, lo, hi, floor):
+def peaks_in(values, drifts, at, lo, hi, floor, kind="steady"):
     """The rows of the separate peaks above `floor` whose channels are from lo to hi, hi left out, from sums that
     begin at channel `at` of the scan: `separate` in reduce/reduce.py with no cap, line for line, then the window
     cut out. A peak stands where no channel within PEAK_APART either side is higher and none within PEAK_APART
@@ -449,7 +450,7 @@ def peaks_in(values, drifts, at, lo, hi, floor):
         alone[1:] = np.diff(found) > reduce.PEAK_APART
         found = found[alone]
     found = found[(found + at >= lo) & (found + at < hi)]
-    rows = np.zeros(len(found), dtype=reduce.PEAK)
+    rows = np.zeros(len(found), dtype=reduce.PEAKS[kind])
     rows["channel"], rows["value"], rows["drift"] = found + at, values[found], drifts[found]
     return rows
 
@@ -468,7 +469,7 @@ def unlike(table, said, mine, floor, capped):
         a, b = theirs.get(c), ours.get(c)
         if a is not None and b is not None and a.tobytes() == b.tobytes():
             continue
-        if a is None and capped and not b["value"] > np.float32(floor):
+        if a is None and capped and not b["value"] > np.float64(floor):
             continue
         last = (a is not None and b is not None and a["drift"].tobytes() == b["drift"].tobytes()
                 and np.nextafter(a["value"], b["value"]) == b["value"])
@@ -500,7 +501,7 @@ def differs_in(header, tables, cache, scan, lo, hi, at, found):
         rows = tables[name]
         said = rows[(rows["channel"] >= lo) & (rows["channel"] < hi)]
         floor, capped = header["peaks"]["held"][scan][kind], header["peaks"]["capped"][scan][kind]
-        mine = peaks_in(reduce.best_of(found, kind), found["steady"][1], at, lo, hi, reduce.PEAK_FLOOR[kind])
+        mine = peaks_in(reduce.best_of(found, kind), found["steady"][1], at, lo, hi, reduce.PEAK_FLOOR[kind], kind)
         differs = unlike(name, said, mine, floor, capped)
         if differs:
             return {"scan": scan, **differs}
@@ -509,17 +510,18 @@ def differs_in(header, tables, cache, scan, lo, hi, at, found):
         if not spoken.any():
             continue
         sums, drift = reduce.arrays(found, what)
-        sums = np.ascontiguousarray(sums[lo - at:hi - at], dtype=np.float32)
+        sums = np.ascontiguousarray(sums[lo - at:hi - at], dtype=reduce.MADE[what])
         floor = reduce.FLOORS[what]
-        mine = sums if floor is None else np.where(sums > np.float32(floor), sums, np.float32(-np.inf))
-        wrong = np.flatnonzero(spoken & (mine.view(np.uint32) != values.view(np.uint32)))
+        mine = sums if floor is None else np.where(sums > np.float32(floor), sums, sums.dtype.type(-np.inf))
+        bits = np.uint64 if mine.dtype.itemsize == 8 else np.uint32
+        wrong = np.flatnonzero(spoken & (mine.view(bits) != values.view(bits)))
         if len(wrong):
             k = int(wrong[0])
             return {"table": f"values/{what}", "scan": scan, "channel": lo + k, "product": float(values[k]),
                     "archive": float(mine[k]),
                     "one_unit_in_the_last_place": bool(np.nextafter(values[k], mine[k]) == mine[k])}
         if what == "steady":
-            theirs = np.ascontiguousarray(drift[lo - at:hi - at], dtype=np.float32)
+            theirs = np.ascontiguousarray(drift[lo - at:hi - at], dtype=reduce.DRIFTS)
             wrong = np.flatnonzero(spoken & (mine > -np.inf) & (theirs.view(np.uint32) != drifts.view(np.uint32)))
             if len(wrong):
                 k = int(wrong[0])
