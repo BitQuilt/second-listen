@@ -7,6 +7,10 @@ The loop reads both from it: the owner as a key's address, where Quilt hands a p
 key has taken one, and the hash of the cadences the problem carries.
 
     python3 slice/envelope.py <tracker> <problem>     prints the owner and whether the envelope is the problem's
+
+What a tracker serves is read within a bound and from the tracker alone: at most 4,194,304 bytes, the most a tracker
+takes as one body, and more is refused; and a redirect is followed nowhere, so a tracker cannot send the machine to
+ask another address. slice/work.py reads its blobs and a problem's state by the same two functions.
 """
 import hashlib
 import json
@@ -80,11 +84,40 @@ def held(served, problem):
         return None
 
 
+# The most bytes read of an envelope or of a blob a problem carries: MAX_BODY in BitQuilt's tracker, the most it takes
+# as one body, which a problem is published in with the data it carries.
+MOST = 4 * 1024 * 1024
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect is followed nowhere: the answer that carries one is read as the error it is."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def opened(ask, context=None, timeout=30):
+    """A request, or an address, opened as urlopen opens one, but for a redirect, which is an HTTPError here."""
+    handlers = [NoRedirect]
+    if context is not None:
+        handlers.append(urllib.request.HTTPSHandler(context=context))
+    return urllib.request.build_opener(*handlers).open(ask, timeout=timeout)
+
+
+def taken(ask, context=None, timeout=30, most=MOST):
+    """The bytes a request is answered with, where they are at most `most`; a ValueError where there are more, of
+    which one byte past the bound is read and no further."""
+    with opened(ask, context=context, timeout=timeout) as r:
+        data = r.read(most + 1)
+    if len(data) > most:
+        raise ValueError(f"more than {most} bytes")
+    return data
+
+
 def read(base, problem, context=None, timeout=30):
     """A problem's body from one tracker, held to the problem's name; None where the tracker gives no such thing."""
     try:
-        with urllib.request.urlopen(f"{base.rstrip('/')}/p/{problem}", timeout=timeout, context=context) as r:
-            return held(json.loads(r.read()), problem)
+        return held(json.loads(taken(f"{base.rstrip('/')}/p/{problem}", context=context, timeout=timeout)), problem)
     except (OSError, ValueError):
         return None
 
