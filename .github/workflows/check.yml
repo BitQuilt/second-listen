@@ -6,8 +6,8 @@
 # the slice step, the closer look, the reduction, the judgment and the reading. Nothing is read from the archive or
 # from any tracker. A job that is red on a push that changed no code says that machine's numbers are not the others'.
 #
-# Eight jobs pin numpy and scipy to the versions the known answers were written with. The ninth takes the newest of
-# both, which is what a machine that joins today installs, so a release that changes the numbers shows here first.
+# Eight jobs pin the versions the known answers were written with, the ones JOIN.txt names. The ninth takes the newest
+# of numpy and scipy, which is what a machine that joins today installs, so a release that changes the numbers shows here first.
 name: check
 
 on:
@@ -53,7 +53,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install the numerical stack
-        run: python -m pip install ${{ matrix.stack }} h5py hdf5plugin certifi
+        run: python -m pip install ${{ matrix.stack }} h5py==3.16.0 hdf5plugin==7.1.0 certifi
       - name: What this machine is
         run: >
           python -c "import platform, numpy, scipy, h5py, hdf5plugin;

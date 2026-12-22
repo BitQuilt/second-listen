@@ -5,6 +5,13 @@
   "owner": "0xd27c21A4a79cfF5bdFD22C31EEDa13560651c0EA",
   "prefix": "second-listen",
   "repository": "https://github.com/BitQuilt/second-listen",
-  "releases": "https://github.com/BitQuilt/bitquilt/releases/latest/download",
+  "releases": "https://github.com/BitQuilt/bitquilt/releases/download/v0.2.12",
+  "quilt": {
+    "quilt-darwin-arm64": "sha256:90ba8d4cfb6d22332249cd7dcc7bda1836bff7c4142dff97ebb004f8e56ccc5c",
+    "quilt-darwin-x64": "sha256:d7794b23d52d196d631819e6838b7454c3fa401ac5bb412589e796daf33c3b4a",
+    "quilt-linux-x64": "sha256:2d69cca10ff0d757420d8cce6bbe2f24d12ed2244a2ee2f68ec0816f9fd75991",
+    "quilt-linux-arm64": "sha256:e25171a5d43bf4409ad15b905e0a8f75164ce6db62407c9ce575eb37fc60079d",
+    "quilt-win32-x64.exe": "sha256:1f5842da158b1e9bf824cfd655518bc7df8421563646f94959d79a2a8165944e"
+  },
   "engine": "https://bitquilt.org"
 }

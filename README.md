@@ -50,11 +50,11 @@ phones, navigation satellites and aircraft transponders, and one event in place 
 wherever this page names it, is the maintainers' own run before the opening: its readings are not on the public
 record, which held six readings of three slices on 19 December 2026, so its numbers cannot be checked there.
 
-    pip install "numpy>=2" scipy h5py hdf5plugin certifi
+    pip install numpy==2.4.6 scipy==1.17.1 h5py==3.16.0 hdf5plugin==7.1.0 certifi
     python3 slice/run.py hip17147-a 168
 
-The first line asks for numpy 2 or later because numpy 1 gives these searches different values than numpy 2 does,
-and two machines that read the same bytes are to give the same answer.
+The first line names the versions the checks run, which need Python 3.11 or later: two machines that read the same
+bytes are to give the same answer, and other versions can add the same numbers up differently, as numpy 1 does.
 
 ## The archive
 
