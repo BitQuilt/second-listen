@@ -73,10 +73,28 @@ could pass by trying often enough, and one that only lowered its threshold did p
 of this one: it moves one number of a pinned search a little, which improves next to nothing, and scores it as a
 candidate over many seeds.
 
-LUCKTABLE
+| Kind | Seeds | Change | Mean gain | Scatter from seed to seed |
+| --- | --- | --- | --- | --- |
+| steady | 12 | `WINDOW = 1601` | +6.9 | 7.5 |
+| steady | 12 | `WINDOW = 2601` | +9.3 | 8.1 |
+| steady | 12 | `STEP = 0.09` | -3.1 | 17.9 |
+| steady | 12 | `STEP = 0.055` | +15.7 | 21.9 |
+| steady | 12 | `THRESHOLD = 5.9` | +0.0 | 0.0 |
+| curved | 8 | `WINDOW = 1601` | -8.8 | 12.2 |
+| curved | 8 | `WINDOW = 2601` | -1.2 | 11.1 |
+| curved | 8 | `STEP_ACCEL = 0.02` | +5.5 | 7.8 |
+| curved | 8 | `STEP_DRIFT = 0.13` | -3.5 | 16.2 |
+| blinking | 12 | `WINDOW = 1601` | +14.5 | 6.6 |
+| blinking | 12 | `WINDOW = 2601` | -6.1 | 5.4 |
+| blinking | 12 | `-4 * sd, 4` | -0.2 | 1.2 |
 
-A lower `THRESHOLD` alone gains nothing at all, since the score does not look at it. The 77 lines needed are LARGEST.
-The hidden test then asks for the same margin again from another seed.
+The largest gain of any change on any seed was 55 for steady, 16 for curved, 26 for blinking.
+
+A lower `THRESHOLD` alone gains nothing at all, since the score does not look at it. The 77 lines needed are more
+than any of these gained. They are not out of luck's reach for ever: a finer steady grid (`STEP = 0.055`) does find a
+few more, and its gain would pass 77 on something like one seed in four hundred. The first seed is open to all, so a
+patient maker can try many searches on it until one passes. The hidden test is what stops that: it asks for the same
+margin again, once, from a seed nobody has seen.
 
 ## The fence
 
