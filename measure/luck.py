@@ -24,7 +24,8 @@ CHANGES = {
                ("STEP = 0.07", "STEP = 0.055"), ("THRESHOLD = 6.6", "THRESHOLD = 5.9")],
     "curved": [("WINDOW = 2001", "WINDOW = 1601"), ("WINDOW = 2001", "WINDOW = 2601"),
                ("STEP_ACCEL = 0.015", "STEP_ACCEL = 0.02"), ("STEP_DRIFT = 0.1", "STEP_DRIFT = 0.13")],
-    "blinking": [("WINDOW = 2001", "WINDOW = 1601"), ("WINDOW = 2001", "WINDOW = 2601"), ("-3.5 * sd, 3.5", "-4 * sd, 4")],
+    "blinking": [("WINDOW = 2001", "WINDOW = 1601"), ("WINDOW = 2001", "WINDOW = 2601"),
+                 ("-3.5 * sd, 3.5", "-4 * sd, 4")],
 }
 
 
@@ -54,8 +55,8 @@ def main(argv):
             gains[n].append(f - found[0])
         print(json.dumps({"seed": seed, "pinned": found[0], **{n: g[-1] for n, g in gains.items()}}), flush=True)
     print(json.dumps({"kind": kind, "seeds": count, "largest gain": max(max(g) for g in gains.values()),
-                      "changes": {n: {"mean": round(float(np.mean(g)), 1), "scatter": round(float(np.std(g, ddof=1)), 1)}
-                                  for n, g in gains.items()}}))
+                      "changes": {n: {"mean": round(float(np.mean(g)), 1),
+                                      "scatter": round(float(np.std(g, ddof=1)), 1)} for n, g in gains.items()}}))
 
 
 if __name__ == "__main__":

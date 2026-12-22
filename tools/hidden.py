@@ -27,11 +27,12 @@ def main(argv):
     os.makedirs(folder, exist_ok=True)
     tests = {}
     for k in kinds:
-        seed = 100000 + secrets.randbelow(900000)
+        seed = secrets.randbelow(2**48)
         path = os.path.join(folder, f"hidden-{k}")
         with open(path, "w") as f:
-            f.write(f"#!/bin/sh\n# The owner's hidden test of the {k} piece: the same check, on faint signals planted "
-                    f"from seed {seed}\nexec python3 \"$(dirname \"$0\")/run_check.py\" {k} --kept \"$0\"\n")
+            f.write(f"#!/bin/sh\n# The owner's hidden test of the {k} piece: the same check, on lines planted from "
+                    f"seed {seed}\nexec python3 \"$(dirname \"$0\")/stack.py\" \"$(dirname \"$0\")/run_check.py\" "
+                    f"{k} --kept \"$0\"\n")
         os.chmod(path, 0o755)
         tests[k] = {"file": f"checks/hidden-{k}", "from": path}
     with open(os.path.join(folder, "tests.json"), "w") as f:

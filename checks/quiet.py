@@ -88,8 +88,8 @@ def either(rng):
 
 
 def recordings(noise, kind, seed):
-    """The twelve recordings of a kind and a seed, one at a time, each with its lines as rows of strength, lowest and
-    highest channel a peak may stand at, and the first and last channel of the line's own place."""
+    """The twelve recordings of a kind and a seed, one at a time, each with a row for each of its lines: its
+    strength, and the lowest and highest channel a peak on it may stand at."""
     rng = np.random.default_rng(seed)
     names = sorted(noise.kept)
     lines = ROUNDS * len(names) * noise.kept[names[0]].shape[1] // SPACING
@@ -117,8 +117,10 @@ def recordings(noise, kind, seed):
                     last = first + ON
                 strength = float(next(strengths))
                 level = strength * beside(clean, c0) / np.sqrt(last - first)
-                lo, hi = draw(out, c0, level, first, last, lambda t: drift * t + bend * t * t / 2, noise.hz, noise.tsamp)
-                rows.append((strength, lo - WITHIN_HZ / abs(noise.hz), hi + WITHIN_HZ / abs(noise.hz)))
+                lo, hi = draw(out, c0, level, first, last, lambda t: drift * t + bend * t * t / 2, noise.hz,
+                              noise.tsamp)
+                near = WITHIN_HZ / abs(noise.hz)
+                rows.append((strength, lo - near, hi + near))
             yield out.astype(np.float32), rows
 
 

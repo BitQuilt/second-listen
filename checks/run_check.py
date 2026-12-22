@@ -192,8 +192,8 @@ def refused(kind, candidate):
         return f"no search/{kind}.py", 1
     step = os.path.join("slice", "cadence.py")
     if os.path.exists(step) and sha256_of(step) != sha256_of(os.path.join(HERE, "pinned", "cadence.py")):
-        return (f"a search patch changes search/{kind}.py alone, and this tree's slice/cadence.py is not the slice step "
-                "the check runs"), 1
+        return (f"a search patch changes search/{kind}.py alone, and this tree's slice/cadence.py is not the "
+                "slice step the check runs"), 1
     return None
 
 
@@ -236,10 +236,10 @@ def check(kind, seed, candidate, tmp):
         return {**said, "why": f"the slice step with search/{kind}.py: {mine}"}, 1
     said["slice step"] = {"candidate": mine, "pinned": base}
     if mine["kept"] < base["kept"] - SLACK:
-        return {**said, "why": f"the slice step keeps {mine['kept']} planted lines with it and {base['kept']} without"}, 1
+        return {**said, "why": f"the slice step keeps {mine['kept']} planted lines with it, {base['kept']} without"}, 1
     for what in ("events on no line", "events in interference"):
         if mine[what] > base[what]:
-            return {**said, "why": f"the slice step reports {mine[what]} {what} with it and {base[what]} without"}, 1
+            return {**said, "why": f"the slice step reports {mine[what]} {what} with it, {base[what]} without"}, 1
     return {**said, "passed": True}, 0
 
 
