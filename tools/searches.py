@@ -50,7 +50,7 @@ GIVES = {
     "curved": "the best sum at each bin of POOL channels in units of the noise",
     "blinking": "the best sum at each channel in units of the noise",
 }
-TAKES = {"steady": 60, "curved": 160, "blinking": 60}  # seconds on a runner's machine, both searches running
+TAKES = {"steady": 100, "curved": 160, "blinking": 100}  # seconds on a runner's machine, both searches running
 
 
 def main(argv):

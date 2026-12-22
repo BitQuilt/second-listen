@@ -62,9 +62,9 @@ What the pinned searches do from the seeds anyone can read, on 21 December 2026:
 
 | Kind | Found, of 1,536 | Kept by the slice step, of 128 |
 | --- | --- | --- |
-| steady | 825 | 98 |
-| curved | 869 | 86 |
-| blinking | 958 | 106 |
+| steady | 783 | 94 |
+| curved | 769 | 86 |
+| blinking | 916 | 95 |
 
 ## What luck can do
 
