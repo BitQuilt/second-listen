@@ -1,83 +1,129 @@
 # The checks a search is held to
 
 Second Listen's searches are in `search/`: `steady.py`, `curved.py` and `blinking.py`, each finding one kind of
-narrow radio line. A better search is a code piece of the problem of better searches: a patch to one of them, run on
-signals planted in real noise and held to the search pinned now.
+narrow radio line. A better search is a code piece of the problem of better searches: a patch to one of them, scored
+on faint lines planted in this receiver's own noise and held to the search pinned now.
 
-## The recording
+    ./checks/steady                          the check of the steady piece, from the seed anyone can read
+    python3 checks/run_check.py steady 7     the same check from another seed, for practice
 
-The noise comes from a recording Breakthrough Listen publishes, a five-minute Green Bank Telescope observation of
-the Voyager 1 spacecraft: 16 time samples by 1,048,576 frequency channels of about 2.79 Hz. `MANIFEST.json` here names
-it by the hash of its bytes, and names `noise.h5`, the same noise with nothing the telescope really received left in
-it. `python3 checks/make_noise.py <the recording>` makes the noise again from Berkeley's bytes and compares the hashes.
-The check runs on no other bytes.
+Either prints one line of JSON, with why where a search does not pass, and ends with 0 where it does. It takes about
+two minutes on a laptop and five or six on a runner's machine.
 
-`noise.h5` is in Breakthrough Listen's HDF5 format: the dataset `data` is 16 by 1 by 1,048,576 32-bit floats,
-compressed with bitshuffle and LZ4 (in Python, `h5py` with `hdf5plugin` reads it). The header is the attributes of
-`data`: `fch1` is the frequency of channel 0 in MHz, `foff` the step from one channel to the next in MHz (negative),
-`tsamp` the seconds from one time sample to the next.
+## The recordings
+
+| File | What it is |
+| --- | --- |
+| `quiet.npz` | eight stretches of 65,536 channels in all six scans of the cadence hip17147-a, 1402 to 1424 MHz, where none of the pinned searches found anything |
+| `windows.npz` | the eleven windows of `real/`, cut from the same cadence where the interference is thickest and around the events the slice step found |
+
+`MANIFEST.json` names both by the hash of their bytes, and the check runs on no others. `pack.py` makes them, the
+first from eight slices as `slice/fetch.py` keeps them. Both are Breakthrough Listen's recordings, made by the Green
+Bank Telescope: sixteen time samples of eighteen seconds, in channels of about 2.8 Hz.
+
+`noise.h5`, `plant.py` and `score.py` are the first check's, of 12 December 2026, and the tests of the slice step and
+of the reduction still use them. That noise is a recording of Voyager 1 at 8.4 GHz with the spacecraft taken out, by
+`make_noise.py`: another receiver's noise, a third rougher than the noise a slice has.
 
 ## The three kinds
 
-| Kind | The signals |
+| Kind | The lines |
 | --- | --- |
-| steady | a narrow line that drifts at a steady rate, up to 0.5 Hz/s either way, on for the whole recording |
-| curved | a narrow line whose drift rate changes steadily, so its track is curved |
-| blinking | a narrow line at a steady drift that is on for three of the sixteen time samples |
+| steady | a line four hertz wide drifting at a steady rate, 0.05 to 0.5 Hz/s either way, on for the whole recording |
+| curved | the same, its drift changing by 0.004 to 0.008 Hz/s each second, so its track is curved |
+| blinking | a line at a steady drift that is on for three of the sixteen time samples |
 
-A search runs as
-
-    python3 search/<kind>.py <recording.h5> <hits.csv>
-
-It may use numpy, scipy, h5py and hdf5plugin, and nothing else outside Python's standard library. It has no network
-and 150 seconds for one recording. `hits.csv` has a header line, `frequency_mhz,drift_hz_s`, and then a line for each
-signal found: its frequency at the recording's first moment and its drift. `score.py` says exactly when a hit is on a
-signal's track: within 10 Hz of it.
-
-The slice step calls the three searches itself: `search(whiten(x))` on each scan, with `THRESHOLD` the height of a
-hit, `KEEP_APART` the channels between two, `WINDOW` the channels the whitening reads, and for curved `POOL`, the
-channels to a pooled bin. A search keeps those names, and the check holds it to them by running the slice step.
+The slice step calls the three searches itself, and so does the check: `search(whiten(x))` on each scan, with
+`THRESHOLD` the height of a hit, `KEEP_APART` the channels between two, `WINDOW` the channels the whitening reads, and
+for curved `POOL`, the channels to a pooled bin. A search keeps those names. It may use numpy and scipy and nothing
+else outside Python's standard library.
 
 ## The bar
 
-`./checks/<kind>` plants eighteen faint signals of the kind from its seed and eighteen more from the next, makes a
-recording with nothing in it, and runs `search/<kind>.py` and the pinned copy in `pinned/<kind>.py` on all three. It
-passes where `search/<kind>.py` finds more of the thirty-six than the pinned copy, with no more false hits than it or
-one, whichever is more, and at most one hit on the empty recording. The strengths straddle the edge where the pinned
-searches begin to miss (`plant.py`). Measured on 12 December 2026, the pinned searches found 23 of the 36 steady
-signals, 15 of the 36 curved and 22 of the 36 blinking. The same day a curved search that found 27, written by an AI
-from one line and passed by two runners and the hidden test, was pinned in its place, so the next is held to 27.
+A candidate passes where all four hold. `run_check.py` keeps the numbers.
 
-Planted signals are not the sky, so the check also runs the slice step itself over eleven windows of real
-recordings in `real/`, each 16,384 channels by all six scans, cut by `tools/windows.py` from the first cadence Second
-Listen read whole, hip17147-a, and named by hash in `real/MANIFEST.json`. Eight are where the interference is
-thickest: the two windows with the most hits in each of four slices among transmitters, near 1922 MHz where
-cordless phones send, 1686 MHz where the weather satellites do, 1604 MHz where GLONASS does and 1546 MHz where
-Inmarsat does. Three are centred on the three events the slice step found in that cadence, where something came
-closest to passing for a signal; over a window alone the pinned searches find one of them again. Two of the three
-were lines of a weather satellite's downlink, which keep their frequency from scan to scan, and the slice step has
-since counted such a line still, so over the whole of their slices it now finds neither. The slice step is
-run once with the candidate in its kind's place and once with the pinned searches, and the candidate passes only
-where its slice step reports no more events there: a search that finds more planted signals by letting interference
-through as events is held back. The slice step the check runs is the copy in `pinned/cadence.py`; a tree whose own
-`slice/cadence.py` is not that copy is refused, since a search patch changes its search alone, and the maintainers
-copy `slice/cadence.py` here whenever they change it.
+1. **It finds more.** 1,536 lines are planted, at strengths that straddle the edge where the pinned searches begin to
+   miss (`quiet.py`). Each search's peaks are taken strongest first, and the lines found before its twentieth false
+   alarm are its score. The candidate needs 77 more than the pinned search, a twentieth of all the lines.
+2. **It stays quiet.** At its own `THRESHOLD`, which the slice step uses, it raises no more false alarms on those
+   recordings than the pinned search or three, whichever is more.
+3. **The slice step keeps what it kept.** 128 lines are planted across the quiet cadence, in the scans on the target
+   and in none off it, and the slice step run with the candidate keeps as many as with the pinned search, less six,
+   and reports no more events where nothing was planted.
+4. **Interference does not pass.** Over the eleven windows of `windows.npz` the slice step with the candidate reports
+   no more events than with the pinned search. Planted lines are not the sky, and a search that finds more of them by
+   letting interference through is held back here.
 
-Measured on 12 December 2026, over the eleven windows the pinned searches report one event. A steady search with
-its threshold at 6.1 in place of 6.6 found 28 of the 36 steady signals and reported one event there, and passes.
-The same search keeping hits 20 channels apart in place of 200 found 28 as well, which the planted signals alone
-would pass, and reported two events, so it is held back. A lower threshold alone, tried for each of the three
-searches, reported no more events in any trial, since the slice step looks for the same thing in the scans off the
-target at a set height under the search's own threshold: a search that lowers its threshold looks harder off the
-target too.
+The slice step the check runs is the copy in `pinned/cadence.py`. A tree whose own `slice/cadence.py` is not that copy
+is refused, since a search patch changes its search alone, and the maintainers copy `slice/cadence.py` here whenever
+they change it.
 
-To practise on other signals, plant some from any seed and score a search's hits:
+What the pinned searches do from the seeds anyone can read, on 21 December 2026:
 
-    python3 checks/plant.py steady 7 practice.h5 practice-truth.csv
-    python3 search/steady.py practice.h5 hits.csv
-    python3 checks/score.py practice-truth.csv hits.csv
+| Kind | Found, of 1,536 | Kept by the slice step, of 128 |
+| --- | --- | --- |
+| steady | 783 | 94 |
+| curved | 769 | 86 |
+| blinking | 916 | 95 |
 
-Everything under `checks/` comes from the clean repository when a runner runs a check, so a patch cannot change the
-bar it is held to. The owner keeps a hidden test for each kind, the same check from a seed nobody has seen, run on a
-patch once it makes the square. A search that passes both is pinned (`tools/pin.py`): it replaces the one in
-`search/` and the copy here, and the next search is held to it.
+## What luck can do
+
+The first check planted 36 lines and passed any search that found one more, so a search no better than the pinned one
+could pass by trying often enough, and one that only lowered its threshold did pass. `measure/luck.py` asks the same
+of this one: it moves one number of a pinned search a little, which improves next to nothing, and scores it as a
+candidate over many seeds.
+
+| Kind | Seeds | Change | Mean gain | Scatter from seed to seed |
+| --- | --- | --- | --- | --- |
+| steady | 12 | `WINDOW = 1601` | +6.9 | 7.5 |
+| steady | 12 | `WINDOW = 2601` | +9.3 | 8.1 |
+| steady | 12 | `STEP = 0.09` | -3.1 | 17.9 |
+| steady | 12 | `STEP = 0.055` | +15.7 | 21.9 |
+| steady | 12 | `THRESHOLD = 5.9` | +0.0 | 0.0 |
+| curved | 8 | `WINDOW = 1601` | -8.8 | 12.2 |
+| curved | 8 | `WINDOW = 2601` | -1.2 | 11.1 |
+| curved | 8 | `STEP_ACCEL = 0.02` | +5.5 | 7.8 |
+| curved | 8 | `STEP_DRIFT = 0.13` | -3.5 | 16.2 |
+| blinking | 12 | `WINDOW = 1601` | +14.5 | 6.6 |
+| blinking | 12 | `WINDOW = 2601` | -6.1 | 5.4 |
+| blinking | 12 | `-4 * sd, 4` | -0.2 | 1.2 |
+
+The largest gain of any change on any seed was 55 for steady, 16 for curved, 26 for blinking.
+
+A lower `THRESHOLD` alone gains nothing at all, since the score does not look at it. The 77 lines needed are more
+than any of these gained. They are not out of luck's reach for ever: a finer steady grid (`STEP = 0.055`) does find a
+few more, and its gain would pass 77 on something like one seed in four hundred. The first seed is open to all, so a
+patient maker can try many searches on it until one passes. The hidden test is what stops that: it asks for the same
+margin again, once, from a seed nobody has seen.
+
+## What room there is
+
+The bar can be passed, and not many times. The maintainers wrote a better search of each kind to try the check with,
+and over six seeds each they gained 203 to 253 lines (steady), 151 to 211 (curved) and 196 to 216 (blinking): a real
+improvement passes on every seed. They are not in this repository.
+
+`measure/ceiling.py` says how far a search could go. It sums each planted line along its own track and shape, which no
+search is told, and counts the ones that stand above the height those searches reach their twentieth false alarm at:
+1,004 of the 1,536 steady lines, 958 of the curved and 1,124 of the blinking. A search takes the best of many
+sums near a line, so it can find a few more than that. The pinned searches find 783, 769 and 916.
+
+## The fence
+
+The noise a check plants its lines in is in this folder, and a program that read it could take it away and be left
+with the lines. So a search runs in a process of its own (`child.py`) that may open no file, start no program and reach
+no network, is given each stretch of noise once, and is never told where a line is. A runner also takes everything
+under `checks/` from the clean repository, so a patch cannot change the bar it is held to. The fence stops what a
+search would do by the plain ways, and code written to get past it may, so the owner reads a patch before its search is
+pinned.
+
+`run_check_test.py` holds all of this on every push.
+
+## Where it runs
+
+A runner's machine has Python and two CPUs, no numpy and no network. `packages/` carries numpy and scipy as the Python
+Package Index serves them, and `stack.py` unpacks them where a machine has neither. Any other machine uses its own. The
+same seed gave the same score, line for line, on a Mac and on a runner's machine.
+
+The owner keeps a hidden test for each kind, the same check from a seed nobody has seen (`tools/hidden.py`), run on a
+patch once it makes the square. A search that passes both is pinned (`tools/pin.py`): it replaces the one in `search/`
+and the copy here, and the next search is held to it.

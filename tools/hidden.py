@@ -21,17 +21,18 @@ def main(argv):
     folder = os.path.abspath(argv[0])
     kinds = argv[argv.index("--kinds") + 1].split(",") if "--kinds" in argv else list(KINDS)
     here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-    if os.path.commonpath([folder, here]) == here:
+    if os.path.normcase(os.path.join(folder, "")).startswith(os.path.normcase(os.path.join(here, ""))):
         print("the hidden tests are kept outside the repository", file=sys.stderr)
         return 2
     os.makedirs(folder, exist_ok=True)
     tests = {}
     for k in kinds:
-        seed = 100000 + secrets.randbelow(900000)
+        seed = secrets.randbelow(2**48)
         path = os.path.join(folder, f"hidden-{k}")
         with open(path, "w") as f:
-            f.write(f"#!/bin/sh\n# The owner's hidden test of the {k} piece: the same check, on faint signals planted "
-                    f"from seed {seed}\nexec python3 \"$(dirname \"$0\")/run_check.py\" {k} --kept \"$0\"\n")
+            f.write(f"#!/bin/sh\n# The owner's hidden test of the {k} piece: the same check, on lines planted from "
+                    f"seed {seed}\nexec python3 \"$(dirname \"$0\")/stack.py\" \"$(dirname \"$0\")/run_check.py\" "
+                    f"{k} --kept \"$0\"\n")
         os.chmod(path, 0o755)
         tests[k] = {"file": f"checks/hidden-{k}", "from": path}
     with open(os.path.join(folder, "tests.json"), "w") as f:
