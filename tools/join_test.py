@@ -44,7 +44,8 @@ def main():
     pattern = re.search(r"template\.replace\(/\\\{\((.+?)\)\\\}/g", page)
     hold("the page's own pattern reads each of them",
          pattern and all(re.fullmatch(pattern.group(1), w) for w in asked), pattern and pattern.group(1))
-    hold("the release is a fixed one", re.search(r"/releases/download/v\d+\.\d+\.\d+$", cfg["releases"]), cfg["releases"])
+    fixed = re.search(r"/releases/download/v\d+\.\d+\.\d+$", cfg["releases"])
+    hold("the release is a fixed one", fixed, cfg["releases"])
     hold("each platform's file has a hash",
          tuple(cfg["quilt"]) == PLATFORMS
          and all(re.fullmatch(r"sha256:[0-9a-f]{64}", h) for h in cfg["quilt"].values())

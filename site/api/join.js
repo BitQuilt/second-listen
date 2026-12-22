@@ -3,11 +3,12 @@
  * is open now, read from the tracker a moment ago.
  *
  * `tools/site.py` copies JOIN.txt beside this as `join.template.txt` and writes `data/step.json`. The words in braces
- * there are filled here: the site, the tracker, where the executable and the archive are and what each hashes to, the step the record takes
- * answers from, the reduction, the judge, the fast reduction and the fast judge a problem of the new reading takes
- * them from, as the build named them in `data/step.json`, each star open for reading with how many slices still want
- * a reading, the problem a new machine reads first, and the problems of closer looks and of better searches where
- * there are any. Where the tracker does not answer, the page says so and still gives the way in.
+ * there are filled here: the site, the tracker, where the executable and the archive are and what each hashes to, the
+ * commit the archive was built from, the step the record takes answers from, the reduction, the judge, the fast
+ * reduction and the fast judge a problem of the new reading takes them from, as the build named them in
+ * `data/step.json`, each star open for reading with how many slices still want a reading, the problem a new machine
+ * reads first, and the problems of closer looks and of better searches where there are any. Where the tracker does not
+ * answer, the page says so and still gives the way in.
  *
  * The site's address is the one the request came to, so the page is right under any name the site is served at.
  */

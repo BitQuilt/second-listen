@@ -6,8 +6,8 @@
 # the slice step, the closer look, the reduction, the judgment and the reading. Nothing is read from the archive or
 # from any tracker. A job that is red on a push that changed no code says that machine's numbers are not the others'.
 #
-# Eight jobs pin the versions the known answers were written with, the ones JOIN.txt names. The ninth takes the newest
-# of numpy and scipy, which is what a machine that joins today installs, so a release that changes the numbers shows here first.
+# Eight jobs pin the versions the known answers were written with, which are the ones JOIN.txt names. The ninth takes
+# the newest numpy and scipy, so a release that changes the numbers shows here before those versions are moved.
 name: check
 
 on:
