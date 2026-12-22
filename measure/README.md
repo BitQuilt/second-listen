@@ -193,7 +193,7 @@ ideal line.
 - That the fast search finds lines as faint as the steady search does, or that it sets a limit in real data: at
   1.5 Hz/s half of such lines come back in noise at strength 23.7, the cadence test was run only at 35.5, 1.5 times
   that, and across the real band only strengths 20 and 40 bracket it: 1 of 24 and 21 of 24.
-- That summing across the scans finds fainter lines: the rule fixed beforehand found more planted lines, and also 6
-  candidates with the labels swapped, so by its own criterion no gain is shown.
+- That summing across the scans finds fainter lines: two rules fixed beforehand each found more planted lines, and
+  also 6 and 3 candidates with the labels swapped where one was allowed, so by their own criterion no gain is shown.
 - That the step recovers all lines of strength 14 in real data: it is 52 of 54 in nine quiet slices, and 12 of 44 at
   strength 40 in the interference windows.
