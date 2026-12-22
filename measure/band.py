@@ -4,8 +4,9 @@
 
 The folder holds, for each slice of SLICES, product-<n>.bin and fast-<n>.bin, the two products reading.py keeps
 (--keep), and nothing else is read: no archive and no network. The slices are of the 303 of hip17147-a: 12 + 25k
-first, twelve spread evenly over the band, and then 25k, the twelve midway between them, which were read to narrow
-the first twelve's intervals and whatever those said. Each set is a rule and no slice was chosen for what it holds.
+first, twelve spread evenly over the band, then 25k, the twelve midway between them, then 6 + 25k and 18 + 25k, the
+twenty-four between those. Each addition was made to narrow the intervals, whatever the slices before it said, and
+its rule was written down before any of its slices was read. No slice was chosen for what it holds.
 Each product is judged as the live judges judge it, and what became of each line planted in it is counted by its
 drift and its strength, over the slices and slice by slice. A line is found where its fate is `event`.
 
@@ -29,7 +30,7 @@ import inject  # noqa: E402
 import judge  # noqa: E402
 import packed  # noqa: E402
 
-SLICES = sorted([12 + 25 * k for k in range(12)] + [25 * k for k in range(12)])
+SLICES = sorted(start + 25 * k for start in (0, 6, 12, 18) for k in range(12))
 SLOW = 0.2  # Hz/s: the drifts taken together, as measure/completeness.py's `slow`
 SURE = 40.0  # the strength a slice that hears anything gives back
 
