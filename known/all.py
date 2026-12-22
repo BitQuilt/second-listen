@@ -23,7 +23,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
-FOLDERS = ("reduce", "judge", "read", "audit", "tools", "measure")
+FOLDERS = ("reduce", "judge", "read", "audit", "tools", "measure", "checks")
 MOST_S = 1500  # the longest test took 326 s on a laptop when this was written, and a hosted runner is slower
 SAYS_NETWORK = re.compile(r"^NETWORK\s*=\s*True\b")
 
