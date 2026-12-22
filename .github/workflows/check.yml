@@ -1,4 +1,5 @@
-# The public check: on every pull request, and on every push to main, the slice step's known answers on four kinds of machine.
+# The public check: on every pull request, and on every push to main, the slice step's known answers on four kinds of
+# machine.
 #
 # Two machines' readings of a slice stand beside each other only where the two compute the same numbers. Each job
 # here installs the numerical stack, names the code, and holds the step to its known answers (known/README.md):
