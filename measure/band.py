@@ -1,11 +1,13 @@
 """How faint a line a reading finds across the band, from slices spread evenly over it.
 
     python3 measure/band.py <folder> [--out=measure/band.json]
+    python3 measure/band.py <folder> --slices=238-261 --out=measure/stretch.json
 
 The folder holds, for each slice of SLICES, product-<n>.bin and fast-<n>.bin, the two products reading.py keeps
 (--keep), and nothing else is read: no archive and no network. The slices are of the 303 of hip17147-a: 12 + 25k
-first, twelve spread evenly over the band, and then 25k, the twelve midway between them, which were read to narrow
-the first twelve's intervals and whatever those said. Each set is a rule and no slice was chosen for what it holds.
+first, twelve spread evenly over the band, then 25k, the twelve midway between them, then 6 + 25k and 18 + 25k, the
+twenty-four between those. Each addition was made to narrow the intervals, whatever the slices before it said, and
+its rule was written down before any of its slices was read. No slice was chosen for what it holds.
 Each product is judged as the live judges judge it, and what became of each line planted in it is counted by its
 drift and its strength, over the slices and slice by slice. A line is found where its fate is `event`.
 
@@ -13,6 +15,9 @@ What the counts say. A share's exact 95% interval (measure/exact.py) is the spre
 line were a draw of its own, and lines of one slice share its interference, so the truth is wider. The slices are a
 sample: `deaf` counts those where not one line of strength 40 drifting up to 0.2 Hz/s came back, and its interval
 says how many of the band's slices may still be so.
+
+With --slices, the same counts over every slice of one run of neighbours. Such a run was chosen after the sample showed
+where it was deaf, so its counts say where the deafness begins and ends there and nothing about the band.
 """
 import json
 import os
@@ -29,9 +34,11 @@ import inject  # noqa: E402
 import judge  # noqa: E402
 import packed  # noqa: E402
 
-SLICES = sorted([12 + 25 * k for k in range(12)] + [25 * k for k in range(12)])
+SLICES = sorted(start + 25 * k for start in (0, 6, 12, 18) for k in range(12))
 SLOW = 0.2  # Hz/s: the drifts taken together, as measure/completeness.py's `slow`
 SURE = 40.0  # the strength a slice that hears anything gives back
+SAMPLE = "second-listen band, the lines planted in forty-eight slices spread evenly over the band"
+RUN = "second-listen band, the lines planted in every slice of one run, chosen after the sample was deaf there"
 
 
 def read(folder, name):
@@ -53,9 +60,9 @@ def table(lines):
             for name, row in rows.items() if row}
 
 
-def measured(folder):
+def measured(folder, slices=SLICES, what=SAMPLE):
     lines, fast, per = [], [], {}
-    for n in SLICES:
+    for n in slices:
         data, quick = read(folder, f"product-{n}.bin"), read(folder, f"fast-{n}.bin")
         header, tables = packed.unpack(data)
         got = judge.judge(header, tables)
@@ -75,18 +82,21 @@ def measured(folder):
                        "found": sum(x["fate"] == "event" for x in mine),
                        "deaf": not any(x["fate"] == "event" for x in sure)}
     deaf = sum(p["deaf"] for p in per.values())
-    return {"what": "second-listen band, the lines planted in twenty-four slices spread evenly over the band",
-            "cadence": "hip17147-a", "slices": SLICES, "judge": judge.named(), "fast_judge": fast_judge.named(),
-            "deaf": {"slices": deaf, "of": len(SLICES), "interval_95": exact.interval(deaf, len(SLICES))},
+    # every slice of a run is counted, so its share is no estimate and has no interval
+    sampled = {"interval_95": exact.interval(deaf, len(slices))} if what == SAMPLE else {}
+    return {"what": what, "cadence": "hip17147-a", "slices": slices, "judge": judge.named(),
+            "fast_judge": fast_judge.named(),
+            "deaf": {"slices": deaf, "of": len(slices)} | sampled,
             "live": table(lines), "fast": table(fast), "per_slice": per, "planted": lines, "fast_planted": fast}
 
 
 def main(argv):
-    rest = [a for a in argv if not a.startswith("--out=")]
+    rest = [a for a in argv if not a.startswith(("--out=", "--slices="))]
+    run = next((a[9:].split("-") for a in argv if a.startswith("--slices=")), None)
     out = next((a[6:] for a in argv if a.startswith("--out=")), os.path.join(ROOT, "measure", "band.json"))
-    if len(rest) != 1:
+    if len(rest) != 1 or (run and (len(run) != 2 or out.endswith("band.json"))):
         raise SystemExit(__doc__)
-    got = measured(rest[0])
+    got = measured(rest[0], list(range(int(run[0]), int(run[1]) + 1)), RUN) if run else measured(rest[0])
     with open(out, "w") as f:
         json.dump(got, f, indent=1)
         f.write("\n")

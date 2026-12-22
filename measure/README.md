@@ -153,23 +153,36 @@ Strength 6 was never recovered. Slice by slice, strength 14 up to 0.2 Hz/s ran f
 ## Across the whole band
 
 The quiet band is the best case, and most slices are not in it. On 22 December 2026 the new reading was made of
-twenty-four of the 303 slices: number 12 and every 25th after it, then the twelve midway between those, which were
-read to narrow the first twelve's intervals whatever those said. They run from 1925 down to 1072 MHz. Slices 162 and
-175 had been read before for another test. `python3 measure/band.py <folder>` judges their products and writes
-`measure/band.json`, with every line's fate:
+forty-eight of the 303 slices, in three sets: number 12 and every 25th after it; then the twelve midway between those;
+then the twenty-four between all of these, numbers 6 and 18 and every 25th after each. The second and third sets were
+added to narrow the intervals, whatever the ones before them said, and the third's rule was pushed to the repository
+before any of its slices was read. They run from 1925 down to 1054 MHz. Slices 162 and 175 had been read before for
+another test. `python3 measure/band.py <folder>` judges their products and writes `measure/band.json`, with every
+line's fate:
 
 | Search, drift | Strength 10 | Strength 14 | Strength 20 | Strength 40 |
 | --- | --- | --- | --- | --- |
-| Live, up to 0.2 Hz/s | 8/48 (0.07-0.30) | 41/48 (0.72-0.94) | 44/48 (0.80-0.98) | 43/48 (0.77-0.97) |
-| Live, 0.45 Hz/s | 0/24 (0.00-0.14) | 4/24 (0.05-0.37) | 20/24 (0.63-0.95) | 21/24 (0.68-0.97) |
-| Fast, 1.5 Hz/s | 0/24 (0.00-0.14) | 0/24 (0.00-0.14) | 1/24 (0.00-0.21) | 21/24 (0.68-0.97) |
+| Live, up to 0.2 Hz/s | 20/96 (0.13-0.30) | 80/96 (0.74-0.90) | 85/96 (0.80-0.94) | 86/96 (0.82-0.95) |
+| Live, 0.45 Hz/s | 0/48 (0.00-0.07) | 4/48 (0.02-0.20) | 39/48 (0.67-0.91) | 41/48 (0.72-0.94) |
+| Fast, 1.5 Hz/s | 0/48 (0.00-0.07) | 0/48 (0.00-0.07) | 1/48 (0.00-0.11) | 40/48 (0.70-0.93) |
 
 Strengths 6 and 8 were never recovered. A slice is called deaf here where neither of its two lines of strength 40 up
-to 0.2 Hz/s came back. Two of the twenty-four were, both in the second twelve: slice 125, near 1553 MHz, which gave
-back 4 of its 24 lines, and slice 250, near 1182 MHz, which gave back none. Each holds some 450 hits, nearly all in
-crowded places. So about 1 slice in 12 of the band is deaf, and the interval is wide: 1 to 27 in 100. In the other
-twenty-two the search hears about as well as in the quiet band, slice 162 among them with its 301 hits. A reading says
-which kind of slice it is, since it counts its own planted lines. No event was found in any of the twenty-four.
+to 0.2 Hz/s came back. Four of the forty-eight were. Slice 125, near 1553 MHz, gave back 4 of its 24 lines and neither
+of those two. Slices 243, 250 and 256, neighbours in this sample, near 1202, 1182 and 1164 MHz, gave back none. So
+about 1 slice in 12 of the band is deaf, with an interval of 2 to 20 in 100. Each of the four holds some 450 hits,
+nearly all in crowded places, and each lies in or beside a band satellites send in: mobile satellites' downlink for
+the first, and satellite navigation for the other three (`look/bands.json`), which also lie among the aircraft
+beacons. That is where they lie and not a proof of what fills them. Slice 118, near 1574 MHz, is not deaf by the rule
+and nearly is: it gave back 2 of its 24. A reading says which kind of slice it is, since it counts its own planted
+lines. No event was found in any of the forty-eight.
+
+The three neighbours lie in one stretch, so every slice from 238 to 261 was then read, 1217 down to 1149 MHz, to see
+where it begins and ends (`python3 measure/band.py <folder> --slices=238-261 --out=measure/stretch.json`). Thirteen of
+the twenty-four are deaf: 241, 243, 244, 245, 247 and every slice from 250 to 257, so from about 1210 to 1159 MHz, with
+242, 246, 248 and 249 hearing between them. The three slices above the stretch and the four below it hear.
+Satellite navigation sends from 1164 to 1214 MHz (`look/bands.json`): eleven of the thirteen lie inside that, 256
+across its lower edge, and 257 just below it. These slices were chosen after the sample had shown the stretch, so they
+say where it runs and add nothing to the share of the band above. No event was found in them.
 
 ## What may be said
 
@@ -178,9 +191,9 @@ to 0.2 Hz/s (87 to 100% at 95%), 9 of 54 of strength 10, and none of strength 8;
 of 27). Nothing drifting faster than about 0.58 Hz/s is searched by the live step. The new reading's fast search
 reaches about 4.6 Hz/s, but needs a strong line: at 1.5 Hz/s, in noise, half of such lines come back in one scan at
 strength 23.7, and the cadence test kept 30 of 30 at 35.5, 1.5 times that (`reduce/FAST-DESIGN.md`,
-`harness/fast-prototype/cadence-1.5.json`). In twenty-four slices spread evenly over the band, 41 of 48 lines of
-strength 14 up to 0.2 Hz/s come back (72 to 94%), and 21 of 24 of strength 40 at 1.5 Hz/s from the fast search. Two of
-the twenty-four were deaf. In the windows where interference is thickest the live step recovers almost nothing, and a
+`harness/fast-prototype/cadence-1.5.json`). In forty-eight slices spread evenly over the band, 80 of 96 lines of
+strength 14 up to 0.2 Hz/s come back (74 to 90%), and 40 of 48 of strength 40 at 1.5 Hz/s from the fast search. Four of
+the forty-eight were deaf. In the windows where interference is thickest the live step recovers almost nothing, and a
 reading there is no limit. For HIP 17147, strength 14 stands for about 8e11 W under a nominal 10 Jy, as a floor for an
 ideal line.
 
@@ -192,7 +205,7 @@ ideal line.
 - That the search covers the drift rates the published searches cover.
 - That the fast search finds lines as faint as the steady search does, or that it sets a limit in real data: at
   1.5 Hz/s half of such lines come back in noise at strength 23.7, the cadence test was run only at 35.5, 1.5 times
-  that, and across the real band only strengths 20 and 40 bracket it: 1 of 24 and 21 of 24.
+  that, and across the real band only strengths 20 and 40 bracket it: 1 of 48 and 40 of 48.
 - That summing across the scans finds fainter lines: two rules fixed beforehand each found more planted lines, and
   also 6 and 3 candidates with the labels swapped where one was allowed, so by their own criterion no gain is shown.
 - That the step recovers all lines of strength 14 in real data: it is 52 of 54 in nine quiet slices, and 12 of 44 at
