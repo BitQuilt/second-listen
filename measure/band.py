@@ -76,7 +76,7 @@ def measured(folder):
                        "found": sum(x["fate"] == "event" for x in mine),
                        "deaf": not any(x["fate"] == "event" for x in sure)}
     deaf = sum(p["deaf"] for p in per.values())
-    return {"what": "second-listen band, the lines planted in twenty-four slices spread evenly over the band",
+    return {"what": "second-listen band, the lines planted in forty-eight slices spread evenly over the band",
             "cadence": "hip17147-a", "slices": SLICES, "judge": judge.named(), "fast_judge": fast_judge.named(),
             "deaf": {"slices": deaf, "of": len(SLICES), "interval_95": exact.interval(deaf, len(SLICES))},
             "live": table(lines), "fast": table(fast), "per_slice": per, "planted": lines, "fast_planted": fast}
