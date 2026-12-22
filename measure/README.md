@@ -176,6 +176,14 @@ beacons. That is where they lie and not a proof of what fills them. Slice 118, n
 and nearly is: it gave back 2 of its 24. A reading says which kind of slice it is, since it counts its own planted
 lines. No event was found in any of the forty-eight.
 
+The three neighbours lie in one stretch, so every slice from 238 to 261 was then read, 1217 down to 1149 MHz, to see
+where it begins and ends (`python3 measure/band.py <folder> --slices=238-261 --out=measure/stretch.json`). Thirteen of
+the twenty-four are deaf: 241, 243, 244, 245, 247 and every slice from 250 to 257, so from about 1210 to 1159 MHz, with
+242, 246, 248 and 249 hearing between them. The three slices above the stretch and the four below it hear.
+Satellite navigation sends from 1164 to 1214 MHz (`look/bands.json`): eleven of the thirteen lie inside that, 256
+across its lower edge, and 257 just below it. These slices were chosen after the sample had shown the stretch, so they
+say where it runs and add nothing to the share of the band above. No event was found in them.
+
 ## What may be said
 
 In nine quiet real slices of 1400 to 1427 MHz the live step recovers 52 of 54 planted lines of strength 14 drifting up
