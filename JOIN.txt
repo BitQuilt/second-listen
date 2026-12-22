@@ -184,7 +184,9 @@ are, how a search runs and how its check scores it; `./checks/<kind>` runs the c
 the checks are in the repository and not in the archive above. The answer is a patch: `quilt next <problem> --json`
 hands over a piece with the commit to work at, and `quilt return <problem> <piece> --patch <file>` hands back the
 unified diff that changes the one search. Two runners of unrelated keys run the check on it, and the owner's hidden
-test follows once it passes. A search that passes both becomes the pinned one, and the stars are read again with it.
+test follows once it passes. The runners are the maintainers' for now, and a patch with no run beside it on the
+record is one they have not reached. A search that passes both becomes the pinned one, and the stars are read again
+with it.
 
 ## What counts
 
