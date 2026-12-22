@@ -4,239 +4,267 @@ kept in checks/pinned/<kind>.py, on the same recordings.
     python3 checks/run_check.py <steady|curved|blinking> <seed>
     python3 checks/run_check.py <steady|curved|blinking> --kept <file that says "seed <number>">
 
-It first holds checks/noise.h5 to the hash checks/MANIFEST.json gives it, and runs on no other bytes. It plants the
-kind's eighteen faint signals from the seed and eighteen more from the seed after it, makes a recording with nothing
-in it from the seed after that, and runs both programs on all three. It passes where the candidate finds more of the
-thirty-six planted signals than the pinned search, with no more false hits than the pinned search or one, whichever
-is more, and at most one hit on the empty recording. The steady search is also the one the slice step calls, so a
-steady candidate keeps what it calls: whiten, search, THRESHOLD and KEEP_APART, with search(whiten(x)) giving two
-arrays as long as the recording has channels.
+It prints one line of JSON and ends with 0 where the candidate passes. It passes where all of these hold:
 
-Planted signals are not the sky. So the check also runs the slice step itself over the windows of real recordings in
-checks/real/, cut from Breakthrough Listen's archive where the interference is thickest and around the events the
-slice step has found (tools/windows.py), once with the candidate in its kind's place and once with the pinned
-searches, and passes only where the candidate's slice step reports no more events there than the pinned one's: a
-search that finds more planted signals by letting interference through as events is held back. The slice step it runs is the copy in checks/pinned/cadence.py, and a tree whose own
-slice/cadence.py is not that copy is refused, since a search patch changes its search alone. Each window is held to
-the hash checks/real/MANIFEST.json gives it.
+1. The candidate finds MARGIN more of the 1,536 planted lines than the pinned search, each counted down to its own
+   twentieth false alarm (checks/quiet.py). A twentieth of the lines is several times what a change that improves
+   nothing gains by luck (checks/README.md has the measurements).
+2. At its own THRESHOLD, which the slice step uses, it raises no more false alarms on those recordings than the pinned
+   search or FALSE_AT_THRESHOLD, whichever is more.
+3. The slice step run with it keeps as many of 128 lines planted across a real quiet cadence as with the pinned search,
+   less SLACK, and reports no more events where nothing was planted than with the pinned search.
+4. Over the eleven windows of real recordings where the interference is thickest, the slice step with it reports no more
+   events than with the pinned search. Planted lines are not the sky, and a search that finds more of them by letting
+   interference through is held back here.
 
-A seed kept back is read from its file, and the file is taken out of the tree before either program runs. Everything
-under checks/ comes from the clean repository when a runner runs the check, so a patch cannot change the bar it is
-held to.
+The slice step is the copy in checks/pinned/cadence.py, and a tree whose own slice/cadence.py is not that copy is
+refused, since a search patch changes its search alone. The noise and the windows are held to the hashes in
+checks/MANIFEST.json. The two searches run side by side, each in a process that can open no file (checks/child.py), and
+a candidate has SECONDS in all for the recordings and STEP_SECONDS for the slice step.
+
+A seed kept back is read from its file, and the file is taken out of the tree before either search runs. Everything
+under checks/ comes from the clean repository when a runner runs the check, so a patch cannot change the bar it is held
+to.
 """
 import hashlib
 import json
 import os
+import queue
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import plant  # noqa: E402
-import score  # noqa: E402
+import quiet  # noqa: E402
+from child import tell, told  # noqa: E402
 
 KINDS = ("steady", "curved", "blinking")
-SECONDS = 150
-REAL = os.path.join(HERE, "real")
-
-# The slice step over the windows of real recordings, with the searches in the folder named first, as one line of JSON.
-SLICE_STEP = """
-import json, sys
-sys.path.insert(0, sys.argv[1])
-import h5py, hdf5plugin, numpy as np
-import cadence
-out = {"events": 0, "hits": 0, "windows": 0}
-for path in sys.argv[2:]:
-    with h5py.File(path, "r") as h:
-        names = sorted(k for k in h.keys() if k.startswith("scan"))
-        scans = [h[k][...].astype(np.float32) for k in names]
-        heads = [{k: (bool(v) if k == "on" else float(v)) for k, v in h[n].attrs.items()} for n in names]
-    evs, counts = cadence.events(scans, heads)
-    out["events"] += len(evs)
-    out["hits"] += counts["hits"]
-    out["windows"] += 1
-print(json.dumps(out))
-"""
-
-# The steady search's place in the slice step, tried on the planted recording's first 131,072 channels.
-INTERFACE = """
-import importlib.util, json, sys
-import h5py, hdf5plugin, numpy as np
-spec = importlib.util.spec_from_file_location("candidate", sys.argv[1])
-m = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(m)
-with h5py.File(sys.argv[2], "r") as h:
-    x = h["data"][:, 0, :131072].astype(np.float32)
-best, drift = m.search(m.whiten(x))
-ok = (np.shape(best) == (x.shape[1],) and np.shape(drift) == (x.shape[1],)
-      and isinstance(float(m.THRESHOLD), float) and int(m.KEEP_APART) == m.KEEP_APART)
-print(json.dumps({"ok": bool(ok)}))
-"""
+MARGIN = 77  # of 1,536 lines: a twentieth
+FALSE_AT_THRESHOLD = 3
+SLACK = 6  # of 128 lines
+SECONDS = 300
+STEP_SECONDS = 180
+WITHIN_MHZ = {"steady": 6e-5, "curved": 4e-4, "blinking": 6e-5}  # how near its line an event of the slice step is
 
 
-def sha256_of(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
+class Failed(Exception):
+    """Why a search gave nothing to score."""
 
 
-def run(program, recording, hits):
-    """A program on one recording: its hits, or None and why where it failed or ran out of time."""
-    env = {"PATH": os.environ.get("PATH", ""), "HOME": os.environ.get("HOME", "/tmp")}
+class Child:
+    """A search, or the slice step with it, in a process of its own (checks/child.py), with so many seconds in all."""
+
+    def __init__(self, what, place, seconds):
+        env = {k: os.environ[k] for k in ("PATH", "PYTHONPATH", "SYSTEMROOT") if k in os.environ}
+        env.update({k: "1" for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "PYTHONDONTWRITEBYTECODE")})
+        self.errors = tempfile.TemporaryFile()
+        self.process = subprocess.Popen([sys.executable, os.path.join(HERE, "child.py"), what, place], env=env,
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.errors)
+        self.seconds, self.late = seconds, False
+        self.timer = threading.Timer(seconds, self.stop)
+        self.timer.daemon = True
+        self.timer.start()
+        self.started = time.monotonic()
+        self.first = self.answer()
+
+    def stop(self):
+        self.late = True
+        self.process.kill()
+
+    def answer(self):
+        try:
+            head, arrays = told(self.process.stdout)
+        except ValueError:
+            head = None
+        if head is None:
+            self.process.wait()
+            if self.late:
+                raise Failed("ran past its time")
+            self.errors.seek(0, os.SEEK_END)
+            self.errors.seek(max(0, self.errors.tell() - 400))
+            raise Failed(self.errors.read().decode("utf-8", "replace").strip() or "gave nothing to read")
+        return head, arrays
+
+    def ask(self, head, arrays):
+        try:
+            tell(self.process.stdin, head, arrays)
+        except OSError:
+            pass  # it has ended, and its answer says why
+        return self.answer()
+
+    def end(self):
+        self.timer.cancel()
+        self.process.kill()
+        self.process.wait()
+        return round(time.monotonic() - self.started, 1)
+
+
+def side_by_side(*jobs):
+    """Each job run in a thread of its own: what each gave, or the reason it failed."""
+    out = [None] * len(jobs)
+
+    def do(i):
+        try:
+            out[i] = jobs[i]()
+        except Failed as why:
+            out[i] = why
+
+    threads = [threading.Thread(target=do, args=(i,)) for i in range(len(jobs))]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return out
+
+
+def scored(program, made):
+    """A search over the recordings as they are made: the lines it found, and what it did at its own THRESHOLD. Each
+    round of the noise has a process of its own, so that nothing remembered from one helps in the next."""
+    child, lists, seconds = None, [], 0.0
     try:
-        done = subprocess.run([sys.executable, program, recording, hits], timeout=SECONDS, env=env,
-                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-    except subprocess.TimeoutExpired:
-        return None, f"ran past {SECONDS} seconds"
-    if done.returncode != 0 or not os.path.exists(hits):
-        return None, (done.stderr or b"").decode("utf-8", "replace")[-400:] or f"exit {done.returncode}, no hits file"
-    return score.read_hits(hits), ""
+        for x, rows in iter(made.get, None):
+            if len(lists) % quiet.A_ROUND == 0:
+                seconds += child.end() if child else 0
+                child = Child("search", program, SECONDS - seconds)
+                apart, threshold = child.first[0]["apart"], child.first[0]["threshold"]
+                if not 1 <= apart <= 1000:
+                    raise Failed("KEEP_APART is not between 1 and 1000 channels")
+            _head, arrays = child.ask({}, [x])
+            if len(arrays) != 1 or arrays[0].shape != (x.shape[1],):
+                raise Failed("the heights are not one for each channel")
+            lists.append(quiet.peaks(arrays[0], rows, apart))
+    except Failed:
+        # Whoever makes the recordings waits for room, so what is left of them is taken and let go.
+        threading.Thread(target=lambda: [None for _ in iter(made.get, None)], daemon=True).start()
+        raise
+    finally:
+        seconds += child.end() if child else 0
+    found, height = quiet.score(lists)
+    return {"found": found, "says": {
+        "found": len(found), "down to": round(height, 2), "seconds": round(seconds, 1),
+        "at its threshold": len({(r, q) for r, ps in enumerate(lists) for h, q in ps if q >= 0 and h > threshold}),
+        "false alarms at its threshold": sum(1 for ps in lists for h, q in ps if q < 0 and h > threshold)}}
 
 
-def keeps_interface(program, recording):
-    """Whether a steady candidate keeps what the slice step calls, and why not."""
-    try:
-        done = subprocess.run([sys.executable, "-c", INTERFACE, program, recording], timeout=SECONDS,
-                              capture_output=True, text=True)
-    except subprocess.TimeoutExpired:
-        return False, f"search(whiten(x)) ran past {SECONDS} seconds"
-    try:
-        return bool(json.loads(done.stdout.strip().splitlines()[-1])["ok"]), ""
-    except (ValueError, IndexError, KeyError):
-        return False, (done.stderr or "")[-400:] or "search(whiten(x)) gave nothing to read"
-
-
-def real_windows():
-    """The windows of real recordings, each held to its hash: their paths, or None and why one does not match."""
-    path = os.path.join(REAL, "MANIFEST.json")
-    if not os.path.exists(path):
-        return [], ""
-    out = []
-    for w in json.load(open(path))["windows"]:
-        f = os.path.join(REAL, w["file"])
-        if not os.path.exists(f) or "sha256:" + sha256_of(f) != w["sha256"]:
-            return None, f"checks/real/{w['file']} is not the bytes checks/real/MANIFEST.json names"
-        out.append(f)
-    return out, ""
-
-
-def real_events(kind, candidate, windows, tmp, tag):
-    """The slice step over the windows, with the candidate in its kind's place, or with the pinned searches where it is
-    None: its events and hits there, or None and why it could not run."""
-    d = os.path.join(tmp, f"step-{tag}")
+def step_folder(kind, program, tmp, tag):
+    """The slice step with a search in its kind's place, in a folder of its own."""
+    d = os.path.join(tmp, tag)
     os.makedirs(d)
     shutil.copyfile(os.path.join(HERE, "pinned", "cadence.py"), os.path.join(d, "cadence.py"))
     for k in KINDS:
-        shutil.copyfile(candidate if candidate and k == kind else os.path.join(HERE, "pinned", f"{k}.py"),
-                        os.path.join(d, f"{k}.py"))
+        shutil.copyfile(program if k == kind else os.path.join(HERE, "pinned", f"{k}.py"), os.path.join(d, f"{k}.py"))
+    return d
+
+
+def stepped(kind, folder, planted, windows):
+    """The slice step over the quiet cadence with lines planted in it, and over the windows of real recordings."""
+    child = None
     try:
-        done = subprocess.run([sys.executable, "-c", SLICE_STEP, d, *windows], timeout=SECONDS * 4,
-                              capture_output=True, text=True)
-    except subprocess.TimeoutExpired:
-        return None, f"the slice step ran past {SECONDS * 4} seconds on the windows of real recordings"
-    try:
-        return json.loads(done.stdout.strip().splitlines()[-1]), ""
-    except (ValueError, IndexError):
-        return None, (done.stderr or "")[-400:] or "the slice step gave nothing to read"
+        child = Child("step", folder, STEP_SECONDS)
+        scans, heads, at = planted
+        head, _ = child.ask({"heads": heads}, scans)
+        near = [[abs(e - f) <= WITHIN_MHZ[kind] for f in at] for e in head["events"]]
+        real = [child.ask({"heads": hs}, xs)[0] for xs, hs in windows]
+    finally:
+        seconds = child.end() if child else 0
+    return {"kept": sum(map(any, zip(*near))), "events on no line": sum(not any(row) for row in near),
+            "events in interference": sum(len(r["events"]) for r in real),
+            "hits in interference": sum(r["hits"] for r in real), "seconds": seconds}
 
 
-def tally(program, recordings, tmp, tag):
-    """One program over the planted recordings and the empty one: found, false hits, hits on the empty, or a failure."""
-    found = false_hits = empty = 0
-    for i, (path, rows) in enumerate(recordings):
-        hits, why = run(program, path, os.path.join(tmp, f"hits-{tag}-{i}.csv"))
-        if hits is None:
-            return None, why
-        if rows is None:
-            empty = len(hits)
-            continue
-        result = score.score(rows, hits)
-        found += result["found"]
-        false_hits += result["false hits"]
-    return {"found": found, "false hits": false_hits, "hits on the empty recording": empty}, ""
+def sha256_of(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
 
 
-def main():
-    kind = sys.argv[1]
+def refused(kind, candidate):
+    """Why the check does not run at all, and how it ends then, or None."""
+    manifest = json.load(open(os.path.join(HERE, "MANIFEST.json")))
+    for name in ("quiet", "windows"):
+        if "sha256:" + sha256_of(os.path.join(HERE, f"{name}.npz")) != manifest[name]["sha256"]:
+            return f"checks/{name}.npz is not the bytes the manifest names", 2
+    if not os.path.exists(candidate):
+        return f"no search/{kind}.py", 1
+    step = os.path.join("slice", "cadence.py")
+    if os.path.exists(step) and sha256_of(step) != sha256_of(os.path.join(HERE, "pinned", "cadence.py")):
+        return (f"a search patch changes search/{kind}.py alone, and this tree's slice/cadence.py is not the slice step "
+                "the check runs"), 1
+    return None
+
+
+def check(kind, seed, candidate, tmp):
+    """The verdict, as what is printed, and how the check ends."""
+    pinned = os.path.join(HERE, "pinned", f"{kind}.py")
+    noise = quiet.Noise()
+    waiting = [queue.Queue(maxsize=2), queue.Queue(maxsize=2)]
+
+    def make():
+        for recording in quiet.recordings(noise, kind, seed):
+            for q in waiting:
+                q.put(recording)
+        for q in waiting:
+            q.put(None)
+
+    threading.Thread(target=make, daemon=True).start()
+    ours, theirs = side_by_side(lambda: scored(candidate, waiting[0]), lambda: scored(pinned, waiting[1]))
+    if isinstance(theirs, Failed):
+        return {"passed": False, "why": f"the pinned search failed: {theirs}"}, 2
+    if isinstance(ours, Failed):
+        return {"passed": False, "why": f"search/{kind}.py: {ours}"}, 1
+    gain = len(ours["found"]) - len(theirs["found"])
+    said = {"passed": False, "planted": len(quiet.STRENGTHS[kind]) * 192, "gain": gain, "needed": MARGIN,
+            "found by it alone": len(ours["found"] - theirs["found"]),
+            "found by the pinned search alone": len(theirs["found"] - ours["found"]),
+            "candidate": ours["says"], "pinned": theirs["says"]}
+    if gain < MARGIN:
+        return {**said, "why": f"{gain} more lines than the pinned search, and {MARGIN} are needed"}, 1
+    fa = "false alarms at its threshold"
+    if ours["says"][fa] > max(FALSE_AT_THRESHOLD, theirs["says"][fa]):
+        return {**said, "why": f"{ours['says'][fa]} false alarms at its own THRESHOLD"}, 1
+    planted, windows = quiet.cadence(noise, kind, seed + 1), list(quiet.windows())
+    mine, base = side_by_side(
+        lambda: stepped(kind, step_folder(kind, candidate, tmp, "candidate"), planted, windows),
+        lambda: stepped(kind, step_folder(kind, pinned, tmp, "pinned"), planted, windows))
+    if isinstance(base, Failed):
+        return {**said, "why": f"the slice step failed with the pinned searches: {base}"}, 2
+    if isinstance(mine, Failed):
+        return {**said, "why": f"the slice step with search/{kind}.py: {mine}"}, 1
+    said["slice step"] = {"candidate": mine, "pinned": base}
+    if mine["kept"] < base["kept"] - SLACK:
+        return {**said, "why": f"the slice step keeps {mine['kept']} planted lines with it and {base['kept']} without"}, 1
+    for what in ("events on no line", "events in interference"):
+        if mine[what] > base[what]:
+            return {**said, "why": f"the slice step reports {mine[what]} {what} with it and {base[what]} without"}, 1
+    return {**said, "passed": True}, 0
+
+
+def main(argv):
+    kind = argv[0]
     if kind not in KINDS:
         print(json.dumps({"passed": False, "why": f"no such kind: {kind}"}))
         return 2
-    if sys.argv[2] == "--kept":
-        kept = sys.argv[3]
-        seed = int(open(kept).read().split("seed", 1)[1].split()[0])
-        os.remove(kept)
+    if argv[1] == "--kept":
+        seed = int(open(argv[2]).read().split("seed", 1)[1].split()[0])
+        os.remove(argv[2])
     else:
-        seed = int(sys.argv[2])
-    manifest = json.load(open(os.path.join(HERE, "MANIFEST.json")))
-    noise = os.path.join(HERE, "noise.h5")
-    if "sha256:" + sha256_of(noise) != manifest["noise"]["sha256"]:
-        print(json.dumps({"passed": False, "why": "checks/noise.h5 is not the bytes the manifest names"}))
-        return 2
+        seed = int(argv[1])
     candidate = os.path.join("search", f"{kind}.py")
-    pinned = os.path.join(HERE, "pinned", f"{kind}.py")
-    if not os.path.exists(candidate):
-        print(json.dumps({"passed": False, "why": f"no {candidate}"}))
-        return 1
-    step = os.path.join("slice", "cadence.py")
-    if os.path.exists(step) and sha256_of(step) != sha256_of(os.path.join(HERE, "pinned", "cadence.py")):
-        print(json.dumps({"passed": False, "why": f"a search patch changes search/{kind}.py alone, and this tree's "
-                                                  "slice/cadence.py is not the slice step the check runs"}))
-        return 1
-    windows, why = real_windows()
-    if windows is None:
-        print(json.dumps({"passed": False, "why": why}))
-        return 2
-    tmp = tempfile.mkdtemp(prefix=".check-", dir=".")
+    said = refused(kind, candidate)
+    if said:
+        print(json.dumps({"passed": False, "why": said[0]}))
+        return said[1]
+    tmp = tempfile.mkdtemp(prefix="check-")
     try:
-        recordings = []
-        for i, s in enumerate((seed, seed + 1)):
-            x, rows, attrs, root = plant.make(noise, kind, s)
-            path = os.path.join(tmp, f"recording-{i}.h5")
-            plant.save(path, x, attrs, root)
-            recordings.append((path, rows))
-        x, _none, attrs, root = plant.make(noise, "empty", seed + 2)
-        path = os.path.join(tmp, "empty.h5")
-        plant.save(path, x, attrs, root)
-        recordings.append((path, None))
-        if kind == "steady":
-            ok, why = keeps_interface(candidate, recordings[0][0])
-            if not ok:
-                print(json.dumps({"passed": False, "why": f"search/steady.py does not keep what the slice step calls"
-                                  f"{': ' + why if why else ''}"}))
-                return 1
-        theirs, why = tally(pinned, recordings, tmp, "pinned")
-        if theirs is None:
-            print(json.dumps({"passed": False, "why": f"the pinned search failed: {why}"}))
-            return 2
-        ours, why = tally(candidate, recordings, tmp, "candidate")
-        if ours is None:
-            print(json.dumps({"passed": False, "why": why}))
-            return 1
-        passed = (ours["found"] > theirs["found"]
-                  and ours["false hits"] <= max(1, theirs["false hits"])
-                  and ours["hits on the empty recording"] <= 1)
-        real = None
-        if windows:
-            mine, why = real_events(kind, candidate, windows, tmp, "candidate")
-            if mine is None:
-                print(json.dumps({"passed": False, "why": f"the slice step could not run search/{kind}.py on the "
-                                                          f"windows of real recordings: {why}"}))
-                return 1
-            base, why = real_events(kind, None, windows, tmp, "pinned")
-            if base is None:
-                print(json.dumps({"passed": False, "why": f"the slice step failed with the pinned searches: {why}"}))
-                return 2
-            real = {"windows": len(windows), "candidate": mine, "pinned": base}
-            passed = passed and mine["events"] <= base["events"]
-        print(json.dumps({"passed": passed, "planted": 36, "candidate": ours, "pinned": theirs, "real": real}))
-        return 0 if passed else 1
+        said, ends = check(kind, seed, candidate, tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    print(json.dumps(said))
+    return ends
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

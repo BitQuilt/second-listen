@@ -12,5 +12,27 @@
     "bytes": 50469232,
     "sha256": "sha256:6b7dea26637bfaaac6fb4627d4b0d4409db7c5b8096b911f5200432315d1df2f",
     "samples_sha256": "sha256:645115926817310d0958bba1c4058839963d367598414cc56cc8438ce604bab6"
+  },
+  "quiet": {
+    "file": "checks/quiet.npz",
+    "what": "Eight stretches of 65,536 channels in all six scans of Breakthrough Listen's cadence on HIP 17147, 1402 to 1424 MHz, where no pinned search found anything, as checks/pack.py makes it.",
+    "stretches": {
+      "slice 169": "channels 131072 to 196607",
+      "slice 170": "channels 720896 to 786431",
+      "slice 171": "channels 196608 to 262143",
+      "slice 172": "channels 65536 to 131071",
+      "slice 173": "channels 131072 to 196607",
+      "slice 174": "channels 131072 to 196607",
+      "slice 175": "channels 65536 to 131071",
+      "slice 176": "channels 589824 to 655359"
+    },
+    "bytes": 38796109,
+    "sha256": "sha256:37e871242478eaa0591e9df7cb745fc4905d6fd57eeff63bef52cc4302684968"
+  },
+  "windows": {
+    "file": "checks/windows.npz",
+    "what": "The eleven windows of checks/real, as checks/pack.py makes it.",
+    "bytes": 25088121,
+    "sha256": "sha256:c610ed3e4cfed35f64d628fe64c790401a9efa1fd4244c163fb3a17d3a3ca632"
   }
 }
