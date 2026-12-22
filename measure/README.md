@@ -96,6 +96,45 @@ the real labels, where the live rule reports no event. By the criterion fixed be
 sees fainter lines, and at this height it also passes what is not there: the next rule needs a stronger veto or a
 higher height, fixed beforehand and tested on slices it was not chosen on.
 
+## The rule with busy places left out, tested on eight more slices
+
+The first rule's false candidates stand in crowds. At 1401.856, 1404.786, 1419.434 and 1422.364 MHz every scan holds
+ten to thirty separate peaks within 1,000 channels, on the star and off it, where a quiet place holds about two: what
+something of ours a few hundred hertz wide gives. The veto along one track misses them. So `judge/across.py` can leave
+out a busy place, one whose three scans off the target hold more peaks there than their tables' mean by three times
+its square root (`not_busy`).
+
+`measure/across-rule-2.json` fixes that rule, at the first one's height and with the first one's criterion. It was
+committed and pushed as 0fe52d2 on branch quiet-place at 13:07 UTC on 22 December 2026, before any of the eight slices
+it names, 160 to 167, 1427 to 1450 MHz, was read for it. The slices were read after, their products made by
+`reading.py`, and `python3 measure/across.py --rule measure/across-rule-2.json <folder>` wrote
+`measure/across-160-167.json`. With 24 lines a strength:
+
+| Strength | 6 | 8 | 10 | 14 | 20 | 40 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Found by the rule | 0/24 | 7/24 | 16/24 | 22/24 | 24/24 | 24/24 |
+| Found by the live rule | 0/24 | 0/24 | 2/24 | 13/24 | 24/24 | 24/24 |
+
+Half recovery falls at strength 9.1 for the rule and 13.6 for the live rule, a ratio of 1.50 with a 95% interval of
+1.21 to 1.88. With the scans on and off the target swapped it gives 3 candidates, where the criterion allows one. **By
+the criterion fixed beforehand, no gain is shown**, the second time.
+
+What the veto did carry to slices it was not chosen on, from the same products judged with `not_busy` false, which the
+rule file did not ask for: 3 swapped candidates where there were 10, 1 under the real labels where there were 6, and 20
+over the 160 slides where there were 64, for one planted line of the 94 lost.
+
+The three left are not crowds. Each is one line in the scans off the star, faint or absent in the others: 1446.591 MHz,
+which stands at 10.9 in one scan, and 1433.486 and 1441.486 MHz, 8.000 MHz apart and drifting alike, which may be one
+transmitter. A transmitter that is on for three scans of six is what the order of the scans is there to catch, and by
+chance it will now and then fall on the star. The one candidate under the real labels, 1442.528 MHz at 8.67, is in
+slice 162, which holds 301 hits and gave 18 of the 20 candidates of the slides, so chance gives such a one there about
+once a run. It is not called a find.
+
+So a fainter rule finds fainter lines and brings candidates with it, about one to every three slices with the labels
+swapped, and no veto over the peaks tried so far takes them to nothing. What is left to try is not a third veto chosen
+on these slices. It is to take such candidates as what they are, places that want a closer look, and to measure how many
+of them a closer look settles.
+
 ## What the live step recovered in the nine quiet slices
 
 `python3 measure/completeness.py --summary` gives each of the nine quiet slices of 1400 to 1427 MHz, 168 to 176, three
