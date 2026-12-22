@@ -24,15 +24,16 @@ the piece asks for, and judge to the answer on the record. Each reading is backe
     judged    this copy's judge over the product and fast judge over the fast product, made into an answer as
               reading.py's `made` makes one, with the names of the code, the samples and the three blobs, is the
               answer on the record field for field
-    audit     with --draws, audit/audit.py's audit of that many windows against the archive, and every event the
-              judge reports checked in full, with the hits left without their windows as the audit picks them, and
-              then audit/fast_audit.py's audit of the fast product, the same way and by the same salt. The
-              salt is the hash of the first line of the problem's log received after the reading's reveal and signed
-              by another key, as the tracker serves that line and its hash, and the output says which line it was.
-              So, where the tracker is honest, the maker did not know the salt when its reading went on the record,
-              and could have a say in it only with a second key of its own posting that line. A backed reading with
-              no such line yet is not audited, is counted as not audited, and does not change the exit. The audit
-              reads the cadence's own archive, and a copy only with --archive and --mirror.
+    audit     with --draws, audit/audit.py's audit of that many windows against the archive, and every event the judge
+              reports checked in full, with the hits left without their windows as the audit picks them, and then
+              audit/fast_audit.py's audit of the fast product, the same way and by the same salt, and then
+              audit/planted.py's of four of the planted lines, picked by that salt and made again. The salt is the
+              hash of the first line of the problem's log received after the reading's reveal and signed by another
+              key, as the tracker serves that line and its hash, and the output says which line it was. So, where the
+              tracker is honest, the maker did not know the salt when its reading went on the record, and could have a
+              say in it only with a second key of its own posting that line. A backed reading with no such line yet is
+              not audited, is counted as not audited, and does not change the exit. The audit reads the cadence's own
+              archive, and a copy only with --archive and --mirror.
 
 The checks run in that order, and a reading that fails one is checked no further. A reading whose blobs or answer
 make the checks fail in any other way fails the check it was in, with the error's type and message. A reveal on a
@@ -73,6 +74,7 @@ import reading  # noqa: E402
 reading.loaded()  # the reduction, the judge and the source, before the audit loads them by the same names
 import audit as audits  # noqa: E402
 import fast_audit  # noqa: E402
+import planted  # noqa: E402
 import envelope  # noqa: E402
 import fetch  # noqa: E402
 
@@ -86,6 +88,7 @@ CHECKS = ("blobs", "held", "slice", "judged", "audit")
 CODE = ("reduce", "judge", "fast_reduce", "fast_judge")  # the fields a piece's schema names this copy's code by
 AUDITED = ("salt", "salt_from", "read_from", "mirror", "draws", "agreed", "hits_checked", "hits_agreed",
            "first_difference", "all_agreed", "bytes", "seconds")  # what a reading's line keeps of each audit
+PLANTED = ("salt", "planted", "made_again", "agreed", "lines", "first_difference", "all_agreed", "bytes", "seconds")
 WORDS = {"reduce": "reduction", "judge": "judge", "fast_reduce": "fast reduction", "fast_judge": "fast judge"}
 
 
@@ -245,12 +248,16 @@ def checks(base, ret, asks, manifest, audit_with, stage):
                     ("fast_audit", fast_audit.fast_audit(got["fast_product"], got["product"], got["source"],
                                                          manifest=manifest, **how))):
                 out[field] = {k: ran.get(k) for k in AUDITED}
+            ran = planted.planted_audit(got["product"], got["source"], got["fast_product"], manifest=manifest,
+                                        **{k: how[k] for k in how if k != "draws"})
+            out["planted_audit"] = {k: ran.get(k) for k in PLANTED}
         except (audits.Refused, audits.sources.Refused) as e:
             return {**out, "failed": "audit", "why": f"the audit refused the reading: {e}"}
-        for field, what in (("audit", "product"), ("fast_audit", "fast product")):
+        for field, what in (("audit", "product says"), ("fast_audit", "fast product says"),
+                            ("planted_audit", "products say of the planted lines")):
             if not out[field]["all_agreed"]:
-                return {**out, "failed": "audit", "why": f"the archive's bytes do not give what the {what} says where "
-                                                         "the audit looked",
+                return {**out, "failed": "audit", "why": f"the archive's bytes do not give what the {what} "
+                                                         "where the audit looked",
                         "first_difference": out[field]["first_difference"]}
     return out
 
