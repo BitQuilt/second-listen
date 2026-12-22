@@ -1,0 +1,6 @@
+# A runner unpacks this repository with git archive for each run of a search check, and holds it in memory on the way.
+# The check reads checks/quiet.npz and checks/windows.npz, so the recordings they were packed from stay behind. A
+# clone has them all; GitHub's zip of the source does not.
+checks/noise.h5 export-ignore
+checks/real export-ignore
+known/voyager.h5 export-ignore

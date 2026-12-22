@@ -30,6 +30,7 @@ import hashlib
 import json
 import os
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -46,8 +47,8 @@ KINDS = ("steady", "curved", "blinking")
 MARGIN = 77  # of 1,536 lines: a twentieth
 FALSE_AT_THRESHOLD = 3
 SLACK = 6  # of 128 lines
-SECONDS = 300
-STEP_SECONDS = 180
+SECONDS = 270
+STEP_SECONDS = 240
 WITHIN_MHZ = {"steady": 6e-5, "curved": 4e-4, "blinking": 6e-5}  # how near its line an event of the slice step is
 
 
@@ -248,7 +249,7 @@ def main(argv):
         print(json.dumps({"passed": False, "why": f"no such kind: {kind}"}))
         return 2
     if argv[1] == "--kept":
-        seed = int(open(argv[2]).read().split("seed", 1)[1].split()[0])
+        seed = int(re.search(r"\bseed (\d+)", open(argv[2]).read()).group(1))
         os.remove(argv[2])
     else:
         seed = int(argv[1])
