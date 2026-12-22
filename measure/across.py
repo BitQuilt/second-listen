@@ -13,15 +13,16 @@
 
 What `--rule` reads and gives. The folder holds product-<n>.bin for each slice the rule names, as reduce/reduce.py
 writes one, and nothing else is read: no extra peaks, no archive. The rule file gives the height J and the slices,
-and the rest is as measure/across-rule.json says it: a candidate is judge/across.py's with in_all, the lines are the
-planted lines of drifts up to 0.45 Hz/s judged through `with_planted`, the live rule finds a line where its fate is
-`event`, and a gain is claimed where the low end of the ratio's 95% interval is above 1 and the swapped labels give
-at most one candidate over the slices. Nothing here chooses a height. The background is this rule's candidates with
-the labels swapped, and with the second and third scans on the target slid k x STEP and 2k x STEP for k up to the
-slides, beside the live rule's events under the real labels. The answer keeps the rule file's hash and each
-product's name, and the two judges' finds line by line, as pairs. The ratio's interval is from numpy's generator
-(`spread`), which no rule here holds to be the same on every machine: the whole answer for slice 169 alone was the
-same under the three Pythons it was run with on 20 December 2026.
+and the rest is as measure/across-rule.json says it: a candidate is judge/across.py's with in_all, and with not_busy
+where the rule file says so, the lines are the planted lines of drifts up to 0.45 Hz/s judged through
+`with_planted`, the live rule finds a line where its fate is `event`, and a gain is claimed where the low end of the
+ratio's 95% interval is above 1 and the swapped labels give at most one candidate over the slices. Nothing here
+chooses a height. The background is this rule's candidates with the labels swapped, and with the second and third
+scans on the target slid k x STEP and 2k x STEP for k up to the slides, beside the live rule's events under the real
+labels. The answer keeps the rule file's hash and each product's name, and the two judges' finds line by line, as
+pairs. The ratio's interval is from numpy's generator (`spread`), which no rule here holds to be the same on every
+machine: the whole answer for slice 169 alone was the same under the three Pythons it was run with on 20 December
+2026.
 
 What `make` writes for slice n.
     product-<n>.bin    the product, by reduce/reduce.py's `reduce` and reduce/packed.py.
@@ -530,11 +531,16 @@ def rule_hash(path):
 def tested(path, folder, slides=SLIDES):
     """A rule written down beforehand, held to the slices it names, from their products alone: the planted lines
     each judge finds, the halves and their ratio, the background, and the verdict by the rule's own criterion.
-    The rule file is read for its height and its slices; what a candidate is, which lines are scored and what counts
-    as a gain are fixed here as that file says them, and nothing here chooses a height."""
+    The rule file is read for its height, for whether busy places are left out, and for its slices; what else a
+    candidate is, which lines are scored and what counts as a gain are fixed here as that file says them, and nothing
+    here chooses a height."""
     with open(path) as f:
         rule = json.load(f)
-    J = float(rule["rule"]["J"])
+    J, quiet = float(rule["rule"]["J"]), bool(rule["rule"].get("not_busy", False))
+
+    def passed(tracks):
+        return sums.candidates(tracks, J, in_all=True, not_busy=quiet)
+
     names = [s.split()[-1] for s in rule["scored_on"]]
     missing = [n for n in names if not os.path.exists(os.path.join(folder, f"product-{n}.bin"))]
     if missing:
@@ -549,10 +555,10 @@ def tested(path, folder, slides=SLIDES):
         live_at = [(e["frequency_mhz"] - first["fch1"]) / first["foff"] for e in today["events"]]
         on = [i for i, h in enumerate(header["heads"]) if h["on"]]
         off = [i for i in range(len(header["heads"])) if i not in on]
-        real = sums.candidates(sums.across(header, tables, least=J), J, in_all=True)
-        swapped = sums.candidates(sums.across(header, tables, on=off, least=J), J, in_all=True)
-        slid = [len(sums.candidates(sums.across(header, tables, slide={on[1]: k * STEP, on[2]: 2 * k * STEP},
-                                                least=J), J, in_all=True)) for k in range(1, slides + 1)]
+        real = passed(sums.across(header, tables, least=J))
+        swapped = passed(sums.across(header, tables, on=off, least=J))
+        slid = [len(passed(sums.across(header, tables, slide={on[1]: k * STEP, on[2]: 2 * k * STEP}, least=J)))
+                for k in range(1, slides + 1)]
         made_with, reduction = os.path.join(folder, f"made-{n}.json"), None
         if os.path.exists(made_with):  # the line reduce/reduce.py printed when it made the product, where kept
             with open(made_with) as f:
@@ -571,7 +577,7 @@ def tested(path, folder, slides=SLIDES):
             tracks = sums.planted_tracks(header, tables, g, least=J)
             lines.append({"slice": n, "id": int(row["id"]), "strength": strength, "drift_hz_s": hz_s,
                           "live": live["fate"], "scored": tracks is not None,
-                          "across": bool(tracks and sums.candidates(tracks, J, in_all=True))})
+                          "across": bool(tracks and passed(tracks))})
     scored = [x for x in lines if x["scored"] and x["live"] != "unjudged"]
     of = [sum(1 for x in scored if x["strength"] == s) for s in inject.STRENGTHS]
     live_by = [sum(x["live"] == "event" for x in scored if x["strength"] == s) for s in inject.STRENGTHS]
@@ -597,7 +603,7 @@ def tested(path, folder, slides=SLIDES):
     return {
         "what": "second-listen across, the rule tested on slices it was not chosen on",
         "rule_file": os.path.relpath(path, ROOT), "rule_hash": rule_hash(path), "rule": rule,
-        "J": J, "in_all": True, "slices": names, "slides": slides, "step": STEP,
+        "J": J, "in_all": True, "not_busy": quiet, "slices": names, "slides": slides, "step": STEP,
         "judge": judge.named(), "reduction_when_scored": reduce.named(),
         "products": {n: p["product"] for n, p in per.items()},
         "intervals_are": "exact 95% intervals, measure/exact.py's: a share's for lines found of lines planted, a "
