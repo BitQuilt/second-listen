@@ -1,4 +1,5 @@
-# The public check: on every push and pull request, the slice step's known answers on four kinds of machine.
+# The public check: on every pull request, and on every push to main, the slice step's known answers on four kinds of
+# machine.
 #
 # Two machines' readings of a slice stand beside each other only where the two compute the same numbers. Each job
 # here installs the numerical stack, names the code, and holds the step to its known answers (known/README.md):
@@ -6,12 +7,13 @@
 # the slice step, the closer look, the reduction, the judgment and the reading. Nothing is read from the archive or
 # from any tracker. A job that is red on a push that changed no code says that machine's numbers are not the others'.
 #
-# Eight jobs pin numpy and scipy to the versions the known answers were written with. The ninth takes the newest of
-# both, which is what a machine that joins today installs, so a release that changes the numbers shows here first.
+# Eight jobs pin the versions the known answers were written with, which are the ones JOIN.txt names. The ninth takes
+# the newest numpy and scipy, so a release that changes the numbers shows here before those versions are moved.
 name: check
 
 on:
   push:
+    branches: [main]  # a branch's push is checked once, by its pull request
   pull_request:
 
 permissions:
@@ -31,8 +33,8 @@ jobs:
   known:
     name: ${{ matrix.os }}, Python ${{ matrix.python }}, ${{ matrix.stack }}
     runs-on: ${{ matrix.os }}
-    # The whole job took some seven minutes on a laptop when this was written, five of them one test of the judgment.
-    timeout-minutes: 45
+    # The slowest machine took 39 minutes on 22 December 2026, eleven of them one test of the judgment.
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -53,7 +55,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install the numerical stack
-        run: python -m pip install ${{ matrix.stack }} h5py hdf5plugin certifi
+        run: python -m pip install ${{ matrix.stack }} h5py==3.16.0 hdf5plugin==7.1.0 certifi
       - name: What this machine is
         run: >
           python -c "import platform, numpy, scipy, h5py, hdf5plugin;

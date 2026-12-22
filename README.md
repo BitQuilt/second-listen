@@ -50,11 +50,11 @@ phones, navigation satellites and aircraft transponders, and one event in place 
 wherever this page names it, is the maintainers' own run before the opening: its readings are not on the public
 record, which held six readings of three slices on 19 December 2026, so its numbers cannot be checked there.
 
-    pip install "numpy>=2" scipy h5py hdf5plugin certifi
+    pip install numpy==2.4.6 scipy==1.17.1 h5py==3.16.0 hdf5plugin==7.1.0 certifi
     python3 slice/run.py hip17147-a 168
 
-The first line asks for numpy 2 or later because numpy 1 gives these searches different values than numpy 2 does,
-and two machines that read the same bytes are to give the same answer.
+The first line names the versions the checks run, which need Python 3.11 or later: two machines that read the same
+bytes are to give the same answer, and other versions can add the same numbers up differently, as numpy 1 does.
 
 ## The archive
 
@@ -119,8 +119,8 @@ asking Quilt for one: it is how the maintainers' machine gives a volunteer's sli
 ## The new reading: reduce once, judge many
 
 The slice step reads 300 MB, searches it and judges it in one go, so a change to how hits are judged reads every
-slice again, and a reading on the record is a key's word for a few numbers. The new reading, built beside the step
-and not yet asked for by any published problem, splits the work and keeps what it read.
+slice again, and a reading on the record is a key's word for a few numbers. The new reading, which the published
+problem has asked for since its second version of 20 December 2026, splits the work and keeps what it read.
 
 - `reading.py` reads a slice once and keeps three things by the hash of their bytes, which the loop puts at the
   tracker beside its answer. The product (`reduce/reduce.py`) is every separate peak above a floor in every scan,
@@ -136,10 +136,12 @@ and not yet asked for by any published problem, splits the work and keeps what i
   draws windows of 2,048 channels, a little over a megabyte each, from a salt the reading's maker could not foresee.
   It samples the product's windows and does not check every one. `audit/fast_audit.py` does the same for the fast
   product, and an audit of slice 200 fetched 33 MB where the slice is 308: 16 windows and 7 hits, all as the archive
-  gives them. Neither makes the planted lines again, so what a reading says it found of them is its maker's word.
+  gives them.
 - Each reading plants 24 lines in its slice's own scans on the target (`reduce/inject.py`, the same on every
   machine), one at each of six strengths and four drifts, and says which came back: a rough sign, slice by slice,
-  of how faint a line would have been found there.
+  of how faint a line would have been found there. `audit/planted.py` holds that to the archive: it plants a few of
+  the lines again, picked by the same kind of salt, and searches them with the reduction's own code, bit for bit. A
+  reading whose maker planted stronger lines than the plan says passes the other two audits and not this one.
   `measure/README.md` gives what was measured, with its intervals, and what may and may not be said of it.
 - Before any answer a machine reduces two real windows and holds them to `known/products.json`, so a machine whose
   numbers differ makes no answer. Two equal sums are taken the lower channel first: the step leaves their order to
@@ -162,14 +164,14 @@ test holds each machine to `known/fast.json` as well as `known/products.json`. `
 and what the prototype measured.
 
 A tracker takes a reading that has the schema's shape, so an answer may name blobs kept nowhere, or a product that
-judges to another answer. `tools/backed.py <tracker> <problem>` says of every reading of the new kind on a
-problem's record whether it is backed: the product, the source and the fast product at the tracker, each hashing to
-the name the answer gives it; the blobs holding together and being the slice its piece asks for; and the judges over
-the products giving the answer field for field. With `--draws N --salt-from-log` it also audits each backed
-reading's product and fast product, salted by the first line of the log after its reveal that another key signed. It reads the
-tracker alone and takes its word for which key signed a line and for the log's chain, since it checks no signature
-and no line's hash. It cannot show that the key that signed a reading read the slice: a product is public once it
-is revealed.
+judges to another answer. `tools/backed.py <tracker> <problem>` says of every reading of the new kind on a problem's
+record whether it is backed: the product, the source and the fast product at the tracker, each hashing to the name the
+answer gives it; the blobs holding together and being the slice its piece asks for; and the judges over the products
+giving the answer field for field. With `--draws N --salt-from-log` it also audits each backed reading's product, its
+fast product and four of its planted lines, salted by the first line of the log after its reveal that another key
+signed. It reads the tracker alone and takes its word for which key signed a line and for the log's chain, since it
+checks no signature and no line's hash. It cannot show that the key that signed a reading read the slice: a product is
+public once it is revealed.
 
 ## The site
 

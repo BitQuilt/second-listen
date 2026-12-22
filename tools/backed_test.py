@@ -10,8 +10,8 @@ that asks for slice 0 of noise, one piece of the slice step, the two cadences ca
 log of claims, commits and reveals, served three lines a page. Both servers are stopped at the end. On that piece:
 
     honest       a reading made as reading.py's `made` makes one, with its three blobs at the tracker: backed, and
-                 its product and its fast product each audited with two windows drawn from the noise, the salt the
-                 hash of the next line, which another key signed
+                 its product and its fast product each audited with two windows drawn from the noise, and four of
+                 its planted lines made again, the salt the hash of the next line, which another key signed
     missing      the honest answer with a product no tracker keeps: not backed, `blobs`
     not_its      the honest answer with one more hit than its product says: not backed, `judged`, naming hits
     other_slice  the honest answer with noise2's source, a pair that holds together, on the piece that asks for
@@ -195,11 +195,14 @@ def main():
         said["broken"] = by.get(11, {}).get("why", "").startswith("KeyError")
         audit3 = by.get(3, {}).get("audit") or {}
         fast3 = by.get(3, {}).get("fast_audit") or {}
+        lines3 = by.get(3, {}).get("planted_audit") or {}
         said["audited"] = {"draws": audit3.get("draws"), "agreed": audit3.get("agreed"),
                            "salt_is_next_line": audit3.get("salt") == lines[3]["hash"],
                            "salt_from": audit3.get("salt_from"), "last": by.get(13, {}).get("audit")}
         said["audit"] = audit3.get("all_agreed") is True and audit3.get("draws") == 2 and \
-            fast3.get("all_agreed") is True and fast3.get("draws") == 2 and fast3.get("salt") == audit3["salt"] and \
+            lines3.get("all_agreed") is True and lines3.get("made_again") == 4 and \
+            lines3.get("salt") == audit3["salt"] and fast3.get("all_agreed") is True and \
+            fast3.get("draws") == 2 and fast3.get("salt") == audit3["salt"] and \
             said["audited"]["salt_is_next_line"] and (by.get(13, {}).get("audit") or {}).get("ran") is False
         said["counts"] = {k: counts.get(k) for k in ("readings", "backed", "unbacked", "failed", "audited",
                                                      "not_audited", "of_the_slice_step")}

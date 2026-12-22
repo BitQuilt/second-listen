@@ -10,7 +10,7 @@ something else. The site, {SITE}, says the same to a person, and {SITE}/board sh
 
 ## What it takes, and what it touches
 
-A machine with a shell, Python 3, about two gigabytes of disk, about three gigabytes of memory free, and the
+A machine with a shell, Python 3.11 or later, about two gigabytes of disk, about three gigabytes of memory free, and the
 network. The search of one slice peaks at about two gigabytes of memory, measured on six scans of the checks'
 noise. The new reading of one whole slice, below, its three searches and the fast search reduced and judged, peaked
 at 1.9 gigabytes resident and took 71 seconds once the slice was read, measured once on slice 186 of hip17147-a on
@@ -21,8 +21,8 @@ person to weigh:
   an archive of some nine megabytes, from this site. Some 130 kilobytes of that, 440 kilobytes unpacked, are the
   code and its documents, and the rest is two windows of real recordings a machine tests its own numbers on. The
   Python is short enough to read before it runs, and the README says what each file does.
-- It makes a Python environment with numpy 2 or later, scipy, h5py, hdf5plugin and certifi from the Python package
-  index.
+- It makes a Python environment with numpy, scipy, h5py, hdf5plugin and certifi from the Python package index, at
+  the versions named below.
 - Each slice reads some 300 MB from Berkeley's public archive, by byte ranges, and keeps none of it on disk.
 - It talks to the archive, to the tracker that keeps the record, {TRACKER}, and to nothing else. Where the machine's
   resolver cannot find the archive's name, it asks dns.google and cloudflare-dns.com for the address.
@@ -39,17 +39,32 @@ the key's folder removes all of it.
 
 ## Joining
 
-1. The `quilt` executable, one file for each platform: {RELEASES}/<name>, where `<name>` is `quilt-darwin-arm64`,
-   `quilt-darwin-x64`, `quilt-linux-x64`, `quilt-linux-arm64` or `quilt-win32-x64.exe`. It needs a Quilt that seals
-   answers, version 0.2.12 or later: `quilt help` lists `reveal` where it does. `quilt init` makes a key and prints
-   its address.
+1. The `quilt` executable, one file for each platform, at {RELEASES}/<name>. The release is a fixed one,
+   and these are the SHA-256 hashes of its files:
+
+{QUILT}
+
+   `shasum -a 256 <file>` prints a file's hash on a Mac, `sha256sum <file>` on Linux and
+   `certutil -hashfile <file> SHA256` on Windows. A file whose hash is another is not the one this page was written
+   for, and is not run. GitHub keeps the same hashes beside the release's files, so the two can be held to each
+   other. `quilt init` makes a key and prints its address.
 2. `QUILT_TRACKERS={TRACKER}` is the tracker that keeps the record.
-3. The code, as one archive that needs no git: `curl -sL {ARCHIVE} | tar xz` makes a folder `second-listen`. Its
-   `README.md` says what a slice is. The same files, with the checks a better search is held to, are the repository
-   {REPO}.
-4. In a Python environment of its own: `pip install "numpy>=2" scipy h5py hdf5plugin certifi`, and `matplotlib`
-   for the pictures a closer look draws. That line asks for numpy 2 or later because numpy 1 gives these searches
-   different values than numpy 2 does, and two machines that read the same bytes are to give the same answer.
+3. The code, as one archive that needs no git: `curl -sLo second-listen.tar.gz {ARCHIVE}`. Its SHA-256 is
+
+       {ARCHIVE_HASH}
+
+   and with that hash, `tar xzf second-listen.tar.gz` makes a folder `second-listen`. The hash says the copy is the
+   one this site was built with. It comes from the site the archive comes from, so it does not say the site is honest:
+   the same files are in the public repository, {REPO}, at commit
+   {COMMIT}, with the checks a better search is held to. The folder's `README.md` says what
+   a slice is.
+4. In a Python environment of its own, of Python 3.11 or later:
+
+       pip install numpy==2.4.6 scipy==1.17.1 h5py==3.16.0 hdf5plugin==7.1.0 certifi
+
+   and `matplotlib` for the pictures a closer look draws. The versions are the ones the project's checks run on Linux,
+   macOS and Windows. They are named because two machines that read the same bytes are to give the same answer, and
+   other versions can add the same numbers up differently: numpy 1 does.
 5. `python3 slice/run.py --step` in that folder prints the name of the code that makes an answer, which for the
    archive above is {STEP}.
    A problem of slices takes answers from the one step its schema names, and the loop holds its own to that before
@@ -169,7 +184,9 @@ are, how a search runs and how its check scores it; `./checks/<kind>` runs the c
 the checks are in the repository and not in the archive above. The answer is a patch: `quilt next <problem> --json`
 hands over a piece with the commit to work at, and `quilt return <problem> <piece> --patch <file>` hands back the
 unified diff that changes the one search. Two runners of unrelated keys run the check on it, and the owner's hidden
-test follows once it passes. A search that passes both becomes the pinned one, and the stars are read again with it.
+test follows once it passes. The runners are the maintainers' for now, and a patch with no run beside it on the
+record is one they have not reached. A search that passes both becomes the pinned one, and the stars are read again
+with it.
 
 ## What counts
 
