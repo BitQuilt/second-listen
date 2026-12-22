@@ -31,7 +31,10 @@ person to weigh:
   these commands reach the network, or runs the loop in a terminal of their own.
 - It writes inside one folder of its own, and a key in `~/.config/quilt` unless `QUILT_HOME` names another place. The
   key signs this machine's readings and holds no money.
-- The loop stops after ten slices unless it is told another number.
+- The loop stops after ten slices unless it is told another number. Ten slices are about 3 GB read over the network
+  and about half an hour: eight read one after another on an Apple M1, on 22 December 2026, took 26 minutes, a
+  minute and a half each for the bytes and just over a minute for the search. A person on a phone's connection or
+  a metered one may want fewer, and `--max 1` reads one.
 - The reading itself is plain Python. Once the machine is set up, no AI is needed to run the loop, and none is used.
 
 Everything below lives in one folder, `~/second-listen` unless the person names another. Removing that folder and

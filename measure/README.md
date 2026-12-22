@@ -96,6 +96,45 @@ the real labels, where the live rule reports no event. By the criterion fixed be
 sees fainter lines, and at this height it also passes what is not there: the next rule needs a stronger veto or a
 higher height, fixed beforehand and tested on slices it was not chosen on.
 
+## The rule with busy places left out, tested on eight more slices
+
+The first rule's false candidates stand in crowds. At 1401.856, 1404.786, 1419.434 and 1422.364 MHz every scan holds
+ten to thirty separate peaks within 1,000 channels, on the star and off it, where a quiet place holds about two: what
+something of ours a few hundred hertz wide gives. The veto along one track misses them. So `judge/across.py` can leave
+out a busy place, one whose three scans off the target hold more peaks there than their tables' mean by three times
+its square root (`not_busy`).
+
+`measure/across-rule-2.json` fixes that rule, at the first one's height and with the first one's criterion. It was
+committed and pushed as 0fe52d2 on branch quiet-place at 13:07 UTC on 22 December 2026, before any of the eight slices
+it names, 160 to 167, 1427 to 1450 MHz, was read for it. The slices were read after, their products made by
+`reading.py`, and `python3 measure/across.py --rule measure/across-rule-2.json <folder>` wrote
+`measure/across-160-167.json`. With 24 lines a strength:
+
+| Strength | 6 | 8 | 10 | 14 | 20 | 40 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Found by the rule | 0/24 | 7/24 | 16/24 | 22/24 | 24/24 | 24/24 |
+| Found by the live rule | 0/24 | 0/24 | 2/24 | 13/24 | 24/24 | 24/24 |
+
+Half recovery falls at strength 9.1 for the rule and 13.6 for the live rule, a ratio of 1.50 with a 95% interval of
+1.21 to 1.88. With the scans on and off the target swapped it gives 3 candidates, where the criterion allows one. **By
+the criterion fixed beforehand, no gain is shown**, the second time.
+
+What the veto did carry to slices it was not chosen on, from the same products judged with `not_busy` false, which the
+rule file did not ask for: 3 swapped candidates where there were 10, 1 under the real labels where there were 6, and 20
+over the 160 slides where there were 64, for one planted line of the 94 lost.
+
+The three left are not crowds. Each is one line in the scans off the star, faint or absent in the others: 1446.591 MHz,
+which stands at 10.9 in one scan, and 1433.486 and 1441.486 MHz, 8.000 MHz apart and drifting alike, which may be one
+transmitter. A transmitter that is on for three scans of six is what the order of the scans is there to catch, and by
+chance it will now and then fall on the star. The one candidate under the real labels, 1442.528 MHz at 8.67, is in
+slice 162, which holds 301 hits and gave 18 of the 20 candidates of the slides, so chance gives such a one there about
+once a run. It is not called a find.
+
+So a fainter rule finds fainter lines and brings candidates with it, about one to every three slices with the labels
+swapped, and no veto over the peaks tried so far takes them to nothing. What is left to try is not a third veto chosen
+on these slices. It is to take such candidates as what they are, places that want a closer look, and to measure how many
+of them a closer look settles.
+
 ## What the live step recovered in the nine quiet slices
 
 `python3 measure/completeness.py --summary` gives each of the nine quiet slices of 1400 to 1427 MHz, 168 to 176, three
@@ -111,16 +150,39 @@ band kept quiet for the hydrogen line, and are taken together here:
 Strength 6 was never recovered. Slice by slice, strength 14 up to 0.2 Hz/s ran from 5 of 6 to 6 of 6, and strength
 10 from 0 of 6 to 2 of 6. A quiet band is the best case: the interference windows above show how far it falls.
 
+## Across the whole band
+
+The quiet band is the best case, and most slices are not in it. On 22 December 2026 the new reading was made of
+twenty-four of the 303 slices: number 12 and every 25th after it, then the twelve midway between those, which were
+read to narrow the first twelve's intervals whatever those said. They run from 1925 down to 1072 MHz. Slices 162 and
+175 had been read before for another test. `python3 measure/band.py <folder>` judges their products and writes
+`measure/band.json`, with every line's fate:
+
+| Search, drift | Strength 10 | Strength 14 | Strength 20 | Strength 40 |
+| --- | --- | --- | --- | --- |
+| Live, up to 0.2 Hz/s | 8/48 (0.07-0.30) | 41/48 (0.72-0.94) | 44/48 (0.80-0.98) | 43/48 (0.77-0.97) |
+| Live, 0.45 Hz/s | 0/24 (0.00-0.14) | 4/24 (0.05-0.37) | 20/24 (0.63-0.95) | 21/24 (0.68-0.97) |
+| Fast, 1.5 Hz/s | 0/24 (0.00-0.14) | 0/24 (0.00-0.14) | 1/24 (0.00-0.21) | 21/24 (0.68-0.97) |
+
+Strengths 6 and 8 were never recovered. A slice is called deaf here where neither of its two lines of strength 40 up
+to 0.2 Hz/s came back. Two of the twenty-four were, both in the second twelve: slice 125, near 1553 MHz, which gave
+back 4 of its 24 lines, and slice 250, near 1182 MHz, which gave back none. Each holds some 450 hits, nearly all in
+crowded places. So about 1 slice in 12 of the band is deaf, and the interval is wide: 1 to 27 in 100. In the other
+twenty-two the search hears about as well as in the quiet band, slice 162 among them with its 301 hits. A reading says
+which kind of slice it is, since it counts its own planted lines. No event was found in any of the twenty-four.
+
 ## What may be said
 
-In nine quiet real slices of 1400 to 1427 MHz the live step recovers 52 of 54 planted lines of strength 14 drifting
-up to 0.2 Hz/s (87 to 100% at 95%), 9 of 54 of strength 10, and none of strength 8; at 0.45 Hz/s it needs strength
-20 (26 of 27). Nothing drifting faster than about 0.58 Hz/s is searched by the live step. The new reading's fast
-search reaches about 4.6 Hz/s, but needs a strong line: at 1.5 Hz/s, in noise, half of such lines come back in one
-scan at strength 23.7, and the cadence test kept 30 of 30 at 35.5, 1.5 times that (`reduce/FAST-DESIGN.md`,
-`harness/fast-prototype/cadence-1.5.json`). In bands full of interference the live step recovers almost nothing,
-and a reading there is no limit. For HIP 17147, strength 14 stands for about 8e11 W under a nominal 10 Jy, as a floor
-for an ideal line.
+In nine quiet real slices of 1400 to 1427 MHz the live step recovers 52 of 54 planted lines of strength 14 drifting up
+to 0.2 Hz/s (87 to 100% at 95%), 9 of 54 of strength 10, and none of strength 8; at 0.45 Hz/s it needs strength 20 (26
+of 27). Nothing drifting faster than about 0.58 Hz/s is searched by the live step. The new reading's fast search
+reaches about 4.6 Hz/s, but needs a strong line: at 1.5 Hz/s, in noise, half of such lines come back in one scan at
+strength 23.7, and the cadence test kept 30 of 30 at 35.5, 1.5 times that (`reduce/FAST-DESIGN.md`,
+`harness/fast-prototype/cadence-1.5.json`). In twenty-four slices spread evenly over the band, 41 of 48 lines of
+strength 14 up to 0.2 Hz/s come back (72 to 94%), and 21 of 24 of strength 40 at 1.5 Hz/s from the fast search. Two of
+the twenty-four were deaf. In the windows where interference is thickest the live step recovers almost nothing, and a
+reading there is no limit. For HIP 17147, strength 14 stands for about 8e11 W under a nominal 10 Jy, as a floor for an
+ideal line.
 
 ## What must not be said
 
@@ -130,8 +192,8 @@ for an ideal line.
 - That the search covers the drift rates the published searches cover.
 - That the fast search finds lines as faint as the steady search does, or that it sets a limit in real data: at
   1.5 Hz/s half of such lines come back in noise at strength 23.7, the cadence test was run only at 35.5, 1.5 times
-  that, and it was never measured across a range of real L-band interference.
-- That summing across the scans finds fainter lines: the rule fixed beforehand found more planted lines, and also 6
-  candidates with the labels swapped, so by its own criterion no gain is shown.
+  that, and across the real band only strengths 20 and 40 bracket it: 1 of 24 and 21 of 24.
+- That summing across the scans finds fainter lines: two rules fixed beforehand each found more planted lines, and
+  also 6 and 3 candidates with the labels swapped where one was allowed, so by their own criterion no gain is shown.
 - That the step recovers all lines of strength 14 in real data: it is 52 of 54 in nine quiet slices, and 12 of 44 at
   strength 40 in the interference windows.

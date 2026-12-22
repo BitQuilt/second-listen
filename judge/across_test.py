@@ -15,6 +15,9 @@ Four lines are planted, each drifting DRIFT channels a time sample, one transmit
               Under the labels swapped it is one, and `faint` is not.
     The slide. With the three scans off the target slid SLIDE channels, `both` is a candidate: the tie between its
     place on the target and off it is broken, which is what a slide is for.
+    The crowd. With CROWD peaks put beside the faint line's place in one scan off the target, none of them on its
+    track, the line is a candidate as before, its place is busy, and with `not_busy` it is no candidate. With the
+    same peaks put in a scan on the target its place is not busy, since a strong line may raise its own.
 Last, the same product is judged twice and the two answers are to be equal, value for value.
 
 The planted lines, scored from the product alone. The cadence is reduced again with a samples name, so the ladder of
@@ -52,6 +55,7 @@ PLACES = {"faint": 3000.0, "both": 7000.0, "off": 11000.0}
 J = 9.0
 NEAR_BY = 60  # channels from a line's place that a track is the line's
 SLIDE = 3000
+CROWD = 60  # peaks put within a thousand channels of the faint line, in one scan
 SAMPLES = "sha256:" + "7" * 64  # the name the ladder is planted for
 TRIED = 3  # planted lines whose tables are made a second time from the scans
 
@@ -115,6 +119,19 @@ def planted_held(scans, heads):
     return same and rows > 0 and not none, {"lines": len(tables["planted"]), "scored": len(scored), "rows": rows}
 
 
+def crowded(header, tables, scan):
+    """The tracks at the faint line with CROWD peaks at the floor put beside it in one scan, each with a drift no
+    track there has."""
+    mine = dict(tables)
+    rows = mine[f"peaks/{scan}/steady"]
+    put = np.zeros(CROWD, dtype=rows.dtype)
+    put["channel"] = PLACES["faint"] + 300 + 10 * np.arange(CROWD)
+    put["value"], put["drift"] = header["peaks"]["held"][scan]["steady"], 90.0
+    rows = np.concatenate([rows, put])
+    mine[f"peaks/{scan}/steady"] = rows[np.argsort(rows["channel"], kind="stable")]
+    return at(across.across(header, mine), PLACES["faint"])
+
+
 def main():
     scans, heads = cadence()
     data = packed.pack(*reduce.reduce(scans, heads, {}))
@@ -131,6 +148,7 @@ def main():
     slid = across.across(header, tables, slide={1: SLIDE, 3: SLIDE, 5: SLIDE})
     faint = at(across.candidates(real, J), PLACES["faint"])
     both = at(real, PLACES["both"])
+    crowd = crowded(header, tables, 1)
     threshold = header["searches"]["steady"]["threshold"]
 
     held = {
@@ -145,6 +163,12 @@ def main():
                                                               swapped_place["off"])) == 1,
         "and not the one on it": not at(across.candidates(swapped, J), swapped_place["faint"]),
         "a slide frees the vetoed line": len(at(across.candidates(slid, J), PLACES["both"])) == 1,
+        "the faint line's place is not busy": bool(faint) and not faint[0]["busy"],
+        "a crowd off the target makes it busy, and only not_busy leaves it out": (
+            len(across.candidates(crowd, J, in_all=True)) == 1
+            and not across.candidates(crowd, J, in_all=True, not_busy=True)),
+        "a crowd on the target does not": len(across.candidates(crowded(header, tables, 2), J, in_all=True,
+                                                                not_busy=True)) == 1,
         "nothing else is a candidate": len(across.candidates(real, J)) == 1,
         "the same product gives the same tracks": across.across(header, tables) == real,
         "the floor is the one asked for": all(h["steady"] == reduce.PEAK_FLOOR["steady"]
