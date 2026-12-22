@@ -3,13 +3,14 @@
     python3 measure/band.py <folder> [--out=measure/band.json]
 
 The folder holds, for each slice of SLICES, product-<n>.bin and fast-<n>.bin, the two products reading.py keeps
-(--keep), and nothing else is read: no archive and no network. The slices are 12 + 25k of the 303 of hip17147-a, one
-in the middle of each twelfth of the band, fixed by that rule before any of the twelve was looked at for this
-measurement. Each product is judged as the live judges judge it, and what became of each line planted in it is
-counted by its drift and its strength, over the slices and slice by slice. A line is found where its fate is `event`.
+(--keep), and nothing else is read: no archive and no network. The slices are of the 303 of hip17147-a: 12 + 25k
+first, twelve spread evenly over the band, and then 25k, the twelve midway between them, which were read to narrow
+the first twelve's intervals and whatever those said. Each set is a rule and no slice was chosen for what it holds.
+Each product is judged as the live judges judge it, and what became of each line planted in it is counted by its
+drift and its strength, over the slices and slice by slice. A line is found where its fate is `event`.
 
 What the counts say. A share's exact 95% interval (measure/exact.py) is the spread of the count alone, as if each
-line were a draw of its own, and lines of one slice share its interference, so the truth is wider. Twelve slices are a
+line were a draw of its own, and lines of one slice share its interference, so the truth is wider. The slices are a
 sample: `deaf` counts those where not one line of strength 40 drifting up to 0.2 Hz/s came back, and its interval
 says how many of the band's slices may still be so.
 """
@@ -28,7 +29,7 @@ import inject  # noqa: E402
 import judge  # noqa: E402
 import packed  # noqa: E402
 
-SLICES = [12 + 25 * k for k in range(12)]
+SLICES = sorted([12 + 25 * k for k in range(12)] + [25 * k for k in range(12)])
 SLOW = 0.2  # Hz/s: the drifts taken together, as measure/completeness.py's `slow`
 SURE = 40.0  # the strength a slice that hears anything gives back
 
@@ -74,7 +75,7 @@ def measured(folder):
                        "found": sum(x["fate"] == "event" for x in mine),
                        "deaf": not any(x["fate"] == "event" for x in sure)}
     deaf = sum(p["deaf"] for p in per.values())
-    return {"what": "second-listen band, the lines planted in twelve slices spread evenly over the band",
+    return {"what": "second-listen band, the lines planted in twenty-four slices spread evenly over the band",
             "cadence": "hip17147-a", "slices": SLICES, "judge": judge.named(), "fast_judge": fast_judge.named(),
             "deaf": {"slices": deaf, "of": len(SLICES), "interval_95": exact.interval(deaf, len(SLICES))},
             "live": table(lines), "fast": table(fast), "per_slice": per, "planted": lines, "fast_planted": fast}
