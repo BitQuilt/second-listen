@@ -1,0 +1,29 @@
+{
+ "what": "The second rule judge/across.py is held to on slices it was not chosen on, written down before any of those slices was read by this project's new reading or judged by this rule. The first, measure/across-rule.json, found fainter lines than the live rule and failed on its background: 6 candidates with the labels swapped over eight slices, where one was allowed. Those candidates stand in crowds of peaks at the same few frequencies in every scan, on the star or off it. This rule leaves such places out and changes nothing else.",
+ "written": "2026-12-22T13:07Z",
+ "rule": {
+  "judge": "judge/across.py's `candidates`, with in_all true, nothing_off false and not_busy true: the first rule, and no candidate in a place whose three scans off the target hold, within 1,000 channels, more peaks than their tables' mean there by three times its square root",
+  "J": 8.5,
+  "not_busy": true,
+  "chosen_on": [
+   "hip17147-a 169 to 176, and 186"
+  ],
+  "chosen_as": "the first rule's height, unchanged. The veto's width and its three square roots were chosen on 22 December 2026 after seeing the nine slices' candidates: there it leaves 1 of 6 swapped candidates and 0 of 5 real ones over 169 to 176, and takes about 1 place in 80. Widths of 300 and 2,000 channels, and four square roots, gave 0 to 2 swapped"
+ },
+ "scored_on": [
+  "hip17147-a 160",
+  "hip17147-a 161",
+  "hip17147-a 162",
+  "hip17147-a 163",
+  "hip17147-a 164",
+  "hip17147-a 165",
+  "hip17147-a 166",
+  "hip17147-a 167"
+ ],
+ "scored_on_are": "the eight slices just above the quiet band, about 1427 to 1450 MHz. They were named for the next such test in the project's notes of 20 December 2026, before this veto was thought of. Nobody has looked at them for this test, and they are not known to be quiet. The maintainers' trial of December read them with the live step, and its outputs are not at hand",
+ "lines": "as the first rule's: the planted lines of reduce/inject.py's ladder with drifts up to 0.45 Hz/s, three a strength a slice, 24 a strength over the eight slices, each judged from the product alone",
+ "gain_is": "as the first rule's: the live rule's strength at half recovery over this rule's, with the 95% interval its counts allow",
+ "background_is": "as the first rule's: this rule's candidates over the eight slices with the scans on and off the target swapped, and with the scans on the target slid against one another, beside the live rule's events under the real labels",
+ "a_gain_is_claimed_where": "as the first rule's: the low end of the ratio's 95% interval is above 1, and the swapped labels give at most one candidate over the eight slices. Anything else is reported as no gain shown, whatever the ratio's middle.",
+ "reported_whatever_it_says": "the result is written to measure/across-160-167.json and said in measure/README.md either way. Any candidate under the real labels is listed there and is not called a find: a candidate wants a closer look first."
+}

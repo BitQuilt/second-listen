@@ -33,6 +33,13 @@ A track is a line through the cadence: a channel at the first moment of the firs
     What the floor rule costs. One strong peak in one scan sums high with the floor counted twice beside it, so a
     burst in a single scan is a candidate at any J. measure/across.py found those to be nearly all of the
     background, so `candidates` can also ask for a peak in all three scans, `in_all`.
+    Busy places. What then passes that is not there stands in crowds: at a few frequencies each scan holds ten
+    peaks or more where it would hold two, on the target and off it alike, as something of ours a few hundred hertz
+    wide gives. A crowd sums high along some drift or other, and the veto along the one track misses it. So each
+    track says whether its place is `busy`: whether the three scans not counted as on the target hold, within
+    BUSY_WITHIN channels of the track's place, more peaks than their tables' own mean there by BUSY_BY times its
+    square root. Only the other scans are counted, since a strong line raises peaks beside itself in its own. With
+    `not_busy`, `candidates` leaves such places out. It needs the whole tables: cut ones have another mean.
     The ground. A seed whose drift is under STILL is still, the live judge's rule for a steady hit. So is a track
     whose places in the first and last scans that hold it lie nearer than STILL x the samples between: it has not
     moved, whatever one scan's drift said.
@@ -66,6 +73,8 @@ if int(np.__version__.split(".")[0]) < 2:
     raise SystemExit("judge/across.py needs numpy 2 or later: numpy 1 widens 32-bit floats another way")
 
 AGREES = 0.6  # channels a time sample: how near a peak's drift is to the seed's, to be the line again (judge.py's)
+BUSY_WITHIN = 1000  # channels either side of a track's place that its neighbours off the target are counted in
+BUSY_BY = 3.0  # square roots of the mean count over it at which a place is busy
 ROOT3 = float(np.sqrt(np.float64(3.0)))
 PEAK = np.dtype([("channel", "<u4"), ("value", "<f4"), ("drift", "<f4")])  # a row of a peaks table
 
@@ -94,6 +103,15 @@ def looked(scan, c, d, between, near):
         better = (np.abs(drift[j] - d[live]) < AGREES) & (value[j] > best[live])
         best[live[better]], at[live[better]] = value[j[better]], channel[j[better]]
         k += 1
+
+
+def busy(scans, n, c):
+    """Whether the place at channel c is a crowd in these scans, given as `table` gives them: more peaks within
+    BUSY_WITHIN of it, over the scans together, than the mean of their tables by BUSY_BY times its square root."""
+    count = sum(int(np.searchsorted(channel, c + BUSY_WITHIN, "right") - np.searchsorted(channel, c - BUSY_WITHIN))
+                for channel, _value, _drift in scans)
+    mean = sum(len(channel) for channel, _value, _drift in scans) * (2 * BUSY_WITHIN + 1) / n
+    return bool(count >= mean + BUSY_BY * float(np.sqrt(np.float64(mean))))
 
 
 def across(header, tables, on=None, slide=None, least=None):
@@ -165,6 +183,7 @@ def across(header, tables, on=None, slide=None, least=None):
             "off_found": int(there_off[r].sum()),
             "off_values": [float(x) if x > -np.inf else None for x in beside[r]],
             "still": bool(stays[r]),
+            "busy": busy([scans[i] for i in off], n, c),
             "seed": int(seed[r]),
         })
     return out
@@ -211,13 +230,15 @@ def empty(header, scans):
     return sum(float(header["peaks"]["held"][i]["steady"]) for i in scans) / ROOT3
 
 
-def candidates(tracks, J, nothing_off=False, in_all=False):
+def candidates(tracks, J, nothing_off=False, in_all=False, not_busy=False):
     """The tracks that are candidates at the height J: not still, a sum of J or more on the target, under J off.
     With `nothing_off` the veto is stricter and has no height: any peak off the target along the track vetoes.
     With `in_all` a track is to hold a peak in all three scans on the target, so its sum is a measurement and no
-    ceiling: one strong peak in one scan, with the floor counted twice beside it, is then no candidate."""
+    ceiling: one strong peak in one scan, with the floor counted twice beside it, is then no candidate. With
+    `not_busy` a track in a busy place is none either."""
     return [t for t in tracks if not t["still"] and t["sum"] >= J and t["off"] < J
-            and not (nothing_off and t["off_found"]) and not (in_all and t["found"] < 3)]
+            and not (nothing_off and t["off_found"]) and not (in_all and t["found"] < 3)
+            and not (not_busy and t["busy"])]
 
 
 if __name__ == "__main__":
