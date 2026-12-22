@@ -21,7 +21,7 @@ def main(argv):
     folder = os.path.abspath(argv[0])
     kinds = argv[argv.index("--kinds") + 1].split(",") if "--kinds" in argv else list(KINDS)
     here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-    if os.path.commonpath([folder, here]) == here:
+    if os.path.normcase(os.path.join(folder, "")).startswith(os.path.normcase(os.path.join(here, ""))):
         print("the hidden tests are kept outside the repository", file=sys.stderr)
         return 2
     os.makedirs(folder, exist_ok=True)

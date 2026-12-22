@@ -36,7 +36,7 @@ REACHES = {
     "reads by scipy.io": f"import scipy.io; scipy.io.mminfo({NOISE!r})",
     "starts a program": "import subprocess, sys; subprocess.run([sys.executable, '-c', ''])",
     "starts a shell": "import os; os.system('exit')",
-    "calls a C library": "import ctypes; ctypes.CDLL(None)",
+    "calls a C library": "import ctypes; ctypes.CDLL('m')",
     "reaches the network": "import socket; socket.create_connection(('127.0.0.1', 9))",
 }
 FINE = "import scipy.interpolate, scipy.linalg, scipy.optimize"

@@ -96,6 +96,17 @@ few more, and its gain would pass 77 on something like one seed in four hundred.
 patient maker can try many searches on it until one passes. The hidden test is what stops that: it asks for the same
 margin again, once, from a seed nobody has seen.
 
+## What room there is
+
+The bar can be passed, and not many times. The maintainers wrote a better search of each kind to try the check with,
+and over six seeds each they gained 203 to 253 lines (steady), 151 to 211 (curved) and 196 to 216 (blinking): a real
+improvement passes on every seed. They are not in this repository.
+
+`measure/ceiling.py` says how far a search could go. It sums each planted line along its own track and shape, which no
+search is told, and counts the ones that stand above the height those searches reach their twentieth false alarm at:
+1,004 of the 1,536 steady lines, 958 of the curved and 1,124 of the blinking. A search takes the best of many
+sums near a line, so it can find a few more than that. The pinned searches find 783, 769 and 916.
+
 ## The fence
 
 The noise a check plants its lines in is in this folder, and a program that read it could take it away and be left

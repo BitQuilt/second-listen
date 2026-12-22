@@ -42,6 +42,10 @@ def main():
         hold(f"{kind}: its brief carries no markup", not re.search(r"[<>`*\[\]]|https?:", brief))
         hold(f"{kind}: its brief leaves nothing unsaid", set(re.findall(r"\{([^}]*)\}", brief)) == {
             "rec.name", "rec.keeper", "rec.sha256"})
+    inside = subprocess.run([sys.executable, os.path.join(HERE, "hidden.py"), os.path.join(ROOT, "hidden")],
+                            capture_output=True)
+    hold("a hidden test is not made inside the repository",
+         inside.returncode == 2 and not os.path.exists(os.path.join(ROOT, "hidden")))
     with tempfile.TemporaryDirectory() as folder:
         subprocess.run([sys.executable, os.path.join(HERE, "hidden.py"), folder], capture_output=True, check=True)
         tests, seeds = json.load(open(os.path.join(folder, "tests.json"))), set()
