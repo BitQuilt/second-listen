@@ -17,15 +17,16 @@ the piece asks for, and judge to the answer on the record. Each reading is backe
     held      the pair holds together, as audit/audit.py's held_together says: the source is of its cadence as the
               local manifest lays it out with the cadences the problem carries, the product was made by this copy's
               reduction, the two name one slice's samples, and the product's tables hold together; and the fast
-              product unpacks whole, was made by this copy's fast reduction, names the product, and has its samples,
-              its channels and its heads
+              product unpacks whole, was made by this copy's fast reduction, names the product, has its samples, its
+              channels and its heads, and holds together itself, as audit/fast_audit.py's `consistent` says
     slice     the source is the slice the piece asks for, the row of the problem's data its name gives, and the
               answer names the source's samples
     judged    this copy's judge over the product and fast judge over the fast product, made into an answer as
               reading.py's `made` makes one, with the names of the code, the samples and the three blobs, is the
               answer on the record field for field
     audit     with --draws, audit/audit.py's audit of that many windows against the archive, and every event the
-              judge reports checked in full, with the hits left without their windows as the audit picks them. Its
+              judge reports checked in full, with the hits left without their windows as the audit picks them, and
+              then audit/fast_audit.py's audit of the fast product, the same way and by the same salt. The
               salt is the hash of the first line of the problem's log received after the reading's reveal and signed
               by another key, as the tracker serves that line and its hash, and the output says which line it was.
               So, where the tracker is honest, the maker did not know the salt when its reading went on the record,
@@ -71,6 +72,7 @@ import reading  # noqa: E402
 
 reading.loaded()  # the reduction, the judge and the source, before the audit loads them by the same names
 import audit as audits  # noqa: E402
+import fast_audit  # noqa: E402
 import envelope  # noqa: E402
 import fetch  # noqa: E402
 
@@ -82,6 +84,8 @@ LOG_LINES = 1000000  # the most lines of a log read
 LOG_SECONDS = 1800  # the most seconds spent reading a log
 CHECKS = ("blobs", "held", "slice", "judged", "audit")
 CODE = ("reduce", "judge", "fast_reduce", "fast_judge")  # the fields a piece's schema names this copy's code by
+AUDITED = ("salt", "salt_from", "read_from", "mirror", "draws", "agreed", "hits_checked", "hits_agreed",
+           "first_difference", "all_agreed", "bytes", "seconds")  # what a reading's line keeps of each audit
 WORDS = {"reduce": "reduction", "judge": "judge", "fast_reduce": "fast reduction", "fast_judge": "fast judge"}
 
 
@@ -178,27 +182,6 @@ def salt_of(lines, at, key):
     return next((line for line in lines if line["seq"] > at and signer(line) != key), None)
 
 
-def fast_held(fast, header, said):
-    """The fast product's header and tables, where it unpacks whole, was made by this copy's fast reduction and is
-    of the product beside it: it names the product, and has its samples, its channels and its heads. Else the
-    sentence that says why not."""
-    code = reading.loaded()
-    try:
-        fast_header, fast_tables = code["packed"].unpack(fast)
-    except ValueError as e:
-        return None, None, f"the fast product does not unpack: {e}"
-    if fast_header.get("reduction") != code["names"]["fast_reduce"]:
-        return None, None, (f"the fast product was made by fast reduction {fast_header.get('reduction')!r} and this "
-                            f"copy's is {code['names']['fast_reduce']}")
-    if fast_header.get("product") != code["packed"].name(said["product_bytes"]):
-        return None, None, f"the fast product names the product {fast_header.get('product')!r}, not this one"
-    if (fast_header.get("meta") or {}).get("samples") != said["samples"]:
-        return None, None, "the fast product is of other samples than the source"
-    if fast_header.get("channels") != header["channels"] or fast_header.get("heads") != header["heads"]:
-        return None, None, "the fast product's channels or heads are not the product's"
-    return fast_header, fast_tables, None
-
-
 def checked(base, ret, asks, manifest, audit_with=None):
     """One reading held to its blobs, its slice and the judges, and audited where `audit_with` says how: a dict with
     `failed` the check it failed and `why`, or `failed` None. Anything the blobs or the answer make go wrong fails
@@ -223,11 +206,10 @@ def checks(base, ret, asks, manifest, audit_with, stage):
     stage[0] = "held"
     try:
         header, tables, said = audits.held_together(got["product"], got["source"], manifest)
+        fast_header, fast_tables = fast_audit.fast_held(got["fast_product"], got["product"], header, said)
+        fast_audit.consistent(fast_header, fast_tables)
     except (audits.Refused, audits.sources.Refused) as e:
         return {"failed": "held", "why": str(e)}
-    fast_header, fast_tables, why = fast_held(got["fast_product"], header, {**said, "product_bytes": got["product"]})
-    if why:
-        return {"failed": "held", "why": why}
     stage[0] = "slice"
     if [said["cadence"], said["slice"]] != list(asks):
         return {"failed": "slice", "why": f"the source is slice {said['slice']} of {said['cadence']}, and the piece "
@@ -256,17 +238,20 @@ def checks(base, ret, asks, manifest, audit_with, stage):
     out = {"failed": None, "events": made["events"]}
     if audit_with:
         stage[0] = "audit"
+        how = {k: audit_with[k] for k in ("archive", "draws", "salt", "mirror", "salt_from")}
         try:
-            ran = audits.audit(got["product"], got["source"], audit_with["archive"], audit_with["draws"],
-                               audit_with["salt"], (), None, audit_with["mirror"], manifest, audit_with["salt_from"])
+            for field, ran in (
+                    ("audit", audits.audit(got["product"], got["source"], manifest=manifest, **how)),
+                    ("fast_audit", fast_audit.fast_audit(got["fast_product"], got["product"], got["source"],
+                                                         manifest=manifest, **how))):
+                out[field] = {k: ran.get(k) for k in AUDITED}
         except (audits.Refused, audits.sources.Refused) as e:
-            return {**out, "failed": "audit", "why": f"the audit refused the pair: {e}"}
-        out["audit"] = {k: ran.get(k) for k in ("salt", "salt_from", "read_from", "mirror", "draws", "agreed",
-                                                "hits_checked", "hits_agreed", "first_difference", "all_agreed",
-                                                "bytes", "seconds")}
-        if not ran["all_agreed"]:
-            return {**out, "failed": "audit", "why": "the archive's bytes do not give what the product says where "
-                                                     "the audit looked", "first_difference": ran["first_difference"]}
+            return {**out, "failed": "audit", "why": f"the audit refused the reading: {e}"}
+        for field, what in (("audit", "product"), ("fast_audit", "fast product")):
+            if not out[field]["all_agreed"]:
+                return {**out, "failed": "audit", "why": f"the archive's bytes do not give what the {what} says where "
+                                                         "the audit looked",
+                        "first_difference": out[field]["first_difference"]}
     return out
 
 
