@@ -131,13 +131,11 @@ def scored(program, made):
             if len(lists) % quiet.A_ROUND == 0:
                 seconds += child.end() if child else 0
                 child = Child("search", program, SECONDS - seconds)
-                apart, threshold = child.first[0]["apart"], child.first[0]["threshold"]
-                if not 1 <= apart <= 1000:
-                    raise Failed("KEEP_APART is not between 1 and 1000 channels")
+                threshold = child.first[0]["threshold"]
             _head, arrays = child.ask({}, [x])
             if len(arrays) != 1 or arrays[0].shape != (x.shape[1],):
                 raise Failed("the heights are not one for each channel")
-            lists.append(quiet.peaks(arrays[0], rows, apart))
+            lists.append(quiet.peaks(arrays[0], rows))
     except Failed:
         # Whoever makes the recordings waits for room, so what is left of them is taken and let go.
         threading.Thread(target=lambda: [None for _ in iter(made.get, None)], daemon=True).start()

@@ -117,8 +117,8 @@ def main(argv):
         fence()
         search = types.ModuleType("search")
         exec(code, search.__dict__)
-        int(search.WINDOW)  # the slice step asks for it too
-        tell(said, {"threshold": float(search.THRESHOLD), "apart": int(search.KEEP_APART)})
+        int(search.WINDOW), int(search.KEEP_APART)  # the slice step asks for them too
+        tell(said, {"threshold": float(search.THRESHOLD)})
         while True:
             head, arrays = told(asked)
             if head is None:

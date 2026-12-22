@@ -95,7 +95,13 @@ def main():
         c, _ = next(quiet.recordings(noise, "curved", 6))
         hold("a seed makes the same recordings each time", np.array_equal(a, b) and rows == again)
         hold("another seed makes others", not np.array_equal(a, c))
-        hold("each recording has a line every SPACING channels", len(rows) == a.shape[1] // quiet.SPACING)
+        hold("a recording has a line to each SPACING channels", len(rows) == a.shape[1] // quiet.SPACING)
+        gaps = np.diff([lo for _strength, lo, _hi in rows])
+        hold("the lines are at uneven places", gaps.min() > quiet.GAP / 2 and gaps.max() > 2 * quiet.SPACING, gaps)
+        steps = ((a - 1) / quiet.SCATTER + 6) * 16
+        off = np.abs(steps - np.round(steps))
+        hold("no value says it was added to by where it stands between two steps", 0.24 < float(off.mean()) < 0.26,
+             off.mean())
 
         peaks = [(9.0 - i / 100, i if i % 2 else -1) for i in range(60)]
         found, height = quiet.score([peaks])

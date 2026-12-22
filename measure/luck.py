@@ -49,7 +49,7 @@ def main(argv):
         lists = [[] for _ in searches]
         for x, rows in quiet.recordings(noise, kind, seed):
             for s, out in zip(searches, lists):
-                out.append(quiet.peaks(child.heights(s, x), rows, s.KEEP_APART))
+                out.append(quiet.peaks(child.heights(s, x), rows))
         found = [len(quiet.score(ps)[0]) for ps in lists]
         for n, f in zip(names[1:], found[1:]):
             gains[n].append(f - found[0])
