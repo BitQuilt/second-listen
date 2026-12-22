@@ -94,8 +94,8 @@ What it does not show.
    for, is held by nothing here.
    It does not hold the samples hash to the archive. The planted table is held to it by the judge, which refuses a
    table that is not reduce/inject.py's plan for the samples the product names, and the source's samples name the
-   same hash; that the hash is the hash of the slice's samples is held only by a whole read (`read_by` in
-   read/source.py).
+   same hash; what the product says became of those lines is audit/planted.py's to hold, and not held here. That
+   the hash is the hash of the slice's samples is held only by a whole read (`read_by` in read/source.py).
    A product that is true to the archive but was judged by other code is not caught here. It is caught by running
    judge/judge.py on the product, which needs no archive at all.
    A stamp's bytes are held to the lengths of their blocks and to no hash, since a source keeps a hash of each
@@ -167,31 +167,32 @@ def whole(data, what):
     return header, tables
 
 
-def kept_of(tables, what, scan, cache):
-    """Where the product speaks for the slice's own sums of one kind in one scan, and the runs it keeps there: the
-    covers' first and last channels, and each run's first channel, length and place in the values."""
-    if (what, scan) not in cache:
+def kept_of(tables, what, scan, cache, group=0):
+    """Where the product speaks for a group's sums of one kind in one scan, and the runs it keeps there: the covers'
+    first and last channels, and each run's first channel, length and place in the values. Group 0 is the slice's
+    own and group g the g-th planted line's."""
+    if (what, scan, group) not in cache:
         cover, runs = tables[f"cover/{what}"], tables[f"runs/{what}"]
         begins = np.cumsum(runs["count"], dtype=np.int64) - runs["count"]
-        c = (cover["group"] == 0) & (cover["scan"] == scan)
-        r = (runs["group"] == 0) & (runs["scan"] == scan)
-        cache[(what, scan)] = (cover["lo"][c].astype(np.int64), cover["hi"][c].astype(np.int64),
-                               runs["start"][r].astype(np.int64), runs["count"][r].astype(np.int64), begins[r])
-    return cache[(what, scan)]
+        c = (cover["group"] == group) & (cover["scan"] == scan)
+        r = (runs["group"] == group) & (runs["scan"] == scan)
+        cache[(what, scan, group)] = (cover["lo"][c].astype(np.int64), cover["hi"][c].astype(np.int64),
+                                      runs["start"][r].astype(np.int64), runs["count"][r].astype(np.int64), begins[r])
+    return cache[(what, scan, group)]
 
 
-def spoken_for(tables, what, scan, lo, hi, cache):
-    """Whether the product speaks for every channel from lo to hi of the slice's own sums of one kind in a scan."""
-    clo, chi = kept_of(tables, what, scan, cache)[:2]
+def spoken_for(tables, what, scan, lo, hi, cache, group=0):
+    """Whether the product speaks for every channel from lo to hi of a group's sums of one kind in a scan."""
+    clo, chi = kept_of(tables, what, scan, cache, group)[:2]
     j = int(np.searchsorted(clo, lo, "right")) - 1
     return hi <= lo or (j >= 0 and int(chi[j]) >= hi)
 
 
-def dense(tables, what, scan, lo, hi, cache):
-    """What the product keeps of the slice's own sums of one kind in channels lo to hi of a scan, as the judge reads
-    it: for each channel whether the product speaks for it, its value, -inf where it is in no run, and for the
-    steady search its drift."""
-    clo, chi, start, count, begin = kept_of(tables, what, scan, cache)
+def dense(tables, what, scan, lo, hi, cache, group=0):
+    """What the product keeps of a group's sums of one kind in channels lo to hi of a scan, as the judge reads it:
+    for each channel whether the product speaks for it, its value, -inf where it is in no run, and for the steady
+    search its drift."""
+    clo, chi, start, count, begin = kept_of(tables, what, scan, cache, group)
     spoken = np.zeros(hi - lo, dtype=bool)
     for j in range(max(0, int(np.searchsorted(clo, lo, "right")) - 1), len(clo)):
         if clo[j] >= hi:
@@ -500,23 +501,13 @@ def sums_of(source, archive, scan, lo, hi, n, cost):
     return at, reduce.searched(np.asarray(xs[0], dtype=np.float32))
 
 
-def differs_in(header, tables, cache, scan, lo, hi, at, found):
-    """The first difference between what the product says of channels lo to hi of a scan and the archive's sums
-    there, which begin at channel `at`, or None. Held, in this order: the rows of the three peaks tables; then,
-    where the product speaks for the slice's own sums of any kind, each channel's kept value, which is the sum where
-    it stands above the kind's floor and nothing where it does not, and the steady search's drift beside it; then,
-    in the first scan on the target, the value and the drift of each hit of the slice's own."""
-    for kind in reduce.KINDS:
-        name = f"peaks/{scan}/{kind}"
-        rows = tables[name]
-        said = rows[(rows["channel"] >= lo) & (rows["channel"] < hi)]
-        floor, capped = header["peaks"]["held"][scan][kind], header["peaks"]["capped"][scan][kind]
-        mine = peaks_in(reduce.best_of(found, kind), found["steady"][1], at, lo, hi, reduce.PEAK_FLOOR[kind], kind)
-        differs = unlike(name, said, mine, floor, capped)
-        if differs:
-            return {"scan": scan, **differs}
+def kept_differs(tables, cache, scan, lo, hi, at, found, group=0):
+    """The first difference between the sums the product keeps of a group in channels lo to hi of a scan and the
+    same sums made again, which begin at channel `at`, or None. Where the product speaks for a channel, its kept
+    value is the sum where that stands above the kind's floor and nothing where it does not, and the steady search's
+    drift is beside it."""
     for what in reduce.WHATS:
-        spoken, values, drifts = dense(tables, what, scan, lo, hi, cache)
+        spoken, values, drifts = dense(tables, what, scan, lo, hi, cache, group)
         if not spoken.any():
             continue
         sums, drift = reduce.arrays(found, what)
@@ -537,6 +528,27 @@ def differs_in(header, tables, cache, scan, lo, hi, at, found):
                 k = int(wrong[0])
                 return {"table": "drifts/steady", "scan": scan, "channel": lo + k, "product": float(drifts[k]),
                         "archive": float(theirs[k]), "one_unit_in_the_last_place": False}
+    return None
+
+
+def differs_in(header, tables, cache, scan, lo, hi, at, found):
+    """The first difference between what the product says of channels lo to hi of a scan and the archive's sums
+    there, which begin at channel `at`, or None. Held, in this order: the rows of the three peaks tables; then,
+    where the product speaks for the slice's own sums of any kind, each channel's kept value, which is the sum where
+    it stands above the kind's floor and nothing where it does not, and the steady search's drift beside it; then,
+    in the first scan on the target, the value and the drift of each hit of the slice's own."""
+    for kind in reduce.KINDS:
+        name = f"peaks/{scan}/{kind}"
+        rows = tables[name]
+        said = rows[(rows["channel"] >= lo) & (rows["channel"] < hi)]
+        floor, capped = header["peaks"]["held"][scan][kind], header["peaks"]["capped"][scan][kind]
+        mine = peaks_in(reduce.best_of(found, kind), found["steady"][1], at, lo, hi, reduce.PEAK_FLOOR[kind], kind)
+        differs = unlike(name, said, mine, floor, capped)
+        if differs:
+            return {"scan": scan, **differs}
+    differs = kept_differs(tables, cache, scan, lo, hi, at, found)
+    if differs:
+        return differs
     first = next(i for i, h in enumerate(header["heads"]) if h["on"])
     for kind in reduce.KINDS if scan == first else ():
         rows = tables[f"hits/{kind}"]

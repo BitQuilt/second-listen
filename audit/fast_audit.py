@@ -41,8 +41,8 @@ What it does.
 What it does not show. All that audit.py says of itself holds here: it is a sample, it does not show who read the
 slice, and a copy of the archive is taken at its word. The hits past the list's end, the header's `beyond`, are a
 count and no more: that there are so many is not checked, and the judge counts each as unjudged, so the count can
-hide no event behind a slice said to be quiet. What the fast product says of the planted lines is held to nothing
-here but the judge's own rules: the windows they were found in are not made again.
+hide no event behind a slice said to be quiet. What the fast product says of the planted lines is held here to the
+judge's own rules alone: audit/planted.py makes the windows they were found in again.
 """
 import hashlib
 import json
@@ -84,17 +84,18 @@ def fast_held(data, product, header, said):
     return mine, tables
 
 
-def spoken_of(tables, n, scan):
-    """What the fast product keeps of the slice's own sums in one scan, channel by channel: whether it speaks for the
-    channel, the sum, -inf where it is in no run, its drift and its level."""
+def spoken_of(tables, n, scan, group=0):
+    """What the fast product keeps of a group's sums in one scan, channel by channel: whether it speaks for the
+    channel, the sum, -inf where it is in no run, its drift and its level. Group 0 is the slice's own and group g the
+    g-th planted line's."""
     spoken = np.zeros(n, dtype=bool)
     values, drifts = np.full(n, -np.inf, dtype=np.float32), np.zeros(n, dtype=np.int32)
     levels = np.zeros(n, dtype=np.uint8)
     cover, runs = tables["fast_cover"], tables["fast_runs"]
-    for row in cover[(cover["group"] == 0) & (cover["scan"] == scan)]:
+    for row in cover[(cover["group"] == group) & (cover["scan"] == scan)]:
         spoken[int(row["lo"]):int(row["hi"])] = True
     begins = np.cumsum(runs["count"], dtype=np.int64) - runs["count"]
-    for r in np.flatnonzero((runs["group"] == 0) & (runs["scan"] == scan)):
+    for r in np.flatnonzero((runs["group"] == group) & (runs["scan"] == scan)):
         a, count, at = int(runs["start"][r]), int(runs["count"][r]), int(begins[r])
         values[a:a + count] = tables["fast_values"][at:at + count]
         drifts[a:a + count] = tables["fast_drifts"][at:at + count]
