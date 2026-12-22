@@ -12,6 +12,7 @@ name: check
 
 on:
   push:
+    branches: [main]  # a branch's push is checked once, by its pull request
   pull_request:
 
 permissions:

@@ -93,7 +93,8 @@
     const rows = Math.max(1, Math.ceil((n * 3.3) / W));
     const per = Math.ceil(n / rows);
     const pitch = Math.min(14, W / per);
-    const barMax = opts.tall ? 92 : 68;
+    // Where nothing is read every bar is at its lowest, and the room the tall ones need is not kept.
+    const barMax = star.slices.some((s) => s[0] > 0) ? (opts.tall ? 92 : 68) : 8;
     const head = 12;
     const axis = 18;
     const marks = 40;
@@ -239,7 +240,7 @@
       p.append(el('b', count(n)), document.createTextNode(' ' + words));
     };
     if (!c.readings && !c.sealed) {
-      p.textContent = `${count(c.slices)} slices, from ${count(Math.round(star.top_mhz))} down to ${count(Math.round(star.bottom_mhz))} MHz. None read yet.`;
+      p.textContent = `${count(c.slices)} slices, from ${count(Math.round(star.top_mhz))} down to ${count(Math.round(star.bottom_mhz))} MHz. None is read yet, so the next machine to join reads the first.`;
       return p;
     }
     say(c.read_twice, `of ${count(c.slices)} slices read twice`);
@@ -616,9 +617,24 @@
     const t = s.totals;
     const totals = document.getElementById('totals');
     const earlier = t.earlier && t.earlier.readings ? t.earlier.readings : 0;
-    totals.textContent = t.readings
-      ? `${plural(t.readings, 'reading', 'readings')} kept${earlier ? `, ${count(earlier)} of them on an earlier version of a star's problem,` : ''} from ${plural(t.keys, 'key', 'keys')}. ${plural(t.read_twice, 'slice', 'slices')} of ${count(t.slices)} read twice${earlier ? ' on the newest versions' : ''}, across ${plural(t.stars, 'star', 'stars')}${t.read_twice ? `, ${count(t.blind)} of those pairs blind` : ''}. ${plural(t.events, 'event', 'events')}.`
-      : 'No reading is on the record yet.';
+    // What is read on the newest versions comes first, and what an earlier version keeps after it, in its own words.
+    const now = t.readings - earlier;
+    const kept = `${plural(earlier, 'reading', 'readings')} of an earlier version of a star's problem ${earlier === 1 ? 'is' : 'are'} kept below.`;
+    totals.textContent = now
+      ? `${plural(now, 'reading', 'readings')} of ${plural(t.stars, 'star', 'stars')}: ${count(t.read_twice)} of ${plural(t.slices, 'slice', 'slices')} read twice${t.read_twice ? `, ${count(t.blind)} of those pairs blind` : ''}, and ${plural(t.events - (t.earlier ? t.earlier.events : 0), 'event', 'events')}.${earlier ? ` ${kept}` : ''}`
+      : t.slices
+        ? `${plural(t.slices, 'slice', 'slices')} of ${plural(t.stars, 'star', 'stars')} wait for a first reading.${earlier ? ` ${kept}` : ''}`
+        : 'No reading is on the record yet.';
+    // Where nothing is read, the way to be the first stands here, and it is the line the front page gives.
+    let first = document.getElementById('first');
+    if (!now && t.slices && !first) {
+      first = el('p', undefined, 'first');
+      first.id = 'first';
+      const a = el('a', 'Hand your AI agent the line on the front page');
+      a.href = '/#say';
+      first.append(a, document.createTextNode(' and your machine reads the first.'));
+      totals.after(first);
+    } else if (first) first.hidden = Boolean(now);
     const events = document.getElementById('events');
     events.replaceChildren();
     const all = s.stars.flatMap((star) =>
