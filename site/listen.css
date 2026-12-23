@@ -23,6 +23,11 @@
   --twice: #1f9d60;
   --differ: #d1495b;
   --event: #fde725;
+  /* What came back, from the strongest alone to the faintest: one hue, each step darker on paper, lighter at night. */
+  --s5: #78bfb9;
+  --s4: #3d9e98;
+  --s3: #1c7773;
+  --s2: #0c4d4c;
   --night: #170f2b;
   --text: "B612", "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
@@ -41,6 +46,10 @@
     --once: #2fb8b1;
     --twice: #4fd08a;
     --differ: #ee6a7c;
+    --s5: #1f5f5e;
+    --s4: #2b8a86;
+    --s3: #46b8b0;
+    --s2: #9be3da;
     --night: #0d0919;
   }
 }
@@ -106,6 +115,18 @@ button { font: inherit; color: inherit; }
 .key .twice { background: var(--twice); } .key .differ { background: var(--differ); }
 .key .event { background: var(--event); outline: 1px solid var(--ink); border-radius: 50%; }
 .key .mine { background: var(--ink); height: 4px; vertical-align: 1px; }
+.heard { padding-bottom: clamp(32px, 5vw, 56px); }
+.heard .key { margin: 14px 0 12px; }
+.hears { display: block; width: 100%; height: auto; }
+.hears text { font-family: var(--mono); font-size: 11px; fill: var(--ink-2); }
+.hears line { stroke: var(--ink-2); }
+.hears .none { fill: var(--wash); }
+.hears .s0, .hears .s1, .hears .s2 { fill: var(--s2); } .hears .s3 { fill: var(--s3); }
+.hears .s4 { fill: var(--s4); } .hears .s5 { fill: var(--s5); }
+.hears .cursor { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.key .s0, .key .s1, .key .s2 { background: var(--s2); } .key .s3 { background: var(--s3); }
+.key .s4 { background: var(--s4); } .key .s5 { background: var(--s5); }
+.key .none { background: var(--wash); outline: 1px solid var(--rule); }
 .planted { margin: 22px 0 0; }
 .planted h3 { font-size: 1.05rem; margin: 0 0 6px; }
 .planted p { max-width: 78ch; margin: 0 0 10px; }

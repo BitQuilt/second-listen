@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Listen: what this search can hear</title>
+<meta name="description" content="Faint lines were planted in all 303 slices of one star's recording and searched for. This is which came back, slice by slice, and where the search is deaf.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What this search can hear">
+<meta property="og:description" content="Lines planted in every slice of a star's recording, which came back, and where the search is deaf.">
+<meta property="og:image" content="https://second-listen-nine.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/listen.css">
+<script src="/heard.js" defer></script>
+</head>
+<body data-page="heard">
+<header class="bar wrap">
+  <a class="name" href="/">Second Listen</a>
+  <nav aria-label="Pages">
+    <a href="/board">The record</a>
+    <a href="/heard" aria-current="page">What it can hear</a>
+    <a href="/#how">How it works</a>
+    <a href="/#touches">What it touches</a>
+    <a href="https://github.com/BitQuilt/second-listen">Code</a>
+  </nav>
+</header>
+
+<main>
+<section class="lead wrap">
+  <h1>What this search can hear</h1>
+  <p class="lede">A search that finds nothing has said little until it says what it would have found. So lines were planted in a copy of every slice of HIP 17147's recording, and the search was asked for them without being told where they were.</p>
+</section>
+
+<section class="wrap heard">
+  <h2>The faintest line that came back, across the band</h2>
+  <p class="fine">Each column is one of the 303 slices, and each row a speed the planted lines drift at. Its colour is the faintest line the search still found there with every stronger one, in the order of the key. A gap is where not even the strongest came back.</p>
+  <ul class="key" id="heard-key"></ul>
+  <div id="heard">Reading the measurement.</div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Where it is deaf</h2>
+    <p id="deaf-words"></p>
+    <div class="scroll">
+      <table class="plain">
+        <thead><tr><th>Frequencies</th><th>Slices</th><th>Who transmits there</th></tr></thead>
+        <tbody id="deaf"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>How many of the 303 slices gave each line back</h2>
+    <p>Strength is a line's height above the noise, added up over one five minute scan. <span id="watts"></span></p>
+    <div class="scroll">
+      <table class="plain">
+        <thead id="counts-head"></thead>
+        <tbody id="counts"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>What this does not say</h2>
+    <ul class="facts">
+      <li>It is one recording of one star on one evening. Another evening's transmitters stand elsewhere.</li>
+      <li>One line of each strength and speed was planted in each slice, so one square is one try. The counts are the measure.</li>
+      <li>The lines are narrow and steady. A signal that is wide, or comes and goes, is not measured here.</li>
+      <li>The telescope's sensitivity is taken at its published value, so the power given is a guide.</li>
+    </ul>
+    <p class="fine"><a href="https://github.com/BitQuilt/second-listen/blob/main/measure/README.md">How it was measured</a>, with the program, and <a href="https://github.com/BitQuilt/second-listen/blob/main/measure/whole.json">every line of every slice</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot wrap">
+  <p>The maintainers' machine read these slices. The record, which volunteers' machines make, is <a href="/board">kept apart</a>.</p>
+</footer>
+</body>
+</html>

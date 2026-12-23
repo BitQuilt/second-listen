@@ -20,6 +20,7 @@ It writes, under site/:
     data/bands.json         look/bands.json, the bands of known transmitters the pages label
     data/limits.json        measure/limits.py's conversion for the planted lines' six strengths: the flux and the
                             transmitter's power each stands for at each star the file knows, with what is assumed
+    data/heard.json         measure/whole.json as the page of what the search can hear reads it
     join.template.txt       JOIN.txt, which the site's join route fills with the addresses and with what is open now
 
 The archive is the same bytes whenever it is built from the same files: names in order, no owner, no time. It is
@@ -142,6 +143,47 @@ def limits_page():
     }
 
 
+def heard_page():
+    """measure/whole.json as the page of what the search can hear reads it: for each slice its middle frequency and, for
+    each drift, the place among the strengths of the faintest line that came back with every stronger one, or -1; the
+    counts; and the deaf runs with the transmitters whose bands they touch. A drift of the fast search is its own."""
+    with open(os.path.join(ROOT, "measure", "whole.json")) as f:
+        whole = json.load(f)
+    with open(os.path.join(ROOT, "look", "bands.json")) as f:
+        bands = [b for b in json.load(f)["bands"] if b["kind"] == "transmitters"]
+    strengths, drifts, per = whole["strengths"], whole["drifts_hz_s"], whole["per_slice"]
+    width = 2 ** 20 * limits.CHANNEL_HZ / 1e6
+    quick = drifts.index(1.5)
+
+    def fates(p, k):
+        """The slice's fates at drift k, faintest first: the ladder goes strength by strength, each drift in turn."""
+        return p["fast"] if k == quick else p["lines"][k::len(drifts)]
+
+    def faintest(back):
+        got = -1
+        for i in reversed(range(len(back))):
+            if back[i] != "e":
+                break
+            got = i
+        return got
+
+    rows = []
+    for a, b in whole["deaf_runs"]:
+        high, low = per[a]["mhz"] + width / 2, per[b]["mhz"] - width / 2
+        rows.append({"from": a, "to": b, "high_mhz": round(high, 1), "low_mhz": round(low, 1),
+                     "bands": [x["name"] for x in bands if x["low_mhz"] < high and x["high_mhz"] > low]})
+    star = LIMIT_STARS["HIP17147"]
+    return {
+        "what": "What came back of the lines planted in every slice of hip17147-a, from measure/whole.json.",
+        "strengths": strengths, "drifts_hz_s": drifts, "slice_mhz": round(width, 4),
+        "found": [[whole["fast_found"][f"{s:g}"] if k == quick else whole["found"][f"{d:g} Hz/s"][f"{s:g}"]
+                   for s in strengths] for k, d in enumerate(drifts)],
+        "deaf": whole["deaf"], "deaf_rows": rows, "distance_ly": round(star["distance_pc"] * 3.26156),
+        "watts": {"strength": 20, "terawatts": float(f"{limits.power(20.0, star['distance_pc']) / 1e12:.2g}")},
+        "slices": [[p["mhz"], [faintest(fates(p, k)) for k in range(len(drifts))]] for p in per],
+    }
+
+
 def git(*args):
     return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -243,6 +285,9 @@ def main(argv):
     shutil.copyfile(os.path.join(ROOT, "JOIN.txt"), os.path.join(SITE, "join.template.txt"))
     with open(os.path.join(SITE, "data", "limits.json"), "w") as f:
         json.dump(limits_page(), f, indent=1)
+        f.write("\n")
+    with open(os.path.join(SITE, "data", "heard.json"), "w") as f:
+        json.dump(heard_page(), f, separators=(",", ":"))
         f.write("\n")
     python = [f for f in listed if f["name"].endswith(".py")]
     windows = sum(f["bytes"] for f in listed if f["name"].startswith("checks/real/"))
