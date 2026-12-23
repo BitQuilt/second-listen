@@ -5,12 +5,14 @@
     python3 measure/versus.py ours <folder>            this repository's reading of each, planted and not
     python3 measure/versus.py theirs <folder> <snr>    turboSETI's, in an environment of its own that has turbo_seti
                                                        2.3.2, blimpy 2.1.4 and numpy under 2
+    python3 measure/versus.py flatten <folder>         the same input with each channel's own response divided out, in
+                                                       <folder>/flat, for `theirs <folder>/flat 10`
     python3 measure/versus.py count <folder>           holds both to the lines and writes measure/versus.json
 
 turboSETI is Breakthrough Listen's own search program (Enriquez and others 2017), and the published searches of these
 recordings used it. It judges a line against the spread of one whole receiver channel, so it is given whole ones: the
 recordings hold 308, of 1,033,216 fine channels each, and a slice of ours is no such channel. Both programs are given
-the same bytes. This is the rule, written down before either program was run on them.
+the same bytes. This is the rule, written down before either program was run on them; "Added after" was not part of it.
 
 The channels. 12 + 25k for k from 0 to 11, spread evenly over the band, whatever they hold.
 The lines. In each, thirty: every pair of STRENGTHS and DRIFTS_HZ_S, dealt to thirty equal parts of the channel by
@@ -34,6 +36,13 @@ turboSETI has successors, and none of them was run. Both programs were tried on 
 reads the files it is given and names a strong line's place as `by_line` does, and on none of these channels. In that
 one channel of noise ours found 16 of the 30 and theirs 12 at 10; at 5 theirs found none, as its hits on noise in the
 scans off the target set every line aside. Nothing was changed for it.
+
+Added after. The first count gave turboSETI 35 of 360 lines and ours 196, and a gap so wide asked for its cause. Its
+noise figure is the spread of a whole channel's sums, and a receiver channel's response falls to half at both edges,
+so the figure takes in that slope: about four times the noise beside a line in these channels. Breakthrough Listen's
+own papers say so (Choza and others 2024, arXiv 2312.03943). So a third run asks what is left of the gap without it:
+`flatten` divides each scan by its own response, the median over time and then over each FLAT channels, joined by
+straight lines, and turboSETI is run on that at 10. Its response is taken from the scan with nothing planted.
 """
 import contextlib
 import glob
@@ -52,6 +61,7 @@ STRENGTHS = (10.0, 14.0, 20.0, 40.0, 80.0, 160.0)
 DRIFTS_HZ_S = (0.1, 0.4, 1.0, 2.0, 3.5)
 NEAR = 50.0  # hertz
 MAX_DRIFT = 4.0  # Hz/s, turboSETI's
+FLAT = 1024  # fine channels in a step of the response
 
 
 def kept(folder, channel, planted, scan):
@@ -147,6 +157,28 @@ def plant(folder):
         print(json.dumps({"channel": c, "samples": samples}), flush=True)
 
 
+def flatten(folder):
+    import shutil
+
+    import h5py
+
+    into = os.path.join(folder, "flat")
+    os.makedirs(into, exist_ok=True)
+    for one in laid(folder):
+        c = one["channel"]
+        shutil.copy(os.path.join(folder, f"lines-{c}.json"), into)
+        for i, head in enumerate(one["heads"]):
+            with h5py.File(kept(folder, c, False, i), "r") as f:
+                middle = np.median(f["data"][:, 0, :], axis=0)
+            steps = WIDTH // FLAT
+            level = np.median(middle[:steps * FLAT].reshape(steps, FLAT), axis=1)
+            at = np.arange(steps) * FLAT + (FLAT - 1) / 2
+            response = np.interp(np.arange(WIDTH), at, level).astype("f4")
+            for planted in (False, True):
+                with h5py.File(kept(folder, c, planted, i), "r") as f:
+                    write(kept(into, c, planted, i), f["data"][:, 0, :] / response, head)
+
+
 def laid(folder):
     return [json.load(open(os.path.join(folder, f"lines-{c}.json"))) for c in CHANNELS]
 
@@ -232,6 +264,8 @@ def count(folder):
     runs.update({f"theirs at {p}": f"theirs-{p}" for p in sorted({
         os.path.basename(g).split("-")[1] for g in glob.glob(os.path.join(folder, "theirs-*-plain-*.json"))},
         key=float, reverse=True)})
+    if glob.glob(os.path.join(folder, "flat", "theirs-10-plain-*.json")):
+        runs["theirs at 10, the response divided out first"] = os.path.join("flat", "theirs-10")
     out = {"what": "second-listen versus, the same planted lines given to turboSETI and to the reading",
            "cadence": CADENCE, "channels": CHANNELS, "near_hz": NEAR, "turbo_seti": "2.3.2", "runs": {}, "lines": []}
     every = laid(folder)
@@ -274,7 +308,7 @@ def count(folder):
 
 
 if __name__ == "__main__":
-    verbs = {"plant": plant, "ours": ours, "count": count}
+    verbs = {"plant": plant, "ours": ours, "flatten": flatten, "count": count}
     if len(sys.argv) == 3 and sys.argv[1] in verbs:
         verbs[sys.argv[1]](sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1] == "theirs":

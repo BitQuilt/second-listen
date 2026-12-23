@@ -184,18 +184,53 @@ Satellite navigation sends from 1164 to 1214 MHz (`look/bands.json`): eleven of 
 across its lower edge, and 257 just below it. These slices were chosen after the sample had shown the stretch, so they
 say where it runs and add nothing to the share of the band above. No event was found in them.
 
+## Beside Breakthrough Listen's own program
+
+turboSETI is the program Breakthrough Listen's published searches of these recordings used. On 22 December 2026 it and
+the new reading were given the same planted lines in the same bytes: thirty lines, six strengths by five drifts, in
+each of twelve whole receiver channels spread evenly over the band. The rule was pushed to the repository before either
+program was run on them (3c37faa). turboSETI 2.3.2 ran as released, with drifts to 4 Hz/s and a threshold of 10, the
+settings of Price and others 2020. `measure/versus.py` says the rest, and `measure/versus.json` has every line:
+
+| Of 360 lines | Found | Events with nothing planted |
+| --- | --- | --- |
+| The new reading | 196 | 0 |
+| turboSETI at 10, as published searches ran it | 35 | 0 |
+| turboSETI at 5 | 62 | 0 |
+| turboSETI at 10, the channel's response divided out first | 150 | 0 |
+
+The last row was added after the first count, to find the cause of so wide a gap. A receiver channel's response falls
+to half at both its edges, and turboSETI takes its noise from the spread of the whole channel, so that slope counts as
+noise: about four times what stands beside a line here. Breakthrough Listen's own papers describe this (Choza and others
+2024, arXiv 2312.03943). Divide the response out first and most of the gap goes. What is left, by drift, twelve lines
+to a cell, strengths 14, 20, 40, 80 and 160:
+
+| Drift | The new reading | turboSETI at 10, response divided out |
+| --- | --- | --- |
+| 0.1 Hz/s | 10, 10, 12, 11, 12 | 12, 10, 12, 11, 12 |
+| 0.4 Hz/s | 3, 10, 11, 12, 12 | 0, 3, 11, 11, 12 |
+| 1 Hz/s | 0, 1, 9, 11, 12 | 0, 0, 2, 11, 12 |
+| 2 Hz/s | 0, 0, 10, 12, 11 | 0, 0, 0, 9, 9 |
+| 3.5 Hz/s | 0, 0, 4, 11, 12 | 0, 0, 0, 0, 12 |
+
+At the slowest drift turboSETI is then as good or a little better: it found 7 lines the new reading did not, 4 of them
+there, and the only line of strength 10 that either found. The faster a line drifts, the more it is smeared across
+channels, and there the new reading keeps more: it found 53 that turboSETI did not. The new reading also gave two events
+that lie by no line: both belong to one planted line, half a kilohertz and a kilohertz and a half from where it began.
+
 ## What may be said
 
 In nine quiet real slices of 1400 to 1427 MHz the live step recovers 52 of 54 planted lines of strength 14 drifting up
 to 0.2 Hz/s (87 to 100% at 95%), 9 of 54 of strength 10, and none of strength 8; at 0.45 Hz/s it needs strength 20 (26
-of 27). Nothing drifting faster than about 0.58 Hz/s is searched by the live step. The new reading's fast search
-reaches about 4.6 Hz/s, but needs a strong line: at 1.5 Hz/s, in noise, half of such lines come back in one scan at
-strength 23.7, and the cadence test kept 30 of 30 at 35.5, 1.5 times that (`reduce/FAST-DESIGN.md`,
+of 27). Nothing drifting faster than about 0.58 Hz/s is searched by the live step. The new reading's fast search reaches
+about 4.6 Hz/s, but needs a strong line: at 1.5 Hz/s, in noise, half of such lines come back in one scan at strength
+23.7, and the cadence test kept 30 of 30 at 35.5, 1.5 times that (`reduce/FAST-DESIGN.md`,
 `harness/fast-prototype/cadence-1.5.json`). In forty-eight slices spread evenly over the band, 80 of 96 lines of
 strength 14 up to 0.2 Hz/s come back (74 to 90%), and 40 of 48 of strength 40 at 1.5 Hz/s from the fast search. Four of
-the forty-eight were deaf. In the windows where interference is thickest the live step recovers almost nothing, and a
-reading there is no limit. For HIP 17147, strength 14 stands for about 8e11 W under a nominal 10 Jy, as a floor for an
-ideal line.
+the forty-eight were deaf. Of 360 lines planted across the band, the new reading found 196 and turboSETI, as the
+published searches ran it, 35, or 150 once the channel's response is divided out first. In the windows where
+interference is thickest the live step recovers almost nothing, and a reading there is no limit. For HIP 17147, strength
+14 stands for about 8e11 W under a nominal 10 Jy, as a floor for an ideal line.
 
 ## What must not be said
 
@@ -203,6 +238,9 @@ ideal line.
 - That a transmitter of a given power at HIP 17147 would have been found: the watts are a floor for an ideal, steady,
   on-axis line under an uncalibrated sensitivity, in one slice.
 - That the search covers the drift rates the published searches cover.
+- That it finds five times what Breakthrough Listen's program does, without saying that one step before that program
+  closes most of the gap, and that at slow drifts it is then as good or better. Nor that the published searches missed
+  anything: the lines were planted by us, in one evening's recording, and turboSETI's successors were not run.
 - That the fast search finds lines as faint as the steady search does, or that it sets a limit in real data: at
   1.5 Hz/s half of such lines come back in noise at strength 23.7, the cadence test was run only at 35.5, 1.5 times
   that, and across the real band only strengths 20 and 40 bracket it: 1 of 48 and 40 of 48.
