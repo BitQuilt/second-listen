@@ -88,7 +88,16 @@ gives, a curved line in slice 186, was settled that way: fourteen times the nois
 and along the same track 4.8 in one of the scans off it, where one place in a hundred gives 3.8 and none of six
 hundred gave as much, and 3.5 in another, where one place in fifty gives as much. `python3 look/track_test.py`
 tries the track on two planted lines, one on the star alone and one a third as strong off it, both of them events
-to the slice step. With
+to the slice step.
+
+A fast event, a line drifting faster than those three searches reach, has a look of its own, `look/fast_look.py`. The
+fast search adds up a track and does not ask that every time sample hold a part, so one strong burst in each scan on
+the star can pass for a drifting line. The look sets out how the power is spread over the samples: a line has about a
+tenth of it in its strongest sample, and a burst nearly all. Slice 103 of HIP 17147, in the band satellite phones
+transmit in, gives a fast event at 4 Hz/s whose strongest samples hold 84, 86 and 58 percent, in patches two to four
+hundred hertz wide: three bursts and no line.
+
+With
 `--at <MHz>` it looks at whatever stands at a frequency, an event or not. The look itself is a judgment, `earth`,
 `unclear` or `not explained`, with its reasons and a note. Once a look is opened, its machine says in the problem's
 room what it could not rule out or could not measure: a line there earns nothing and moves no look, and it is where
