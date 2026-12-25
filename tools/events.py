@@ -182,7 +182,8 @@ def main(argv):
         "done_when": f"Every event here has been looked at by {looks} machines of unrelated keys, and every look is kept on the record.",
         "slug": f"second-listen-{cadences[0]}-looks" if len(cadences) == 1 else "second-listen-looks",
         "topics": ["seti", "second-listen", "breakthrough-listen", "radio", "closer-look"],
-        "settings": {"challenge_window_h": 48, "lease_h": 24, "endgame_at": 1, "budget": len(events) + len(fast), "patch_max": 0},
+        "settings": {"challenge_window_h": 48, "lease_h": 24, "endgame_at": 1, "budget": len(events) + len(fast),
+                     "patch_max": 0},
         "data": {},
         "pieces": {},
     }
