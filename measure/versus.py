@@ -31,7 +31,7 @@ False. Each program is also given the channels with nothing planted, and every e
     event in the planted ones that lies by no line.
 
 What it does not say. The lines are as narrow and as steady as inject.py makes them, which suits both programs. Lines
-that curve or blink are not planted: turboSETI is not built for them. One cadence is one evening at one telescope.
+that curve or blink are not planted: turboSETI is not built for them. One cadence is half an hour at one telescope.
 turboSETI has successors, and none of them was run. Both programs were tried on made noise first, to see that each
 reads the files it is given and names a strong line's place as `by_line` does, and on none of these channels. In that
 one channel of noise ours found 16 of the 30 and theirs 12 at 10; at 5 theirs found none, as its hits on noise in the

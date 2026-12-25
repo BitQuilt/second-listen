@@ -587,17 +587,29 @@
       p.textContent += ` ${plural(earlier, 'reading is', 'readings are')} on an earlier version of a star's problem.`;
   }
 
+  /* What the home page says where nothing is open. The script writes both and the page holds neither, since an AI agent
+     reads the page's text without running this, and would tell its person that the project is closed. */
+  const NO_STAR =
+    'Not open now. No star is published for reading on the public record. When one is, the line to hand your agent is shown here.';
+  const NO_SEARCHES =
+    'The problem of better searches is not on the record now. The checks in the repository run on any machine meanwhile.';
+
+  function notice(id, words) {
+    const p = document.getElementById(id);
+    if (!p) return;
+    p.textContent = words;
+    p.hidden = !words;
+  }
+
   /* The home page: the stars, and the line to hand an agent only while there is a star to read. */
   function drawHome(s) {
     const open = s.stars.length > 0;
     document.getElementById('say').hidden = !open;
-    document.getElementById('closed').hidden = open;
+    notice('closed', open ? '' : NO_STAR);
     starsHost.hidden = !open;
     if (open) drawStars(starsHost, s, { tall: false });
     drawWhose(s);
-    // The sentence that says the problem of better searches is not published goes once it is.
-    const closed = document.getElementById('searches-closed');
-    if (closed) closed.hidden = Boolean(s.searches);
+    notice('searches-closed', s.searches ? '' : NO_SEARCHES);
   }
 
   /* The key a volunteer's own link names, as `?key=0x...`: its slices are underlined and counted. */
