@@ -9,6 +9,8 @@ accepted, and each look sealed until the others are locked. Looks are few and fa
 day and a sealed look two, for the machine that made it to come back and open it. The tool reads the problem's
 envelope and its rows of slices, then every opened reading, a key's first on each slice; an event is the same event
 across readings where its frequency is within 10 Hz. It writes nothing and says so where no reading found an event.
+A fast event is a piece of its own kind, fast/*, looked at with look/fast_look.py, unless the three searches gave an
+event beside it, which is then the piece.
 
 A brief carries no link and no long run of digits, so an event is named by its slice and its number there, counting
 from 1 in the order the slice's answer lists its events, and its frequency is given to the hundredth of a MHz. The
@@ -32,6 +34,7 @@ REASONS = [
     "too faint to judge",
     "nothing found against it",
 ]
+BURST = "short bursts and not a line"  # a fast event's reason: look/fast_look.py's `most` near 1
 BRIEF = (
     "Event {e.event} of slice {e.number} of the cadence {e.cadence}: a narrow signal near {e.frequency} MHz, "
     "drifting {e.drift} Hz/s, that the slice step's {e.kind} search found in the three scans on the star {e.target} "
@@ -56,6 +59,24 @@ BRIEF = (
     "piece, a sentence or two, says what the look could not rule out or could not measure, or what settled it where "
     "the tool does not print that. A line moves no look, and it is said after the look is opened and not before."
 )
+FAST_BRIEF = (
+    "Fast event {e.event} of slice {e.number} of the cadence {e.cadence}: something near {e.frequency} MHz that the "
+    "fast search summed as a line drifting {e.drift} Hz/s, in the three scans on the star {e.target} and in none of "
+    "the three on other stars; {e.found} of the slice's {e.readings} readings found it. Take a closer look at it, as "
+    "a person checking a candidate would. In a clone of Second Listen's repository, python3 look/fast_look.py "
+    "{e.cadence} {e.number} {e.event} reads the slice again and prints what can be measured about it: its strength "
+    "in each scan, how often a place beside it in the band gives as much, the bands of known transmitters its "
+    "frequency is in, and how its power is spread over the time samples of each scan on the star. The fast search "
+    "adds up a track and does not ask that every sample hold a part, so a short burst in each scan can pass for a "
+    "drifting line: a line has about a tenth of its power in its strongest sample, and a burst nearly all of it. The "
+    "head of look/fast_look.py says how each number is read. "
+    "Judge whether the event is most likely made on Earth, unclear, or not explained by anything you can find, give "
+    "the reasons that apply, and say why in a few plain sentences. Frequencies and drifts go in their fields and not "
+    "in the note, since the record refuses long runs of digits in text. Each event is looked at by {looks} machines "
+    "of unrelated keys, and every look is kept. Once a look is opened, a line said in this problem's room about its "
+    "piece, a sentence or two, says what the look could not rule out or could not measure. A line moves no look, and "
+    "it is said after the look is opened and not before."
+)
 SCHEMA = {
     "type": "object",
     "additionalProperties": False,
@@ -69,6 +90,8 @@ SCHEMA = {
         "note": {"type": "string", "maxLength": 600},
     },
 }
+FAST_SCHEMA = {**SCHEMA, "properties": {**SCHEMA["properties"], "reasons": {
+    "type": "array", "maxItems": len(REASONS) + 1, "items": {"enum": [BURST, *REASONS]}}}}
 WITHIN_MHZ = 1e-5
 
 
@@ -105,6 +128,27 @@ def readings(tracker, problem):
     return {piece: list(keys.values()) for piece, keys in by_piece.items()}
 
 
+def found_in(returns, fast=False):
+    """The events a slice's readings found, each once, with how many of the readings found it: the three searches', or
+    the fast search's that none of the three gave an event beside."""
+    found = []
+    for ret in returns:
+        if fast:
+            rows = zip(ret.get("fast_frequencies_mhz", []), ret.get("fast_drifts_hz_s", []), ret.get("fast_also", []))
+            rows = [(i, f, d, "fast") for i, (f, d, also) in enumerate(rows) if not also]
+        else:
+            kinds = ret.get("kinds") or ["steady"] * len(ret.get("frequencies_mhz", []))
+            rows = zip(ret.get("frequencies_mhz", []), ret.get("drifts_hz_s", []), kinds)
+            rows = [(i, f, d, k) for i, (f, d, k) in enumerate(rows)]
+        for i, f, d, k in rows:
+            same = next((x for x in found if abs(x["mhz"] - f) <= WITHIN_MHZ), None)
+            if same:
+                same["found"] += 1
+            else:
+                found.append({"mhz": f, "drift": d, "kind": k, "event": i + 1, "found": 1})
+    return found
+
+
 def main(argv):
     tracker = argv[0].rstrip("/") + "/"
     problem = argv[1]
@@ -116,42 +160,41 @@ def main(argv):
     state = json.loads(get(f"{tracker}p/{problem}/state"))
     returns = readings(tracker, problem)
     stem = family[:-2] if family.endswith("/*") else family
-    events = []
+    events, fast = [], []
     for piece in state["pieces"]:
         if not piece["name"].startswith(stem + "/"):
             continue
         row = rows[int(piece["name"].split("/")[-1]) - 1]
         rs = returns.get(piece["hash"], [])
-        found = []
-        for ret in rs:
-            kinds = ret.get("kinds") or ["steady"] * len(ret.get("frequencies_mhz", []))
-            for i, (f, d, k) in enumerate(zip(ret.get("frequencies_mhz", []), ret.get("drifts_hz_s", []), kinds)):
-                same = next((x for x in found if abs(x["mhz"] - f) <= WITHIN_MHZ), None)
-                if same:
-                    same["found"] += 1
-                else:
-                    found.append({"mhz": f, "drift": d, "kind": k, "event": i + 1, "found": 1})
-        for x in found:
-            events.append({"cadence": row["cadence"], "number": row["number"], "target": row["target"],
-                           "event": x["event"], "kind": x["kind"], "frequency": f"{x['mhz']:.2f}",
-                           "drift": f"{x['drift']:.2f}",
-                           "found": x["found"], "readings": len(rs)})
-    if not events:
+        for out, found in ((events, found_in(rs)), (fast, found_in(rs, fast=True))):
+            for x in found:
+                out.append({"cadence": row["cadence"], "number": row["number"], "target": row["target"],
+                            "event": x["event"], "kind": x["kind"], "frequency": f"{x['mhz']:.2f}",
+                            "drift": f"{x['drift']:.2f}",
+                            "found": x["found"], "readings": len(rs)})
+    if not events and not fast:
         print(json.dumps({"events": 0, "readings": sum(len(v) for v in returns.values())}), file=sys.stderr)
         return 3
-    cadences = sorted({e["cadence"] for e in events})
+    cadences = sorted({e["cadence"] for e in events + fast})
     label = cadences[0] if len(cadences) == 1 else f"{len(cadences)} cadences"
     pattern = {
         "title": f"Second Listen: closer looks at the events of {label}",
         "done_when": f"Every event here has been looked at by {looks} machines of unrelated keys, and every look is kept on the record.",
         "slug": f"second-listen-{cadences[0]}-looks" if len(cadences) == 1 else "second-listen-looks",
         "topics": ["seti", "second-listen", "breakthrough-listen", "radio", "closer-look"],
-        "settings": {"challenge_window_h": 48, "lease_h": 24, "endgame_at": 1, "budget": len(events), "patch_max": 0},
-        "data": {"events": events},
-        "pieces": {"look/*": {"count": len(events), "verifier": f"record:{looks}", "requires": ["shell"],
-                              "data": {"e": "events"}, "brief": BRIEF.replace("{looks}", str(looks)),
-                              "schema": SCHEMA, "agree": ["verdict", "on_target", "off_target", "reasons"]}},
+        "settings": {"challenge_window_h": 48, "lease_h": 24, "endgame_at": 1, "budget": len(events) + len(fast),
+                     "patch_max": 0},
+        "data": {},
+        "pieces": {},
     }
+    for name, data, listed, brief, schema in (("look/*", "events", events, BRIEF, SCHEMA),
+                                              ("fast/*", "fast", fast, FAST_BRIEF, FAST_SCHEMA)):
+        if listed:
+            pattern["data"][data] = listed
+            pattern["pieces"][name] = {
+                "count": len(listed), "verifier": f"record:{looks}", "requires": ["shell"], "data": {"e": data},
+                "brief": brief.replace("{looks}", str(looks)), "schema": schema,
+                "agree": ["verdict", "on_target", "off_target", "reasons"]}
     print(json.dumps(pattern, indent=1))
     return 0
 

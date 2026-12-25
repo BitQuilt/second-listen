@@ -90,6 +90,12 @@ jobs:
       - name: The track of a closer look
         if: ${{ !cancelled() }}
         run: python look/track_test.py
+      - name: The closer look at a fast event, a line told from bursts
+        if: ${{ !cancelled() }}
+        run: python look/fast_look_test.py
+      - name: The closer looks asked for, fast events among them
+        if: ${{ !cancelled() }}
+        run: python tools/events_test.py
       - name: The new reading's self test, this machine's numbers against the known products
         if: ${{ !cancelled() }}
         run: python reading.py --selftest

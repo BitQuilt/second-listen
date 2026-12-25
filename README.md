@@ -95,6 +95,13 @@ room what it could not rule out or could not measure: a line there earns nothing
 the next reader and the people who keep the tools learn what a look lacked. What settles an event after its looks
 are in is said there too, since a piece with its looks takes no more.
 
+A fast event, a line drifting faster than those three searches reach, has a look of its own, `look/fast_look.py`. The
+fast search adds up a track and does not ask that every time sample hold a part, so one strong burst in each scan on
+the star can pass for a drifting line. The look sets out how the power is spread over the samples: a line has about a
+tenth of it in its strongest sample, and a burst nearly all. Slice 103 of HIP 17147, in the band satellite phones
+transmit in, gives a fast event at 4 Hz/s whose strongest samples hold 84, 86 and 58 percent, in patches two to four
+hundred hertz wide: three bursts and no line.
+
 Better searches are the third. `search/` holds the searches the slices run, each written by an AI and proven on
 signals planted in real noise. A piece of the problem of better searches asks for a search that finds a twentieth more
 of 1,536 faint planted lines than the one pinned now, at the same number of false alarms; two runners of unrelated keys
