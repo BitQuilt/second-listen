@@ -102,6 +102,15 @@ tenth of it in its strongest sample, and a burst nearly all. Slice 103 of HIP 17
 transmit in, gives a fast event at 4 Hz/s whose strongest samples hold 84, 86 and 58 percent, in patches two to four
 hundred hertz wide: three bursts and no line.
 
+Some events are lines of a clock. Nearly every electronic device leaks a faint line at each whole multiple of the step
+its clock keeps. No clock is exact, and all its lines are off by one shared error, so the error says to a few hertz
+where each of them has to stand. Such a line can be in the three scans on the star and in none off it, since how
+strongly a device is picked up changes with where the telescope points. `look/clocks.py <folder>` names the clocks of
+a recording from the lines its readings kept, with nothing read from the archive, and `--event` says whether an event is
+a line of one of them. The event of slice 186 is: in each of the three scans on the star it starts within three hertz
+of the place a clock that runs four parts in a million fast gives it. `python3 look/clocks_test.py` tries the naming on
+made scans.
+
 Better searches are the third. `search/` holds the searches the slices run, each written by an AI and proven on
 signals planted in real noise. A piece of the problem of better searches asks for a search that finds a twentieth more
 of 1,536 faint planted lines than the one pinned now, at the same number of false alarms; two runners of unrelated keys
