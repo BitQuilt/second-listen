@@ -1,0 +1,6001 @@
+{
+ "what": "second-listen versus, the same planted lines given to turboSETI and to the reading",
+ "cadence": "hip17147-a",
+ "channels": [
+  12,
+  37,
+  62,
+  87,
+  112,
+  137,
+  162,
+  187,
+  212,
+  237,
+  262,
+  287
+ ],
+ "near_hz": 50.0,
+ "turbo_seti": "2.3.2",
+ "runs": {
+  "ours": {
+   "found": 196,
+   "of": 360,
+   "events_with_nothing_planted": 0,
+   "events_by_no_line": 2,
+   "table": {
+    "0.1 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 10,
+      "of": 12,
+      "interval_95": [
+       0.5159,
+       0.9791
+      ]
+     },
+     "20": {
+      "found": 10,
+      "of": 12,
+      "interval_95": [
+       0.5159,
+       0.9791
+      ]
+     },
+     "40": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     },
+     "80": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     },
+     "160": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     }
+    },
+    "0.4 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 3,
+      "of": 12,
+      "interval_95": [
+       0.0549,
+       0.5719
+      ]
+     },
+     "20": {
+      "found": 10,
+      "of": 12,
+      "interval_95": [
+       0.5159,
+       0.9791
+      ]
+     },
+     "40": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     },
+     "80": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     },
+     "160": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     }
+    },
+    "1 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 1,
+      "of": 12,
+      "interval_95": [
+       0.0021,
+       0.3848
+      ]
+     },
+     "40": {
+      "found": 9,
+      "of": 12,
+      "interval_95": [
+       0.4281,
+       0.9451
+      ]
+     },
+     "80": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     },
+     "160": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     }
+    },
+    "2 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 10,
+      "of": 12,
+      "interval_95": [
+       0.5159,
+       0.9791
+      ]
+     },
+     "80": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     },
+     "160": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     }
+    },
+    "3.5 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 4,
+      "of": 12,
+      "interval_95": [
+       0.0992,
+       0.6511
+      ]
+     },
+     "80": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     },
+     "160": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     }
+    }
+   },
+   "per_channel": {
+    "12": {
+     "found": 16,
+     "plain": [],
+     "by_no_line": []
+    },
+    "37": {
+     "found": 18,
+     "plain": [],
+     "by_no_line": []
+    },
+    "62": {
+     "found": 17,
+     "plain": [],
+     "by_no_line": []
+    },
+    "87": {
+     "found": 17,
+     "plain": [],
+     "by_no_line": []
+    },
+    "112": {
+     "found": 13,
+     "plain": [],
+     "by_no_line": []
+    },
+    "137": {
+     "found": 17,
+     "plain": [],
+     "by_no_line": []
+    },
+    "162": {
+     "found": 17,
+     "plain": [],
+     "by_no_line": []
+    },
+    "187": {
+     "found": 15,
+     "plain": [],
+     "by_no_line": [
+      {
+       "frequency_mhz": 1378.356478,
+       "drift_hz_s": -0.05,
+       "by": "curved"
+      },
+      {
+       "frequency_mhz": 1378.357476,
+       "drift_hz_s": -0.02,
+       "by": "curved"
+      }
+     ]
+    },
+    "212": {
+     "found": 13,
+     "plain": [],
+     "by_no_line": []
+    },
+    "237": {
+     "found": 18,
+     "plain": [],
+     "by_no_line": []
+    },
+    "262": {
+     "found": 18,
+     "plain": [],
+     "by_no_line": []
+    },
+    "287": {
+     "found": 17,
+     "plain": [],
+     "by_no_line": []
+    }
+   }
+  },
+  "theirs at 10": {
+   "found": 35,
+   "of": 360,
+   "events_with_nothing_planted": 0,
+   "events_by_no_line": 0,
+   "table": {
+    "0.1 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 1,
+      "of": 12,
+      "interval_95": [
+       0.0021,
+       0.3848
+      ]
+     },
+     "80": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     },
+     "160": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     }
+    },
+    "0.4 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "80": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "160": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     }
+    },
+    "1 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "80": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "160": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     }
+    },
+    "2 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "80": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "160": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     }
+    },
+    "3.5 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "80": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "160": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     }
+    }
+   },
+   "per_channel": {
+    "12": {
+     "found": 2,
+     "plain": [],
+     "by_no_line": []
+    },
+    "37": {
+     "found": 3,
+     "plain": [],
+     "by_no_line": []
+    },
+    "62": {
+     "found": 3,
+     "plain": [],
+     "by_no_line": []
+    },
+    "87": {
+     "found": 3,
+     "plain": [],
+     "by_no_line": []
+    },
+    "112": {
+     "found": 3,
+     "plain": [],
+     "by_no_line": []
+    },
+    "137": {
+     "found": 2,
+     "plain": [],
+     "by_no_line": []
+    },
+    "162": {
+     "found": 3,
+     "plain": [],
+     "by_no_line": []
+    },
+    "187": {
+     "found": 3,
+     "plain": [],
+     "by_no_line": []
+    },
+    "212": {
+     "found": 3,
+     "plain": [],
+     "by_no_line": []
+    },
+    "237": {
+     "found": 3,
+     "plain": [],
+     "by_no_line": []
+    },
+    "262": {
+     "found": 3,
+     "plain": [],
+     "by_no_line": []
+    },
+    "287": {
+     "found": 4,
+     "plain": [],
+     "by_no_line": []
+    }
+   }
+  },
+  "theirs at 5": {
+   "found": 62,
+   "of": 360,
+   "events_with_nothing_planted": 0,
+   "events_by_no_line": 0,
+   "table": {
+    "0.1 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 10,
+      "of": 12,
+      "interval_95": [
+       0.5159,
+       0.9791
+      ]
+     },
+     "80": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     },
+     "160": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     }
+    },
+    "0.4 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "80": {
+      "found": 9,
+      "of": 12,
+      "interval_95": [
+       0.4281,
+       0.9451
+      ]
+     },
+     "160": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     }
+    },
+    "1 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "80": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "160": {
+      "found": 8,
+      "of": 12,
+      "interval_95": [
+       0.3489,
+       0.9008
+      ]
+     }
+    },
+    "2 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "80": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "160": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     }
+    },
+    "3.5 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "80": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "160": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     }
+    }
+   },
+   "per_channel": {
+    "12": {
+     "found": 6,
+     "plain": [],
+     "by_no_line": []
+    },
+    "37": {
+     "found": 4,
+     "plain": [],
+     "by_no_line": []
+    },
+    "62": {
+     "found": 6,
+     "plain": [],
+     "by_no_line": []
+    },
+    "87": {
+     "found": 5,
+     "plain": [],
+     "by_no_line": []
+    },
+    "112": {
+     "found": 6,
+     "plain": [],
+     "by_no_line": []
+    },
+    "137": {
+     "found": 6,
+     "plain": [],
+     "by_no_line": []
+    },
+    "162": {
+     "found": 5,
+     "plain": [],
+     "by_no_line": []
+    },
+    "187": {
+     "found": 5,
+     "plain": [],
+     "by_no_line": []
+    },
+    "212": {
+     "found": 3,
+     "plain": [],
+     "by_no_line": []
+    },
+    "237": {
+     "found": 5,
+     "plain": [],
+     "by_no_line": []
+    },
+    "262": {
+     "found": 6,
+     "plain": [],
+     "by_no_line": []
+    },
+    "287": {
+     "found": 5,
+     "plain": [],
+     "by_no_line": []
+    }
+   }
+  },
+  "theirs at 10, the response divided out first": {
+   "found": 150,
+   "of": 360,
+   "events_with_nothing_planted": 0,
+   "events_by_no_line": 0,
+   "table": {
+    "0.1 Hz/s": {
+     "10": {
+      "found": 1,
+      "of": 12,
+      "interval_95": [
+       0.0021,
+       0.3848
+      ]
+     },
+     "14": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     },
+     "20": {
+      "found": 10,
+      "of": 12,
+      "interval_95": [
+       0.5159,
+       0.9791
+      ]
+     },
+     "40": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     },
+     "80": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     },
+     "160": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     }
+    },
+    "0.4 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 3,
+      "of": 12,
+      "interval_95": [
+       0.0549,
+       0.5719
+      ]
+     },
+     "40": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     },
+     "80": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     },
+     "160": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     }
+    },
+    "1 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 2,
+      "of": 12,
+      "interval_95": [
+       0.0209,
+       0.4841
+      ]
+     },
+     "80": {
+      "found": 11,
+      "of": 12,
+      "interval_95": [
+       0.6152,
+       0.9979
+      ]
+     },
+     "160": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     }
+    },
+    "2 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "80": {
+      "found": 9,
+      "of": 12,
+      "interval_95": [
+       0.4281,
+       0.9451
+      ]
+     },
+     "160": {
+      "found": 9,
+      "of": 12,
+      "interval_95": [
+       0.4281,
+       0.9451
+      ]
+     }
+    },
+    "3.5 Hz/s": {
+     "10": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "14": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "20": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "40": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "80": {
+      "found": 0,
+      "of": 12,
+      "interval_95": [
+       0.0,
+       0.2646
+      ]
+     },
+     "160": {
+      "found": 12,
+      "of": 12,
+      "interval_95": [
+       0.7354,
+       1.0
+      ]
+     }
+    }
+   },
+   "per_channel": {
+    "12": {
+     "found": 14,
+     "plain": [],
+     "by_no_line": []
+    },
+    "37": {
+     "found": 14,
+     "plain": [],
+     "by_no_line": []
+    },
+    "62": {
+     "found": 13,
+     "plain": [],
+     "by_no_line": []
+    },
+    "87": {
+     "found": 14,
+     "plain": [],
+     "by_no_line": []
+    },
+    "112": {
+     "found": 13,
+     "plain": [],
+     "by_no_line": []
+    },
+    "137": {
+     "found": 12,
+     "plain": [],
+     "by_no_line": []
+    },
+    "162": {
+     "found": 14,
+     "plain": [],
+     "by_no_line": []
+    },
+    "187": {
+     "found": 11,
+     "plain": [],
+     "by_no_line": []
+    },
+    "212": {
+     "found": 8,
+     "plain": [],
+     "by_no_line": []
+    },
+    "237": {
+     "found": 10,
+     "plain": [],
+     "by_no_line": []
+    },
+    "262": {
+     "found": 14,
+     "plain": [],
+     "by_no_line": []
+    },
+    "287": {
+     "found": 13,
+     "plain": [],
+     "by_no_line": []
+    }
+   }
+  }
+ },
+ "lines": [
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 13832.677269887981,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 39501.30357120681,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 80863.3311098306,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 126880.57905178392,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 149962.53712630444,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 177097.0055904496,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 219883.75366699655,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 251112.31976306692,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 295149.45216296404,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 321543.7373769307,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 368661.9632457185,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 393086.83436766843,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 421034.1318312675,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 466705.15568568266,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 508394.94860664866,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 530738.4173172214,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 557027.0673876404,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 606410.4598490758,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 635460.9060452911,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 672455.2084116212,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 702387.4399640008,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 752046.6981681606,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 787590.7569466862,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 815332.7438287195,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 846675.6852208826,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 868648.1214575826,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 901014.3116489506,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 958176.7989802631,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 994753.0005591416,
+   "receiver_channel": 12,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 1026653.4279236745,
+   "receiver_channel": 12,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 22061.645934342567,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 43828.460764905976,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 95047.41249962678,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 116021.27822060786,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 167567.6291968789,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 202987.26738730347,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 210207.00993043173,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 266517.14350442553,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 300350.63416001014,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 333644.06201879575,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 356931.96073732217,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 408521.0060357508,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 424784.4171289835,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 462496.3185071483,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 503205.6490326653,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 528175.8123873941,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 559740.5451905716,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 607718.2681205389,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 628358.7238174527,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 681666.1649971213,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 693059.9285276755,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 744182.7991637281,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 771544.118787954,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 803397.1800023677,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 835058.4105186465,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 890761.2580000863,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 918920.531522717,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 934355.8325250768,
+   "receiver_channel": 37,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 982607.4450348564,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 1014605.5729673959,
+   "receiver_channel": 37,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 15604.238205651556,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 42270.99813443738,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 87424.11241174513,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 126390.3248548127,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 144688.45842172203,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 187957.3010297162,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 227234.39830052113,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 255163.10616989396,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 291405.9713676972,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 338728.1956651324,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 349952.7287196321,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 404672.7628308179,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 437790.5511230758,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 454896.8834337765,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 499858.74001834716,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 534668.9259252223,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 568847.8420370226,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 590079.2810543592,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 630251.6932242868,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 674366.7562335986,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 718738.0935227841,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 735443.0424623062,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 783307.279685115,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 821959.7383424953,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 832404.3240748823,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 880870.4087024325,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 915545.7127389406,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 948536.1390014034,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 970158.2897917479,
+   "receiver_channel": 62,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 1003506.965935958,
+   "receiver_channel": 62,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 26343.44425089701,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 59454.35529430319,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 74342.20696410467,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 133728.69691042003,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 161351.53707489782,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 178304.79152426732,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 226949.5957685452,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 263527.23975560046,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 296855.6782757664,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 334099.64957123215,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 372695.3507685826,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 387203.6037744369,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 426195.5853796569,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 465080.4408587089,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 497922.6433427662,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 531677.1616601989,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 557792.1627766918,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 594292.5309354828,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 631683.4822629112,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 677656.8735541024,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 703740.194164678,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 740325.7128496206,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 774457.054769949,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 796459.1956015048,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 846228.3494064395,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 881599.6645609026,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 918306.2205158693,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 949999.9851857965,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 984593.8976813544,
+   "receiver_channel": 87,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 1011720.5327128784,
+   "receiver_channel": 87,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 7774.137147697402,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 65234.146324755355,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 92312.14765800902,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 108863.35938440122,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 159904.68626101615,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 181164.9480837895,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 231537.73536995344,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 271399.8840148918,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 296527.5800550788,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 337947.33202337817,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 353943.959018707,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 406274.9998053823,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 418207.83076597383,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 461954.51303993346,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 510640.2514047296,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 526790.8235585934,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 579722.4298098554,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 591514.870684049,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 650441.1831126191,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 658173.1599945728,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 705530.952651714,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 736480.0926531397,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 776634.7828214734,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 815675.7456354152,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 830804.930351414,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 887883.1414996907,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 906826.1472249076,
+   "receiver_channel": 112,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 956126.7261541177,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 974300.7197550959,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 1023930.8572284874,
+   "receiver_channel": 112,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 22830.936776946008,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 40728.568433612636,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 90449.7818071069,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 122486.71505738924,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 162270.59467012197,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 202529.7971369667,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 221761.5438945347,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 268029.3768149262,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 295657.7736041971,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 338079.0201528556,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 348708.568909048,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 386987.9687926438,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 418643.93933318777,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 468811.98810721084,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 490024.1111579495,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 530773.7022602925,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 565850.6825822835,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 594385.5379947856,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 631642.1919460874,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 660997.3370241002,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 715554.5662354366,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 730359.0065405283,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 767988.0486694626,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 814110.9994428998,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 834567.4559719345,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 864948.1573393564,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 900119.3575564058,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 944152.0162425331,
+   "receiver_channel": 137,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 982999.6197019516,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 1009040.0923480642,
+   "receiver_channel": 137,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 24880.783880434476,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 62961.67038075569,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 77373.23353274241,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 132353.83226857812,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 154361.48135037572,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 194658.57970575982,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 228539.47878910255,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 268383.90591874125,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 281726.87245573715,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 326315.30914030905,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 363925.71124596475,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 396956.4281170519,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 417556.82104384893,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 471571.07548142615,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 493481.869967623,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 523372.7429639026,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 567024.1895213337,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 604030.7306468468,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 638712.3092484728,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 673218.5950877198,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 693616.1548428799,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 731959.6063829662,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 762529.8667150155,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 821615.2874520663,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 856995.3174977646,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 890966.9101118792,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 920899.9445876665,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 957092.0624451531,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 979130.051354952,
+   "receiver_channel": 162,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 1010497.7423528667,
+   "receiver_channel": 162,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 21879.379906998136,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 38730.40601216891,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 79069.65773243297,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 112447.37394355866,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 145457.14005958303,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 197038.27251961583,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 216763.57279281094,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 263622.593530592,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 294723.58958580345,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 325962.59701058746,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 375128.27630075713,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 385425.0476468053,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 432229.81425299397,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 477438.14533043635,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 503925.31052982574,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 522447.19695647847,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 581116.974371767,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 614843.3266188335,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 633119.0888721932,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 671095.5938488224,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 710003.1469688527,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 741167.9522773087,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 786959.4320529039,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 795918.5596080297,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 847231.1982775766,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 866878.9733355574,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 903514.3513083461,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 950252.079047521,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 971416.5121569737,
+   "receiver_channel": 187,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 1008416.0208496987,
+   "receiver_channel": 187,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 13919.620926809996,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 59923.81624803092,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 75184.7291067847,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 114475.20385760406,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 157372.65844654926,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 201564.01472071072,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 218826.24982005084,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 253946.00117145077,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 301093.00354620034,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 326728.41792803863,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 362299.86614685867,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 405481.20711165434,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 441466.7205639166,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 462534.2729252387,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 488052.74028920784,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 533838.2603449873,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 561622.7883515499,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 616287.9546520284,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 648492.5288924419,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 680720.2818124268,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 710103.3055268824,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 745623.1381729905,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": true,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 761432.0688185925,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 804241.888358892,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 851402.8961977694,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 885777.6022535787,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 916018.811445667,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 941529.860872723,
+   "receiver_channel": 212,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 967842.2677547582,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 1019813.6646991267,
+   "receiver_channel": 212,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 16803.22994100089,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 47049.50815701148,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 81096.8699959443,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 119900.10545814475,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 168254.2080397019,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 189194.79795888622,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 229126.38091251993,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 254907.16133667892,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 295785.01519091084,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 331627.15192829847,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 369666.59119448386,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 407317.98044359824,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 433880.17865681427,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 463022.7080625683,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 501239.48332971724,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 528298.0237522628,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 572574.0303081904,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 604862.349449933,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 645028.30991128,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 674464.5823612603,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 710725.6870211137,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 748611.6159012594,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 785979.0484799631,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 821001.3767677663,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 833400.4317556719,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 869345.7176828147,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 918169.8872601271,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 960293.0105612632,
+   "receiver_channel": 237,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 972069.7169310942,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 1016378.496267283,
+   "receiver_channel": 237,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 22471.804749024046,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 41986.9513040479,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 90942.76747168854,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 108267.91245642392,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 168447.60335717537,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 198873.73549564905,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 216719.91239864737,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 267655.75482757547,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 295234.83104618854,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 339742.7169110951,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 364458.4684537131,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 385902.802509764,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 417457.1350305579,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 458627.5167248928,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 497620.272947077,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 527996.8250708972,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 570410.5790656871,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 605804.5300802415,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 650260.1400433015,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 677319.4527566914,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 715767.4709230454,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 740416.0464246486,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 771473.5893526268,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 820824.25982768,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 834572.9532839598,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 866146.2255973396,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 924726.4256140367,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 947582.2570378277,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 984793.6466090145,
+   "receiver_channel": 262,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 1013891.2653023052,
+   "receiver_channel": 262,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 19689.799315381024,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 56282.197728212486,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 92363.70373754064,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 108094.41028201846,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 157214.67934072862,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 194200.13292733798,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 231303.9657892683,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 260949.7533084633,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 281200.7449065244,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 331417.94157656154,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 362525.2441575904,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 3.5,
+   "sign": -1.0,
+   "channel": 402987.5217751047,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 437940.44343724544,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 465032.23158231657,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 1.0,
+   "sign": 1.0,
+   "channel": 498941.5963822603,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 534973.606665469,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 560560.8548512267,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 614466.5586336463,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 625280.6592788075,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 0.1,
+   "sign": -1.0,
+   "channel": 676529.0838881597,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": true,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 0.1,
+   "sign": 1.0,
+   "channel": 717472.7535594119,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 20.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 751745.182469667,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 784459.8910976987,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 3.5,
+   "sign": 1.0,
+   "channel": 819055.7369189718,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 2.0,
+   "sign": -1.0,
+   "channel": 832105.159233508,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 160.0,
+   "drift_hz_s": 1.0,
+   "sign": -1.0,
+   "channel": 867952.9212908511,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": true,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 40.0,
+   "drift_hz_s": 0.4,
+   "sign": 1.0,
+   "channel": 906825.2612440437,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 14.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 940578.9673252671,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  },
+  {
+   "strength": 80.0,
+   "drift_hz_s": 0.4,
+   "sign": -1.0,
+   "channel": 968272.3820994039,
+   "receiver_channel": 287,
+   "found": {
+    "ours": true,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": true
+   }
+  },
+  {
+   "strength": 10.0,
+   "drift_hz_s": 2.0,
+   "sign": 1.0,
+   "channel": 1026851.5844560445,
+   "receiver_channel": 287,
+   "found": {
+    "ours": false,
+    "theirs at 10": false,
+    "theirs at 5": false,
+    "theirs at 10, the response divided out first": false
+   }
+  }
+ ],
+ "names": {
+  "reduce": "sha256:3fd9e0123f1e22bc429892e4d110236a58cd0b30608da58986723407788a2dfa",
+  "judge": "sha256:65e864e6eaf7ca95e97730e89393017b76efb5f343a7ed3ebfe641e10c2fff54",
+  "fast_reduce": "sha256:5b703c6b1b2cd323b7a78a28ab777ca6fb1b8c0c653100b2adc3482bcf0b405c",
+  "fast_judge": "sha256:8decc5d9d0b004b55b2f5f337c205dc6318a8f72eecad5bd22a424c985a7842c"
+ }
+}
