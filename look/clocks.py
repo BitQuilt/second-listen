@@ -1,4 +1,4 @@
-"""The clocks of an evening, named from what its readings kept, and whether an event is a line of one of them.
+"""The clocks of a recording, named from what its readings kept, and whether an event is a line of one of them.
 
     python3 look/clocks.py <folder>                        the clocks of the cadence whose products the folder holds
     python3 look/clocks.py <folder> --event <MHz>,<MHz>,<MHz>
@@ -14,7 +14,7 @@ to a few hertz where each of its lines has to stand.
 A slice's event is a line in the three scans on the target and in none off it. A clock's line can pass for one, since
 how strongly a device is picked up changes with where the telescope points. The event of slice 186 of HIP 17147 is one:
 in each scan on the star it starts within three hertz of the place a clock of 62.5 MHz steps gives it, a clock whose
-error the readings of the rest of that evening's band give.
+error the readings of the rest of that recording's band give.
 
 What is read is the `peaks` tables of the products (reduce/reduce.py): every separate steady line of every scan, on the
 target and off it. Nothing is read from the archive. The folder holds product-<n>.bin, or the .product files that
@@ -53,7 +53,7 @@ MADE_UP = 24
 SKIRT, UNDER = 96, 3.0  # a peak within this many channels of one this many times higher is the other's skirt
 APART = 8  # channels: how far apart reduce/reduce.py keeps two peaks
 TOGETHER = 12.0  # hertz: how near one frequency an event's places come to, each divided by the clock's error there
-WANDERS = 0.05  # parts per million over the evening: a clock that moves less than this holds still
+WANDERS = 0.05  # parts per million over the recording: a clock that moves less than this holds still
 HERTZ = 1e-6  # in MHz
 
 
@@ -216,7 +216,7 @@ def beside(clock, found, least=3):
 
 def named(places, scans, found):
     """Which of the clocks a line is one of, by where it starts in each scan on the target. `places` is a frequency in
-    MHz for each scan, None where it was not measured; `found` is what `evening` gives. For the nearest clock: how far
+    MHz for each scan, None where it was not measured; `found` is what `session` gives. For the nearest clock: how far
     the line is from the clock's place in each scan, and the highest line within TOGETHER of its place in the others."""
     best = None
     for clock in found:
@@ -236,7 +236,7 @@ def named(places, scans, found):
     return best
 
 
-def evening(scans):
+def session(scans):
     """The clocks of the scans, each with the lines it has beside its multiples where it wanders enough to show them."""
     out = []
     for clock in clocks(scans):
@@ -258,7 +258,7 @@ def main(argv):
     scans = lines(held)
     heads = held[0][0]["heads"]
     got = {"what": "second-listen clocks 1", "slices": len(held), "scans": [{"on": h["on"], "tstart": h["tstart"]}
-                                                                           for h in heads], "clocks": evening(scans)}
+                                                                           for h in heads], "clocks": session(scans)}
     if event:
         on = [i for i, h in enumerate(heads) if h["on"]]
         if len(event) != len(on):

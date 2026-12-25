@@ -93,7 +93,7 @@ jobs:
       - name: The closer look at a fast event, a line told from bursts
         if: ${{ !cancelled() }}
         run: python look/fast_look_test.py
-      - name: The clocks of an evening
+      - name: The clocks of a recording
         if: ${{ !cancelled() }}
         run: python look/clocks_test.py
       - name: The closer looks asked for, fast events among them

@@ -240,7 +240,7 @@ interference is thickest the live step recovers almost nothing, and a reading th
 - That the search covers the drift rates the published searches cover.
 - That it finds five times what Breakthrough Listen's program does, without saying that one step before that program
   closes most of the gap, and that at slow drifts it is then as good or better. Nor that the published searches missed
-  anything: the lines were planted by us, in one evening's recording, and turboSETI's successors were not run.
+  anything: the lines were planted by us, in one half hour's recording, and turboSETI's successors were not run.
 - That the fast search finds lines as faint as the steady search does, or that it sets a limit in real data: at
   1.5 Hz/s half of such lines come back in noise at strength 23.7, the cadence test was run only at 35.5, 1.5 times
   that, and across the real band only strengths 20 and 40 bracket it: 1 of 48 and 40 of 48.

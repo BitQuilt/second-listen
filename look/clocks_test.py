@@ -1,4 +1,4 @@
-"""Tries the naming of an evening's clocks on six made scans, where what is there is known.
+"""Tries the naming of a recording's clocks on six made scans, where what is there is known.
 
     python3 look/clocks_test.py
 
@@ -71,7 +71,7 @@ def made(dice, with_clocks=True):
 def main():
     dice = np.random.default_rng(20261225)
     scans = clocks.lines(made(dice))
-    found = clocks.evening(scans)
+    found = clocks.session(scans)
     said = {"found": [[c["step_mhz"], c["ppm"][0], c["multiples"][0], c["beside_mhz"]] for c in found]}
     right = []
     for made_as in CLOCKS.values():
@@ -90,7 +90,7 @@ def main():
     stays = [None if f is None else on[0] for f in on]
     said["one_beside_is_not"] = clocks.named(aside, scans, found) is None
     said["one_that_stays_is_not"] = clocks.named(stays, scans, found) is None
-    said["none_in_lines_at_random"] = clocks.evening(clocks.lines(made(dice, with_clocks=False))) == []
+    said["none_in_lines_at_random"] = clocks.session(clocks.lines(made(dice, with_clocks=False))) == []
     said["passed"] = all(v for k, v in said.items() if k not in ("found", "event"))
     print(json.dumps(said))
     return 0 if said["passed"] else 1

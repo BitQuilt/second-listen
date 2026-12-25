@@ -106,7 +106,7 @@ Some events are lines of a clock. Nearly every electronic device leaks a faint l
 its clock keeps. No clock is exact, and all its lines are off by one shared error, so the error says to a few hertz
 where each of them has to stand. Such a line can be in the three scans on the star and in none off it, since how
 strongly a device is picked up changes with where the telescope points. `look/clocks.py <folder>` names the clocks of
-an evening from the lines its readings kept, with nothing read from the archive, and `--event` says whether an event is
+a recording from the lines its readings kept, with nothing read from the archive, and `--event` says whether an event is
 a line of one of them. The event of slice 186 is: in each of the three scans on the star it starts within three hertz
 of the place a clock that runs four parts in a million fast gives it. `python3 look/clocks_test.py` tries the naming on
 made scans.
