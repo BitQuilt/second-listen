@@ -1,6 +1,6 @@
-/* What this search can hear: the lines planted in every slice of a recording, from data/heard.json, which tools/site.py
-   writes from measure/whole.json. A slice's row holds, for each drift, the place in `strengths` of the faintest line that
-   came back with every stronger one, or -1 where not even the strongest did. */
+/* What this search can hear: the lines planted in every slice of a recording, from data/heard.json, which
+   tools/site.py writes from measure/whole.json. A slice's row holds, for each drift, the place in `strengths` of the
+   faintest line that came back with every stronger one, or -1 where not even the strongest did. */
 (function () {
   'use strict';
   const SVG = 'http://www.w3.org/2000/svg';
@@ -42,7 +42,8 @@
     });
     root.setAttribute(
       'aria-label',
-      `${n} slices of the band by ${drifts} drifts. Arrow keys move along the slices. The table below gives the counts.`,
+      `${n} slices of the band by ${drifts} drifts. Arrow keys move along the slices. ` +
+        'The table below gives the counts.',
     );
     for (let r = 0; r < rows; r++) {
       const y0 = r * (rowH + 14);
@@ -101,7 +102,9 @@
       const said = d.slices[i][1].map(
         (s, k) => `${d.drifts_hz_s[k]} Hz/s: ${s < 0 ? 'nothing' : 'strength ' + d.strengths[s]}`,
       );
-      line.textContent = `Slice ${i}, ${(f + d.slice_mhz / 2).toFixed(1)} down to ${(f - d.slice_mhz / 2).toFixed(1)} MHz. Faintest found at ${said.join(', ')}.`;
+      line.textContent =
+        `Slice ${i}, ${(f + d.slice_mhz / 2).toFixed(1)} down to ${(f - d.slice_mhz / 2).toFixed(1)} MHz. ` +
+        `Faintest found at ${said.join(', ')}.`;
     };
     show(-1);
     const point = (ev) => {
@@ -140,7 +143,8 @@
 
     document.getElementById('deaf-words').textContent =
       `In ${d.deaf} of the ${d.slices.length} slices neither of the two strongest slow lines came back. ` +
-      'A signal of that strength could be there and this search would not know. Our own transmitters fill most of them.';
+      'A signal of that strength could be there and this search would not know. ' +
+      'Our own transmitters fill most of them.';
     const deaf = document.getElementById('deaf');
     for (const r of d.deaf_rows) {
       const tr = el('tr');
@@ -161,7 +165,9 @@
       document.getElementById('counts').append(tr);
     });
     document.getElementById('watts').textContent =
-      `At this star, ${d.distance_ly} light years away, a line of strength ${d.watts.strength} would take a transmitter radiating about ${d.watts.terawatts} terawatts if it sent the same in every direction, and far less if it were aimed at us.`;
+      `At this star, ${d.distance_ly} light years away, a line of strength ${d.watts.strength} would take a ` +
+      `transmitter radiating about ${d.watts.terawatts} terawatts if it sent the same in every direction, ` +
+      'and far less if it were aimed at us.';
   }
 
   fetch('/data/heard.json')

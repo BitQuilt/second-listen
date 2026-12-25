@@ -4,9 +4,10 @@
 
 The folder holds, for each of the 303 slices of hip17147-a, product-<n>.bin and fast-<n>.bin, the two products
 reading.py keeps (--keep), and nothing else is read: no archive and no network. Each product is judged as the
-live judges judge it. A slice's `lines` says what became of each of the 24 lines planted in it, in the order of reduce/inject.py's
-ladder, a letter each (FATES), and `fast` the same for its six lines at 1.5 Hz/s in the fast search. Every slice is
-here, so the counts are counts and have no interval: they are of this ladder, planted once, in this one recording.
+live judges judge it. A slice's `lines` says what became of each of the 24 lines planted in it, in the order of
+reduce/inject.py's ladder, a letter each (FATES), and `fast` the same for its six lines at 1.5 Hz/s in the fast
+search. Every slice is here, so the counts are counts and have no interval: they are of this ladder, planted once, in
+this one recording.
 
 `deaf` is measure/band.py's word: a slice where neither line of strength 40 drifting up to 0.2 Hz/s came back.
 """
