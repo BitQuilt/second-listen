@@ -383,7 +383,8 @@
             (f.events.length
               ? `${plural(f.events.length, 'fast event', 'fast events')}, ${at.join(', ')}${f.events.length > at.length ? ' and more' : ''}`
               : 'no fast event') +
-            `, and ${count(back)} of the ${count(of)} lines planted at 1.5 hertz a second came back.`,
+            `, and ${count(back)} of the ${count(of)} lines planted at 1.5 hertz a second came back. ` +
+            'The search adds up a track, so a short burst in each scan can pass for a line. A closer look tells the two apart.',
           'fine',
         ),
       );
