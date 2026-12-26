@@ -123,7 +123,9 @@ is the same and nothing else changes for the person. What a problem of that kind
   problem of this kind is read with the loop.
 - Each reading also says how many of 24 lines planted in the slice's own data it found. The lines are artificial,
   at six strengths, and the same on every machine. So a slice where nothing was found says how faint a line would
-  have been found there, and a slice so crowded that no planted line came back says that none would have been.
+  have been found there, and a slice so crowded that no planted line came back says that none would have been. In
+  a slice of some four hundred hits or more the number is too kind: each search follows only its 400 strongest hits
+  there, and a planted line is searched for in a piece of its own.
 - `python3 reading.py --name` prints the names of the code that makes such an answer, the reduction's and the
   judge's, which for the archive above are {REDUCE} and
   {JUDGE}, and the fast reduction's and the fast

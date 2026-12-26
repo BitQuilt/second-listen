@@ -61,7 +61,7 @@
     [1710, 1780, 'mobile phones', false],
     [1673.5, 1710, 'weather satellites', false],
     [1616, 1626.5, 'Iridium', false],
-    [1559, 1610, 'GPS L1', false],
+    [1559, 1592, 'GPS L1', false],
     [1525, 1559, 'Inmarsat', false],
     [1400, 1427, 'hydrogen line, kept quiet', true],
     [1215, 1390, 'air route radar', false],
@@ -306,7 +306,7 @@
         'p',
         `A planted line is an artificial narrow line added to a slice's own recording as it is read: ${count(total)} to a slice, ` +
           `${count(each)} at each of ${count(r.found.length)} strengths, the same on every machine. A slice's "nothing found" is to be read ` +
-          'against them: it says that nothing as strong as the planted lines that came back was there. It says nothing of a fainter line, and nothing at all where no planted line came back.',
+          'against them: it says that nothing as strong as the planted lines that came back was there. It says nothing of a fainter line, and nothing at all where no planted line came back. In a crowded slice, of some four hundred hits or more, the number is too kind: each search follows only its 400 strongest hits there, and a planted line is searched for in a piece of its own.',
       ),
     );
     const key = String(star.target).replace(/\s+/g, '').toUpperCase();

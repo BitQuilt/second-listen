@@ -105,14 +105,14 @@ hundred hertz wide: three bursts and no line.
 Some events are lines of a clock. Nearly every electronic device leaks a faint line at each whole multiple of the step
 its clock keeps. No clock is exact, and all its lines are off by one shared error, so the error says to a few hertz
 where each of them has to stand. Such a line can be in the three scans on the star and in none off it, since how
-strongly a device is picked up changes with where the telescope points. `look/clocks.py <folder>` names the clocks of
-a recording from the lines its readings kept, with nothing read from the archive, and `--event` says whether an event is
-a line of one of them. The event of slice 186 is: in each of the three scans on the star it starts within three hertz
-of the place a clock that runs four parts in a million fast gives it. `--event` also sets it beside the strongest line
-that clock has near it, at 1375 MHz, and in all three scans it is a hundredth as high. The clock was weaker while the
-telescope looked beside the star. A hundredth of its line there is 3.7, 4.0 and 1.8, and the judge looks for 5 before it
-says a thing was there too. So the clock's own line passed for the star's. `python3 look/clocks_test.py` tries both on
-made scans.
+strongly a device is picked up changes with where the telescope points. `look/clocks.py <folder>` names the clocks of a
+recording from the lines its readings kept, with nothing read from the archive, and `--event` says whether an event is a
+line of one of them. The event of slice 186 is: in each of the three scans on the star it starts within three hertz of
+the place a clock that runs four parts in a million fast gives it. `--event` also sets it beside the strongest line that
+clock has near it, at 1375 MHz, and in all three scans it is a hundredth as high. Near 1375 MHz the clock was weaker
+while the telescope looked beside the star. A hundredth of its line there is 3.7, 4.0 and 1.8, and the judge looks for 5
+before it says a thing was there too. So the clock's own line passed for the star's. `python3 look/clocks_test.py` tries
+both on made scans.
 
 Better searches are the third. `search/` holds the searches the slices run, each written by an AI and proven on
 signals planted in real noise. A piece of the problem of better searches asks for a search that finds a twentieth more
@@ -160,8 +160,10 @@ problem has asked for since its second version of 20 December 2026, splits the w
   machine), one at each of six strengths and four drifts, and says which came back: a rough sign, slice by slice,
   of how faint a line would have been found there. `audit/planted.py` holds that to the archive: it plants a few of
   the lines again, picked by the same kind of salt, and searches them with the reduction's own code, bit for bit. A
-  reading whose maker planted stronger lines than the plan says passes the other two audits and not this one.
-  `measure/README.md` gives what was measured, with its intervals, and what may and may not be said of it.
+  reading whose maker planted stronger lines than the plan says passes the other two audits and not this one. In a
+  crowded slice the number is too kind: each line is searched for in a piece cut around it, where a real one would
+  have to stand among the 400 strongest hits of its search to be followed at all. `measure/README.md` gives what was
+  measured, with that put right and with its intervals, and what may and may not be said of it.
 - Before any answer a machine reduces two real windows and holds them to `known/products.json`, so a machine whose
   numbers differ makes no answer. Two equal sums are taken the lower channel first: the step leaves their order to
   numpy's sort, which orders them differently on arm64 and x86-64 machines (`known/README.md`). The check on every

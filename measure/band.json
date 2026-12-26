@@ -54,11 +54,11 @@
  "judge": "sha256:65e864e6eaf7ca95e97730e89393017b76efb5f343a7ed3ebfe641e10c2fff54",
  "fast_judge": "sha256:8decc5d9d0b004b55b2f5f337c205dc6318a8f72eecad5bd22a424c985a7842c",
  "deaf": {
-  "slices": 4,
+  "slices": 5,
   "of": 48,
   "interval_95": [
-   0.0232,
-   0.1998
+   0.0347,
+   0.2266
   ]
  },
  "live": {
@@ -80,35 +80,35 @@
     ]
    },
    "10": {
-    "found": 20,
+    "found": 19,
     "of": 96,
     "interval_95": [
-     0.1321,
-     0.3033
+     0.1236,
+     0.2917
     ]
    },
    "14": {
-    "found": 80,
+    "found": 74,
     "of": 96,
     "interval_95": [
-     0.7435,
-     0.9016
+     0.6739,
+     0.8505
     ]
    },
    "20": {
-    "found": 85,
+    "found": 79,
     "of": 96,
     "interval_95": [
-     0.8042,
-     0.9414
+     0.7317,
+     0.8933
     ]
    },
    "40": {
-    "found": 86,
+    "found": 84,
     "of": 96,
     "interval_95": [
-     0.8168,
-     0.9489
+     0.7918,
+     0.9337
     ]
    }
   },
@@ -146,19 +146,19 @@
     ]
    },
    "20": {
-    "found": 39,
+    "found": 38,
     "of": 48,
     "interval_95": [
-     0.6737,
-     0.9105
+     0.6501,
+     0.8953
     ]
    },
    "40": {
-    "found": 41,
+    "found": 40,
     "of": 48,
     "interval_95": [
-     0.7224,
-     0.9393
+     0.6978,
+     0.9252
     ]
    }
   },
@@ -381,7 +381,7 @@
    },
    "events": 0,
    "fast_events": 0,
-   "found": 5,
+   "found": 2,
    "deaf": false
   },
   "6": {
@@ -615,7 +615,7 @@
    },
    "events": 0,
    "fast_events": 0,
-   "found": 7,
+   "found": 3,
    "deaf": false
   },
   "87": {
@@ -723,8 +723,8 @@
    },
    "events": 0,
    "fast_events": 0,
-   "found": 2,
-   "deaf": false
+   "found": 0,
+   "deaf": true
   },
   "125": {
    "middle_mhz": 1553.1,
@@ -741,7 +741,7 @@
    },
    "events": 0,
    "fast_events": 0,
-   "found": 4,
+   "found": 0,
    "deaf": true
   },
   "131": {
@@ -759,7 +759,7 @@
    },
    "events": 0,
    "fast_events": 0,
-   "found": 5,
+   "found": 1,
    "deaf": false
   },
   "137": {
@@ -1248,13 +1248,13 @@
    "slice": 0,
    "strength": 20.0,
    "drift_hz_s": 0.45,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 0,
    "strength": 14.0,
    "drift_hz_s": 0.05,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 0,
@@ -1338,7 +1338,7 @@
    "slice": 0,
    "strength": 20.0,
    "drift_hz_s": 0.2,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 0,
@@ -3156,13 +3156,13 @@
    "slice": 81,
    "strength": 20.0,
    "drift_hz_s": 0.05,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 81,
    "strength": 14.0,
    "drift_hz_s": 0.05,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 81,
@@ -3192,7 +3192,7 @@
    "slice": 81,
    "strength": 14.0,
    "drift_hz_s": 0.2,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 81,
@@ -3222,7 +3222,7 @@
    "slice": 81,
    "strength": 20.0,
    "drift_hz_s": 0.2,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 81,
@@ -4062,13 +4062,13 @@
    "slice": 118,
    "strength": 40.0,
    "drift_hz_s": 0.2,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 118,
    "strength": 40.0,
    "drift_hz_s": 0.05,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 118,
@@ -4158,7 +4158,7 @@
    "slice": 125,
    "strength": 40.0,
    "drift_hz_s": 0.45,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 125,
@@ -4212,7 +4212,7 @@
    "slice": 125,
    "strength": 20.0,
    "drift_hz_s": 0.05,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 125,
@@ -4248,13 +4248,13 @@
    "slice": 125,
    "strength": 14.0,
    "drift_hz_s": 0.2,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 125,
    "strength": 20.0,
    "drift_hz_s": 0.2,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 131,
@@ -4266,7 +4266,7 @@
    "slice": 131,
    "strength": 14.0,
    "drift_hz_s": 0.05,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 131,
@@ -4314,7 +4314,7 @@
    "slice": 131,
    "strength": 10.0,
    "drift_hz_s": 0.05,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 131,
@@ -4368,7 +4368,7 @@
    "slice": 131,
    "strength": 14.0,
    "drift_hz_s": 0.2,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 131,
@@ -4392,7 +4392,7 @@
    "slice": 131,
    "strength": 20.0,
    "drift_hz_s": 0.2,
-   "fate": "event"
+   "fate": "not_followed"
   },
   {
    "slice": 131,

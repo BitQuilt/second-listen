@@ -13,8 +13,8 @@ to a few hertz where each of its lines has to stand.
 
 A slice's event is a line in the three scans on the target and in none off it. A clock's line can pass for one, since
 how strongly a device is picked up changes with where the telescope points. The event of slice 186 of HIP 17147 is one:
-in each scan on the star it starts within three hertz of the place a clock of 62.5 MHz steps gives it, a clock whose
-error the readings of the rest of that recording's band give.
+in each scan on the star it starts within three hertz of the place a clock four parts in a million fast gives it, a
+clock whose error the readings of the rest of that recording's band give.
 
 What is read is the `peaks` tables of the products (reduce/reduce.py): every separate steady line of every scan, on the
 target and off it. Nothing is read from the archive. The folder holds product-<n>.bin, or the .product files that
@@ -32,12 +32,13 @@ moves as the clock does. Where the frequency they come to is a multiple of the c
 the clock has lines beside others, it is a line of the clock. A comb that holds still moves nothing, so there only the
 place counts, and a line at rest is no event anyway.
 
-Why a clock's line passes for an event. A device's faint lines keep their share of its strong ones, and all of them
-weaken together when the telescope turns away. So the event is set beside the strongest line its clock has within NEAR
-of it: the event's share of that line's height in each scan on the target, and the height the share would leave it in
-each scan off the target, where the judge looks for a steady line of FAINT (judge/judge.py) before it strikes an event.
-The event of slice 186 has a hundredth of the height of the line at 1375 MHz in all three scans on the star. Off the
-star a hundredth is 3.7, 4.0 and 1.8, and the judge looks for 5.
+Why a clock's line passes for an event. Lines of a device a few megahertz apart keep much the same share of one another
+from scan to scan. Lines tens of megahertz apart do not: a device can weaken in one part of the band and grow in another
+when the telescope turns. So the event is set beside the strongest line its clock has within NEAR of it: the event's
+share of that line's height in each scan on the target, and the height the share would leave it in each scan off the
+target, where the judge looks for a steady line of FAINT (judge/judge.py) before it strikes an event. The event of slice
+186 has a hundredth of the height of the line at 1375 MHz in all three scans on the star. Off the star a hundredth is
+3.7, 4.0 and 1.8, and the judge looks for 5.
 """
 import json
 import os
@@ -219,7 +220,7 @@ def beside(clock, found, least=3):
         while j + 1 < len(off) and off[j + 1] - off[i] <= TOGETHER * HERTZ:
             j += 1
         if j - i + 1 >= least and off[i] > 1e-3:
-            out.append(round(float(np.median(off[i:j + 1])), 4))
+            out.append(round(float(np.median(off[i:j + 1])), 6))  # to a hertz: a line is matched within TOGETHER
         i = j + 1
     return out
 
@@ -263,7 +264,8 @@ def strongest(places, clock, line_mhz, scans):
     spots = {round(m * step + k * b, 6) for b in (0, *clock["beside_mhz"]) for k in range(-3, 4)
              for m in range(int((line_mhz - 2 * NEAR) / step), int((line_mhz + 2 * NEAR) / step) + 2)}
     best = None
-    for spot in sorted(spots):
+    # the multiples first, so that one is not named by a side line of its neighbour that falls on the same place
+    for spot in sorted(spots, key=lambda x: (abs(x - step * round(x / step)) > 1e-6, x)):
         if not 1e-3 < abs(spot - line_mhz) <= NEAR:
             continue
         got = [highest(rows, spot * (1 + p * 1e-6)) for rows, p in zip(scans, clock["ppm"])]
@@ -297,19 +299,22 @@ def main(argv):
     event = None
     if "--event" in argv:
         i = argv.index("--event")
-        event = [float(x) for x in argv[i + 1].split(",")]
+        try:
+            event = [float(x) for x in argv[i + 1].split(",")]
+        except (IndexError, ValueError):
+            raise SystemExit(__doc__) from None
         argv = argv[:i] + argv[i + 2:]
     if len(argv) != 1:
         raise SystemExit(__doc__)
     held = products(argv[0])
-    scans = lines(held)
     heads = held[0][0]["heads"]
+    on = [i for i, h in enumerate(heads) if h["on"]]
+    if event and len(event) != len(on):
+        raise SystemExit(f"--event wants a place for each of the {len(on)} scans on the target")
+    scans = lines(held)
     got = {"what": "second-listen clocks 1", "slices": len(held), "scans": [{"on": h["on"], "tstart": h["tstart"]}
                                                                            for h in heads], "clocks": session(scans)}
     if event:
-        on = [i for i, h in enumerate(heads) if h["on"]]
-        if len(event) != len(on):
-            raise SystemExit(f"--event wants a place for each of the {len(on)} scans on the target")
         places = [event[on.index(i)] if i in on else None for i in range(len(heads))]
         is_one = named(places, scans, got["clocks"])
         got["event"] = {"places_mhz": event, "clock": is_one}

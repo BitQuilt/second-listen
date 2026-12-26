@@ -144,9 +144,12 @@ def limits_page():
 
 
 def heard_page():
-    """measure/whole.json as the page of what the search can hear reads it: for each slice its middle frequency and, for
-    each drift, the place among the strengths of the faintest line that came back with every stronger one, or -1; the
-    counts; and the deaf runs with the transmitters whose bands they touch. A drift of the fast search is its own."""
+    """measure/whole.json as the page of what the search can hear reads it. For each slice: its middle frequency and,
+    for each drift, which strengths came back, faintest first, a 1 for each that did. Then the counts, and the deaf
+    slices: how many, what became of their strongest slow lines, how many of them and of the rest touch a band of
+    transmitters, and their runs, neighbours in the list together where they touch the same bands. A drift of the fast
+    search is its own. `receiver` says where the telescope hears less than it is made to, and how many slices lie
+    there by their middles."""
     with open(os.path.join(ROOT, "measure", "whole.json")) as f:
         whole = json.load(f)
     with open(os.path.join(ROOT, "look", "bands.json")) as f:
@@ -155,34 +158,44 @@ def heard_page():
     width = 2 ** 20 * limits.CHANNEL_HZ / 1e6
     quick = drifts.index(1.5)
 
-    def fates(p, k):
-        """The slice's fates at drift k, faintest first: the ladder goes strength by strength, each drift in turn."""
-        return p["fast"] if k == quick else p["lines"][k::len(drifts)]
+    def back(p, k):
+        """What came back at drift k, faintest first: the ladder goes strength by strength, each drift in turn."""
+        return "".join("1" if x == "e" else "0" for x in (p["fast"] if k == quick else p["lines"][k::len(drifts)]))
 
-    def faintest(back):
-        got = -1
-        for i in reversed(range(len(back))):
-            if back[i] != "e":
-                break
-            got = i
-        return got
+    def touched(a, b):
+        """The transmitters whose bands slices a to b touch. The aircraft's name in the list goes on to say where
+        its transponders are, which is not here."""
+        high, low = per[a]["mhz"] + width / 2, per[b]["mhz"] - width / 2
+        return [x["name"].split(", with transponders")[0] for x in bands
+                if x["low_mhz"] < high and x["high_mhz"] > low]
 
     rows = []
     for a, b in whole["deaf_runs"]:
-        high, low = per[a]["mhz"] + width / 2, per[b]["mhz"] - width / 2
-        rows.append({"from": a, "to": b, "high_mhz": round(high, 1), "low_mhz": round(low, 1),
-                     # the aircraft's name in the list goes on to say where its transponders are, which is not here
-                     "bands": [x["name"].split(", with transponders")[0] for x in bands
-                               if x["low_mhz"] < high and x["high_mhz"] > low]})
+        run_of = {"from": a, "to": b, "high_mhz": round(per[a]["mhz"] + width / 2),
+                  "low_mhz": round(per[b]["mhz"] - width / 2)}
+        if rows and rows[-1]["bands"] == touched(a, b):
+            rows[-1]["runs"].append(run_of)
+        else:
+            rows.append({"runs": [run_of], "bands": touched(a, b)})
+    made, held = limits.MADE_FOR_MHZ, limits.FILTERED_MHZ
+    less = sum(not made[0] <= p["mhz"] <= made[1] or held[0] <= p["mhz"] <= held[1] for p in per)
+    slow = [i for i in range(len(strengths) * len(drifts)) if drifts[i % len(drifts)] <= 0.2]
     star = LIMIT_STARS["HIP17147"]
     return {
         "what": "What came back of the lines planted in every slice of hip17147-a, from measure/whole.json.",
         "strengths": strengths, "drifts_hz_s": drifts, "slice_mhz": round(width, 4),
         "found": [[whole["fast_found"][f"{s:g}"] if k == quick else whole["found"][f"{d:g} Hz/s"][f"{s:g}"]
                    for s in strengths] for k, d in enumerate(drifts)],
-        "deaf": whole["deaf"], "deaf_rows": rows, "distance_ly": round(star["distance_pc"] * 3.26156),
-        "watts": {"strength": 20, "terawatts": float(f"{limits.power(20.0, star['distance_pc']) / 1e12:.2g}")},
-        "slices": [[p["mhz"], [faintest(fates(p, k)) for k in range(len(drifts))]] for p in per],
+        "deaf": {
+            "slices": whole["deaf"], "lost": whole["deaf_lost"], "rows": rows,
+            "weaker": sum(p["deaf"] and any(p["lines"][i] == "e" for i in slow) for p in per),
+            "touch": [sum(p["deaf"] and bool(touched(p["slice"], p["slice"])) for p in per),
+                      sum(not p["deaf"] and bool(touched(p["slice"], p["slice"])) for p in per)],
+        },
+        "receiver": {"made_for_mhz": made, "filtered_mhz": held, "slices": less},
+        "distance_ly": round(star["distance_pc"] * 3.26156),
+        "watts": {"strength": 14, "watts": float(f"{limits.power(14.0, star['distance_pc']):.2g}")},
+        "slices": [[p["mhz"], [back(p, k) for k in range(len(drifts))]] for p in per],
     }
 
 
@@ -243,7 +256,7 @@ def main(argv):
         raise SystemExit("measure/limits.py's strengths are not reduce/inject.py's ladder, so the page would name "
                          "strengths no line was planted at")
     files = names()
-    tracked = [*WHOLE, *FOLDERS, *reading_files(), "measure/limits.py"]
+    tracked = [*WHOLE, *FOLDERS, *reading_files(), "measure/limits.py", "measure/whole.json"]
     dirty = git("status", "--porcelain", "--", *tracked)
     if dirty and "--dirty" not in argv:
         raise SystemExit("the tree has changes not committed, so the archive would be no commit's:\n" + dirty)

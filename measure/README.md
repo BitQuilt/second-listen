@@ -162,27 +162,36 @@ line's fate:
 
 | Search, drift | Strength 10 | Strength 14 | Strength 20 | Strength 40 |
 | --- | --- | --- | --- | --- |
-| Live, up to 0.2 Hz/s | 20/96 (0.13-0.30) | 80/96 (0.74-0.90) | 85/96 (0.80-0.94) | 86/96 (0.82-0.95) |
-| Live, 0.45 Hz/s | 0/48 (0.00-0.07) | 4/48 (0.02-0.20) | 39/48 (0.67-0.91) | 41/48 (0.72-0.94) |
+| Live, up to 0.2 Hz/s | 19/96 (0.12-0.29) | 74/96 (0.67-0.85) | 79/96 (0.73-0.89) | 84/96 (0.79-0.93) |
+| Live, 0.45 Hz/s | 0/48 (0.00-0.07) | 4/48 (0.02-0.20) | 38/48 (0.65-0.90) | 40/48 (0.70-0.93) |
 | Fast, 1.5 Hz/s | 0/48 (0.00-0.07) | 0/48 (0.00-0.07) | 1/48 (0.00-0.11) | 40/48 (0.70-0.93) |
 
-Strengths 6 and 8 were never recovered. A slice is called deaf here where neither of its two lines of strength 40 up
-to 0.2 Hz/s came back. Four of the forty-eight were. Slice 125, near 1553 MHz, gave back 4 of its 24 lines and neither
-of those two. Slices 243, 250 and 256, neighbours in this sample, near 1202, 1182 and 1164 MHz, gave back none. So
-about 1 slice in 12 of the band is deaf, with an interval of 2 to 20 in 100. Each of the four holds some 450 hits,
-nearly all in crowded places, and each lies in or beside a band satellites send in: mobile satellites' downlink for
-the first, and satellite navigation for the other three (`look/bands.json`), which also lie among the aircraft
-beacons. That is where they lie and not a proof of what fills them. Slice 118, near 1574 MHz, is not deaf by the rule
-and nearly is: it gave back 2 of its 24. A reading says which kind of slice it is, since it counts its own planted
-lines. No event was found in any of the forty-eight.
+Strengths 6 and 8 were never recovered. A slice is called deaf here where neither of its two lines of strength 40 up to
+0.2 Hz/s came back. Five of the forty-eight were. Slice 118, near 1574 MHz, gave back none of its 24 lines, and slice
+125, near 1553 MHz, only two that the fast search found. Slices 243, 250 and 256, neighbours in this sample, near 1202,
+1182 and 1164 MHz, gave back none. So about 1 slice in 10 of the band is deaf, with an interval of 3 to 23 in 100. Each
+of the five holds some 450 hits, nearly all in crowded places, and each lies in or beside a band satellites send in:
+satellite navigation for the first, mobile satellites' downlink for the second, and satellite navigation again for the
+other three (`look/bands.json`), which also lie among the aircraft beacons. That is where they lie and not a proof of
+what fills them. A reading says which kind of slice it is, since it counts its own planted lines. No event was found in
+any of the forty-eight.
+
+**What counts as back.** Each planted line is searched for in a piece of the slice cut around its own place, 8,192
+channels either side, where it stands beside the few hits of that piece. A real line stands beside all of the slice's.
+Each of the three live searches looks for its hits among the 20,000 highest channels of a scan and follows the 400
+strongest, and in a crowded slice that list ends far above the noise. So where a list ended, a line counts here only
+where its hits above the end alone make it an event (`fates` in `measure/band.py`). Until 26 December 2026 this section
+was counted without that rule and was too kind: 80 of 96 in place of 74 at strength 14, and four deaf slices in place of
+five. A reading's own count of its planted lines is still made piece by piece, so in a slice of some four hundred hits
+or more it is too kind in the same way.
 
 The three neighbours lie in one stretch, so every slice from 238 to 261 was then read, 1217 down to 1149 MHz, to see
-where it begins and ends (`python3 measure/band.py <folder> --slices=238-261 --out=measure/stretch.json`). Thirteen of
-the twenty-four are deaf: 241, 243, 244, 245, 247 and every slice from 250 to 257, so from about 1210 to 1159 MHz, with
-242, 246, 248 and 249 hearing between them. The three slices above the stretch and the four below it hear.
-Satellite navigation sends from 1164 to 1214 MHz (`look/bands.json`): eleven of the thirteen lie inside that, 256
-across its lower edge, and 257 just below it. These slices were chosen after the sample had shown the stretch, so they
-say where it runs and add nothing to the share of the band above. No event was found in them.
+where it begins and ends (`python3 measure/band.py <folder> --slices=238-261 --out=measure/stretch.json`). Fourteen of
+the twenty-four are deaf: 241, 243, 244, 245, 247 and every slice from 249 to 257, so from about 1210 to 1159 MHz, with
+242, 246 and 248 hearing between them. The three slices above the stretch and the four below it hear. Satellite
+navigation sends from 1164 to 1214 MHz (`look/bands.json`): twelve of the fourteen lie inside that, 256 across its lower
+edge, and 257 just below it. These slices were chosen after the sample had shown the stretch, so they say where it runs
+and add nothing to the share of the band above. No event was found in them.
 
 ## The whole band, slice by slice
 
@@ -193,34 +202,56 @@ drift, so each number here is out of 303:
 
 | Search, drift | 6 | 8 | 10 | 14 | 20 | 40 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Live, 0.05 Hz/s | 0 | 0 | 82 | 265 | 269 | 269 |
-| Live, 0.2 Hz/s | 0 | 0 | 5 | 223 | 266 | 267 |
-| Live, 0.45 Hz/s | 0 | 0 | 0 | 24 | 257 | 266 |
+| Live, 0.05 Hz/s | 0 | 0 | 79 | 245 | 252 | 260 |
+| Live, 0.2 Hz/s | 0 | 0 | 4 | 206 | 247 | 257 |
+| Live, 0.45 Hz/s | 0 | 0 | 0 | 22 | 241 | 255 |
 | Fast, 1.5 Hz/s | 0 | 0 | 0 | 0 | 3 | 251 |
 
 These are counts of one ladder, planted once, in one recording of one star, and have no interval. They bear the sample
-of forty-eight out: every interval of its table holds the whole band's share. Up to 0.2 Hz/s 488 of 606 lines of
-strength 14 came back, 81 in 100, where the sample gave 74 to 90.
+of forty-eight out: every interval of its table holds the whole band's share. Up to 0.2 Hz/s 451 of 606 lines of
+strength 14 came back, 74 in 100, where the sample gave 67 to 85. What counts as back is said above. In 57 slices at
+least one search's list ended early, and 125 lines that came back from their own piece do not count for it. The fast
+search gave back 15 lines at 0.45 Hz/s that the three others did not, which the table leaves out.
 
-Twenty-three slices are deaf, 1 in 13, where the sample gave 1 in 12:
+Thirty-six of the slices are deaf, 1 in 8, where the sample gave 3 to 23 in 100:
 
-| Slices | MHz | Who transmits there |
+| Slices | MHz | Who may send there |
 | --- | --- | --- |
 | 1 | 1923 to 1920 | cordless phones |
-| 80 | 1688 to 1685 | weather satellites |
-| 108, 109 | 1605 to 1599 | GPS and GLONASS |
-| 117 | 1578 to 1575 | GPS |
-| 125, 127, 134 | 1555 to 1552, 1549 to 1546, 1528 to 1525 | mobile satellites |
+| 80, 82, 84 | 1688 to 1685, 1682 to 1680, 1676 to 1674 | weather satellites |
+| 108, 109 | 1605 to 1599 | GLONASS |
+| 117 to 119 | 1578 to 1570 | GPS and Galileo |
+| 123 to 127, 129, 132 to 134 | 1561 to 1546, 1543 to 1540, 1534 to 1525 | mobile satellites |
+| 182, 183 | 1385 to 1379 | GPS's third signal, L3, and air route radars |
 | 208, 209 | 1308 to 1302 | air route radars |
-| 241, 243 to 245, 247, 250 to 257 | 1210 to 1159 | satellite navigation, among aircraft beacons |
+| 241, 243 to 245, 247, 249 to 256 | 1210 to 1162 | satellite navigation, among aircraft beacons |
+| 257 | 1162 to 1159 | aircraft beacons |
 
-Each lies in a band our own transmitters use (`look/bands.json`). That is where they lie and not a proof of what fills
-them. The page `/heard` of the site draws all of this from the same file.
+In them 72 lines of strength 40 up to 0.2 Hz/s were lost. 42 were found and struck: the hit at their place held still,
+was a burst or stood off the star too. 19 came back from their own piece and stand under the end of the slice's lists.
+11 were too faint to be a hit. In 5 of the 36 a weaker slow line came back, and 16 gave back nothing to any search.
+
+All 36 touch a band our own transmitters use (`look/bands.json`). So do 195 of the 267 that hear, so the table says
+where they lie and is no proof of what fills them. For slices 182 and 183 the readings themselves say it. The fast
+search's hits there and in the slices beside them, 6,454 in 180 to 186, thin out to almost none every 1.023 MHz either
+side of a middle twice as wide: 9 of them stand within 0.05 MHz of 1377.98, 1379.00, 1380.03, 1382.07 and 1383.10 MHz,
+where the same width halfway between holds 88 to 138. That is the shape a code of 1.023 million steps a second gives a
+signal centred on 1381.05 MHz, which is GPS's L3, the link that reports nuclear explosions (Nigra and others 2010, arXiv
+1007.1801). The bands at 1920 MHz and at 1381 MHz joined the list with this measurement.
+
+The lines were added to the recording, so the counts say what the search does and not what the telescope hears. Its
+receiver is made for 1100 to 1900 MHz, and a filter in it holds back 1200 to 1340 MHz, to keep radars out
+(`measure/limits.py`). 81 slices have their middle in the filter or past those ends. A line of strength 14 took a
+stronger transmitter there than elsewhere, by how much is not measured.
 
 The readings hold 32,719 hits of the live searches, and two events: the live step's in slice 186 and the fast search's
 in slice 103. Neither is a star's. The first is a line of an electronic clock, and the second three bursts in the
-satellite phones' band, as the two closer looks say (`README.md`). `measure/whole_test.py` holds this table to the file,
-and the file to the two samples before it.
+satellite phones' band, as the two closer looks say (`README.md`). In eight crowded slices the fast product was too full
+to keep what judging takes, and 2,815 of its hits are unjudged: any of them could be an event. 1,246 are in slice 183,
+974 in 182, 425 in 84, 97 in 83, and 73 in 251, 252, 253 and 256.
+
+The page `/heard` of the site draws the counts and the deaf slices from the same file. `measure/whole_test.py` holds the
+two tables and the numbers of this section to the file, and the file to the two measurements before it.
 
 ## Beside Breakthrough Listen's own program
 
@@ -263,8 +294,8 @@ to 0.2 Hz/s (87 to 100% at 95%), 9 of 54 of strength 10, and none of strength 8;
 of 27). Nothing drifting faster than about 0.58 Hz/s is searched by the live step. The new reading's fast search reaches
 about 4.6 Hz/s, but needs a strong line: at 1.5 Hz/s, in noise, half of such lines come back in one scan at strength
 23.7, and the cadence test kept 30 of 30 at 35.5, 1.5 times that (`reduce/FAST-DESIGN.md`,
-`harness/fast-prototype/cadence-1.5.json`). Over the whole of that recording, 303 slices, 488 of 606 lines of strength
-14 up to 0.2 Hz/s come back, and 251 of 303 of strength 40 at 1.5 Hz/s from the fast search. Twenty-three of the 303 are
+`harness/fast-prototype/cadence-1.5.json`). Over the whole of that recording, 303 slices, 451 of 606 lines of strength
+14 up to 0.2 Hz/s come back, and 251 of 303 of strength 40 at 1.5 Hz/s from the fast search. Thirty-six of the 303 are
 deaf. Of 360 lines planted across the band, the new reading found 196 and turboSETI, as the published searches ran it,
 35, or 150 once the channel's response is divided out first. In the windows where
 interference is thickest the live step recovers almost nothing, and a reading there is no limit. For HIP 17147, strength
@@ -284,5 +315,9 @@ interference is thickest the live step recovers almost nothing, and a reading th
   that, and across the real band only strengths 20 and 40 bracket it: 3 of 303 and 251 of 303.
 - That summing across the scans finds fainter lines: two rules fixed beforehand each found more planted lines, and
   also 6 and 3 candidates with the labels swapped where one was allowed, so by their own criterion no gain is shown.
+- That the map of the whole band says what the telescope hears: the lines were added after it, and in 81 slices a filter
+  or the receiver's own edge weakens what comes from the sky.
+- That a reading's own count of its planted lines is what the search would have followed in a crowded slice: each line
+  has a piece of its own, and there the count is too kind.
 - That the step recovers all lines of strength 14 in real data: it is 52 of 54 in nine quiet slices, and 12 of 44 at
   strength 40 in the interference windows.

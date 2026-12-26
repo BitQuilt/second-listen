@@ -32,6 +32,10 @@ What is assumed, and each is printed with the numbers:
     SEFD             10 Jy, the system equivalent flux density the published searches take for the Green Bank
                      Telescope's L band receiver. Nominal, not calibrated: no recording here was held to a source of
                      known flux, and the receiver's own figure changes across its band and with where it points.
+    the band         1100 to 1900 MHz, what the receiver is made for, without the 1200 to 1340 MHz a filter in it
+                     holds back (Price and others 2020, arXiv 1906.07750; Choza and others 2024, arXiv 2312.03943).
+                     The recordings run past both ends. There and in the filter a line of the same strength took a
+                     stronger transmitter, by how much no one here has measured, and the 10 Jy does not hold.
     polarisations    2, summed in the recordings.
     channel width    2.835503418452676 Hz, the first cadence's fine channel as its recordings' headers give it.
     seconds          16 time samples of 17.986224128 s, one scan: 287.78 s. A strength is one scan's sum, and a line
@@ -72,6 +76,8 @@ import exact  # noqa: E402
 JY = 1e-26  # W/m2/Hz
 PARSEC_M = 648000.0 / math.pi * 149597870700.0
 SEFD_JY = 10.0  # nominal for the Green Bank Telescope's L band receiver, not calibrated
+MADE_FOR_MHZ = (1100.0, 1900.0)  # what that receiver is made for
+FILTERED_MHZ = (1200.0, 1340.0)  # what a filter in it holds back, to keep radars out
 POLARISATIONS = 2
 CHANNEL_HZ = 2.835503418452676
 SECONDS = 16 * 17.986224128
