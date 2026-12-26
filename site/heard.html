@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Listen: what this search can hear</title>
+<meta name="description" content="Lines were added to all 303 slices of one star's recording and searched for. This is which came back, slice by slice, and where the search is deaf.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What this search can hear">
+<meta property="og:description" content="Lines added to every slice of a star's recording, which came back, and where the search is deaf.">
+<meta property="og:image" content="https://second-listen-nine.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/listen.css">
+<script src="/heard.js" defer></script>
+</head>
+<body data-page="heard">
+<header class="bar wrap">
+  <a class="name" href="/">Second Listen</a>
+  <nav aria-label="Pages">
+    <a href="/board">The record</a>
+    <a href="/heard" aria-current="page">What it can hear</a>
+    <a href="/#how">How it works</a>
+    <a href="/#touches">What it touches</a>
+    <a href="https://github.com/BitQuilt/second-listen">Code</a>
+  </nav>
+</header>
+
+<main>
+<section class="lead wrap">
+  <h1>What this search can hear</h1>
+  <p class="lede">A search that finds nothing has said little until it says what it would have found. A transmitter far away would show in a radio recording as a narrow line, power at almost one frequency, drifting as the Earth turns. So lines like that were added to the recording of one star, HIP 17147, to see which of them the search gives back.</p>
+  <p>The recording is six scans of five minutes, three with the telescope on the star and three beside it, cut into 303 slices of about 3 MHz. Each slice was given 24 lines, one of each of six strengths at each of four drifts. The search is not told that a line is there. A line came back where the search reported it as it would a signal from the star: in all three scans on the star, and in none of the three beside it.</p>
+</section>
+
+<section class="wrap heard">
+  <h2>The faintest line that came back, across the band</h2>
+  <p class="fine">Each column is a slice, from 1,926 MHz at the left down to 1,025 at the right. Each row is a drift, the hertz a line moves in a second. The colour is the faintest line that came back there with every stronger one. A slice was given one line of each kind, so a colour rests on single tries, and a step between neighbours may be chance.</p>
+  <ul class="key" id="heard-key"></ul>
+  <div id="heard">Reading the measurement.</div>
+  <p class="fine">The Earth's own motion moved a line from this star by 0.05 to 0.12 hertz a second that day, between the two slowest rows.</p>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>How many slices gave each line back</h2>
+    <p>Strength is how far a line stands above the noise once it is added up over one five-minute scan, in units of the noise's own spread. <span id="counts-words"></span></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="How many slices gave each line back">
+      <table class="plain counts">
+        <caption>Slices of 303 that gave the line back</caption>
+        <thead id="counts-head"></thead>
+        <tbody id="counts"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Where the strongest lines were lost</h2>
+    <p id="deaf-words"></p>
+    <p id="deaf-where"></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="The slices that lost both of the strongest slow lines">
+      <table class="plain">
+        <caption>Slices that lost both of the strongest slow lines</caption>
+        <thead><tr><th scope="col">MHz</th><th scope="col">Slices</th><th scope="col">Who may send there</th></tr></thead>
+        <tbody id="deaf"></tbody>
+      </table>
+    </div>
+    <p class="fine">Between 1,379 and 1,385 MHz the recording itself says who: what fills those two slices has the shape of the code GPS satellites send on their third frequency, the link that reports nuclear explosions.</p>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>What this does not say</h2>
+    <ul class="facts">
+      <li>It is one recording of one star, half an hour on the afternoon of 15 May 2016. On another day other transmitters are on.</li>
+      <li id="receiver">The lines were added to the recording and never came through the telescope.</li>
+      <li>The lines are narrow and steady, and none drifts faster than 1.5 hertz a second. A signal that is wide, that comes and goes, or that drifts faster is not measured here.</li>
+      <li>The power is the least it could be. It takes the telescope at its published sensitivity, which was not checked on this recording, and a line that falls in one channel.</li>
+    </ul>
+    <p class="fine"><a href="https://github.com/BitQuilt/second-listen/blob/main/measure/README.md">How it was measured</a>, with the program, and <a href="https://github.com/BitQuilt/second-listen/blob/main/measure/whole.json">every line of every slice</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot wrap">
+  <p>The maintainers' machine read these slices, and those readings are not on the public record. <a href="/board">The record</a>, which anyone's machine can add to, is kept apart.</p>
+</footer>
+</body>
+</html>
