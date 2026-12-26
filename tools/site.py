@@ -171,7 +171,9 @@ def heard_page():
     for a, b in whole["deaf_runs"]:
         high, low = per[a]["mhz"] + width / 2, per[b]["mhz"] - width / 2
         rows.append({"from": a, "to": b, "high_mhz": round(high, 1), "low_mhz": round(low, 1),
-                     "bands": [x["name"] for x in bands if x["low_mhz"] < high and x["high_mhz"] > low]})
+                     # the aircraft's name in the list goes on to say where its transponders are, which is not here
+                     "bands": [x["name"].split(", with transponders")[0] for x in bands
+                               if x["low_mhz"] < high and x["high_mhz"] > low]})
     star = LIMIT_STARS["HIP17147"]
     return {
         "what": "What came back of the lines planted in every slice of hip17147-a, from measure/whole.json.",

@@ -184,6 +184,44 @@ Satellite navigation sends from 1164 to 1214 MHz (`look/bands.json`): eleven of 
 across its lower edge, and 257 just below it. These slices were chosen after the sample had shown the stretch, so they
 say where it runs and add nothing to the share of the band above. No event was found in them.
 
+## The whole band, slice by slice
+
+By 26 December 2026 the maintainers' machine had made the new reading of all 303 slices, so the band is counted and not
+sampled. The readings are not on the public record. `python3 measure/whole.py <folder>` judges their products and writes
+`measure/whole.json`, with what became of every line in every slice. A slice holds one line of each strength at each
+drift, so each number here is out of 303:
+
+| Search, drift | 6 | 8 | 10 | 14 | 20 | 40 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Live, 0.05 Hz/s | 0 | 0 | 82 | 265 | 269 | 269 |
+| Live, 0.2 Hz/s | 0 | 0 | 5 | 223 | 266 | 267 |
+| Live, 0.45 Hz/s | 0 | 0 | 0 | 24 | 257 | 266 |
+| Fast, 1.5 Hz/s | 0 | 0 | 0 | 0 | 3 | 251 |
+
+These are counts of one ladder, planted once, in one recording of one star, and have no interval. They bear the sample
+of forty-eight out: every interval of its table holds the whole band's share. Up to 0.2 Hz/s 488 of 606 lines of
+strength 14 came back, 81 in 100, where the sample gave 74 to 90.
+
+Twenty-three slices are deaf, 1 in 13, where the sample gave 1 in 12:
+
+| Slices | MHz | Who transmits there |
+| --- | --- | --- |
+| 1 | 1923 to 1920 | cordless phones |
+| 80 | 1688 to 1685 | weather satellites |
+| 108, 109 | 1605 to 1599 | GPS and GLONASS |
+| 117 | 1578 to 1575 | GPS |
+| 125, 127, 134 | 1555 to 1552, 1549 to 1546, 1528 to 1525 | mobile satellites |
+| 208, 209 | 1308 to 1302 | air route radars |
+| 241, 243 to 245, 247, 250 to 257 | 1210 to 1159 | satellite navigation, among aircraft beacons |
+
+Each lies in a band our own transmitters use (`look/bands.json`). That is where they lie and not a proof of what fills
+them. The page `/heard` of the site draws all of this from the same file.
+
+The readings hold 32,719 hits of the live searches, and two events: the live step's in slice 186 and the fast search's
+in slice 103. Neither is a star's. The first is a line of an electronic clock, and the second three bursts in the
+satellite phones' band, as the two closer looks say (`README.md`). `measure/whole_test.py` holds this table to the file,
+and the file to the two samples before it.
+
 ## Beside Breakthrough Listen's own program
 
 turboSETI is the program Breakthrough Listen's published searches of these recordings used. On 22 December 2026 it and
@@ -225,10 +263,10 @@ to 0.2 Hz/s (87 to 100% at 95%), 9 of 54 of strength 10, and none of strength 8;
 of 27). Nothing drifting faster than about 0.58 Hz/s is searched by the live step. The new reading's fast search reaches
 about 4.6 Hz/s, but needs a strong line: at 1.5 Hz/s, in noise, half of such lines come back in one scan at strength
 23.7, and the cadence test kept 30 of 30 at 35.5, 1.5 times that (`reduce/FAST-DESIGN.md`,
-`harness/fast-prototype/cadence-1.5.json`). In forty-eight slices spread evenly over the band, 80 of 96 lines of
-strength 14 up to 0.2 Hz/s come back (74 to 90%), and 40 of 48 of strength 40 at 1.5 Hz/s from the fast search. Four of
-the forty-eight were deaf. Of 360 lines planted across the band, the new reading found 196 and turboSETI, as the
-published searches ran it, 35, or 150 once the channel's response is divided out first. In the windows where
+`harness/fast-prototype/cadence-1.5.json`). Over the whole of that recording, 303 slices, 488 of 606 lines of strength
+14 up to 0.2 Hz/s come back, and 251 of 303 of strength 40 at 1.5 Hz/s from the fast search. Twenty-three of the 303 are
+deaf. Of 360 lines planted across the band, the new reading found 196 and turboSETI, as the published searches ran it,
+35, or 150 once the channel's response is divided out first. In the windows where
 interference is thickest the live step recovers almost nothing, and a reading there is no limit. For HIP 17147, strength
 14 stands for about 8e11 W under a nominal 10 Jy, as a floor for an ideal line.
 
@@ -243,7 +281,7 @@ interference is thickest the live step recovers almost nothing, and a reading th
   anything: the lines were planted by us, in one half hour's recording, and turboSETI's successors were not run.
 - That the fast search finds lines as faint as the steady search does, or that it sets a limit in real data: at
   1.5 Hz/s half of such lines come back in noise at strength 23.7, the cadence test was run only at 35.5, 1.5 times
-  that, and across the real band only strengths 20 and 40 bracket it: 1 of 48 and 40 of 48.
+  that, and across the real band only strengths 20 and 40 bracket it: 3 of 303 and 251 of 303.
 - That summing across the scans finds fainter lines: two rules fixed beforehand each found more planted lines, and
   also 6 and 3 candidates with the labels swapped where one was allowed, so by their own criterion no gain is shown.
 - That the step recovers all lines of strength 14 in real data: it is 52 of 54 in nine quiet slices, and 12 of 44 at

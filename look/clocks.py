@@ -31,6 +31,13 @@ frequency in every scan, whatever that frequency is. An event whose three places
 moves as the clock does. Where the frequency they come to is a multiple of the clock's step, or stands beside one where
 the clock has lines beside others, it is a line of the clock. A comb that holds still moves nothing, so there only the
 place counts, and a line at rest is no event anyway.
+
+Why a clock's line passes for an event. A device's faint lines keep their share of its strong ones, and all of them
+weaken together when the telescope turns away. So the event is set beside the strongest line its clock has within NEAR
+of it: the event's share of that line's height in each scan on the target, and the height the share would leave it in
+each scan off the target, where the judge looks for a steady line of FAINT (judge/judge.py) before it strikes an event.
+The event of slice 186 has a hundredth of the height of the line at 1375 MHz in all three scans on the star. Off the
+star a hundredth is 3.7, 4.0 and 1.8, and the judge looks for 5.
 """
 import json
 import os
@@ -39,7 +46,9 @@ import sys
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "reduce"))
+for folder in ("reduce", "judge"):
+    sys.path.insert(0, os.path.join(ROOT, folder))
+import judge  # noqa: E402
 import packed  # noqa: E402
 
 # Steps in MHz that crystals and what divides or multiplies them make in common equipment.
@@ -54,6 +63,7 @@ SKIRT, UNDER = 96, 3.0  # a peak within this many channels of one this many time
 APART = 8  # channels: how far apart reduce/reduce.py keeps two peaks
 TOGETHER = 12.0  # hertz: how near one frequency an event's places come to, each divided by the clock's error there
 WANDERS = 0.05  # parts per million over the recording: a clock that moves less than this holds still
+NEAR = 5.0  # MHz: how far from an event the strongest line of its clock is looked for
 HERTZ = 1e-6  # in MHz
 
 
@@ -216,10 +226,11 @@ def beside(clock, found, least=3):
 
 def named(places, scans, found):
     """Which of the clocks a line is one of, by where it starts in each scan on the target. `places` is a frequency in
-    MHz for each scan, None where it was not measured; `found` is what `session` gives. For the nearest clock: how far
-    the line is from the clock's place in each scan, and the highest line within TOGETHER of its place in the others."""
+    MHz for each scan, None where it was not measured; `found` is what `session` gives. For the nearest clock: its place
+    in `found`, how far the line is from the clock's place in each scan, and the highest line within TOGETHER of its
+    place in the others."""
     best = None
-    for clock in found:
+    for number, clock in enumerate(found):
         at = [(f / (1 + p * 1e-6)) for f, p in zip(places, clock["ppm"]) if f is not None]
         own, step = float(np.mean(at)), clock["step_mhz"]
         round_number = step * round(own / step)
@@ -229,11 +240,47 @@ def named(places, scans, found):
                  for f, p in zip(places, clock["ppm"])]
         worst = max(abs(a) for a in apart if a is not None)
         if worst <= TOGETHER and (best is None or worst < best["worst_hz"]):
-            best = {"step_mhz": step, "line_mhz": round(spot, 6), "apart_hz": apart, "worst_hz": worst, "others": []}
+            best = {"number": number, "step_mhz": step, "line_mhz": round(spot, 6), "apart_hz": apart,
+                    "worst_hz": worst, "others": []}
             for f, p, rows in zip(places, clock["ppm"], scans):
                 near = rows[np.abs(rows[:, 0] - spot * (1 + p * 1e-6)) <= TOGETHER * HERTZ]
                 best["others"].append(None if f is not None or not len(near) else round(float(near[:, 1].max()), 1))
     return best
+
+
+def highest(rows, at):
+    """The height of the highest line within TOGETHER of a place, or None where there is none."""
+    low, high = np.searchsorted(rows[:, 0], [at - TOGETHER * HERTZ, at + TOGETHER * HERTZ])
+    return float(rows[low:high, 1].max()) if high > low else None
+
+
+def strongest(places, clock, line_mhz, scans):
+    """An event that is a line of a clock, set beside the strongest line the clock has within NEAR of it, of those there
+    in every scan on the target. `heights` is that line's in each scan and `event` the event's own; `share` is the
+    event's part of it where both are there; `left` is the height the middle share gives the event in each scan off the
+    target. None where the clock has no such line."""
+    step, on = clock["step_mhz"], [i for i, f in enumerate(places) if f is not None]
+    spots = {round(m * step + k * b, 6) for b in (0, *clock["beside_mhz"]) for k in range(-3, 4)
+             for m in range(int((line_mhz - 2 * NEAR) / step), int((line_mhz + 2 * NEAR) / step) + 2)}
+    best = None
+    for spot in sorted(spots):
+        if not 1e-3 < abs(spot - line_mhz) <= NEAR:
+            continue
+        got = [highest(rows, spot * (1 + p * 1e-6)) for rows, p in zip(scans, clock["ppm"])]
+        if all(got[i] is not None for i in on) and (best is None or sum(got[i] for i in on) > best[0]):
+            best = (sum(got[i] for i in on), spot, got)
+    if best is None:
+        return None
+    _, spot, high = best
+    own = [None if f is None else highest(rows, f) for f, rows in zip(places, scans)]
+    share = [None if a is None or b is None else a / b for a, b in zip(own, high)]
+    known = [s for s in share if s is not None]
+    left = [None if i in on or h is None or not known else round(float(np.median(known)) * h, 1)
+            for i, h in enumerate(high)]
+    return {"line_mhz": spot, "heights": [None if h is None else round(h, 1) for h in high],
+            "event": [None if h is None else round(h, 1) for h in own],
+            "share": [None if s is None else round(s, 4) for s in share], "left": left,
+            "struck_from": round(judge.FAINT, 1)}
 
 
 def session(scans):
@@ -264,7 +311,10 @@ def main(argv):
         if len(event) != len(on):
             raise SystemExit(f"--event wants a place for each of the {len(on)} scans on the target")
         places = [event[on.index(i)] if i in on else None for i in range(len(heads))]
-        got["event"] = {"places_mhz": event, "clock": named(places, scans, got["clocks"])}
+        is_one = named(places, scans, got["clocks"])
+        got["event"] = {"places_mhz": event, "clock": is_one}
+        if is_one:
+            got["event"]["strongest"] = strongest(places, got["clocks"][is_one["number"]], is_one["line_mhz"], scans)
     print(json.dumps(got, indent=1))
     return 0
 

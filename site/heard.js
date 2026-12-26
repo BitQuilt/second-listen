@@ -141,16 +141,17 @@
     );
     key.append(none);
 
+    const listed = d.deaf_rows.every((r) => r.bands.length);
     document.getElementById('deaf-words').textContent =
       `In ${d.deaf} of the ${d.slices.length} slices neither of the two strongest slow lines came back. ` +
       'A signal of that strength could be there and this search would not know. ' +
-      'Our own transmitters fill most of them.';
+      `${listed ? 'Each lies' : 'Most lie'} in a band our own transmitters use.`;
     const deaf = document.getElementById('deaf');
     for (const r of d.deaf_rows) {
       const tr = el('tr');
       tr.append(
-        el('td', `${r.high_mhz.toFixed(0)} to ${r.low_mhz.toFixed(0)} MHz`),
-        el('td', r.from === r.to ? r.from : `${r.from} to ${r.to}`),
+        el('td', `${r.high_mhz.toFixed(0)} to ${r.low_mhz.toFixed(0)}`, 'run'),
+        el('td', r.from === r.to ? r.from : `${r.from} to ${r.to}`, 'run'),
         el('td', r.bands.length ? r.bands.join('; ') : 'no transmitter on our list'),
       );
       deaf.append(tr);

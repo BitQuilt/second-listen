@@ -127,6 +127,7 @@ button { font: inherit; color: inherit; }
 .key .s0, .key .s1, .key .s2 { background: var(--s2); } .key .s3 { background: var(--s3); }
 .key .s4 { background: var(--s4); } .key .s5 { background: var(--s5); }
 .key .none { background: var(--wash); outline: 1px solid var(--rule); }
+.plain .run { white-space: nowrap; }
 .planted { margin: 22px 0 0; }
 .planted h3 { font-size: 1.05rem; margin: 0 0 6px; }
 .planted p { max-width: 78ch; margin: 0 0 10px; }

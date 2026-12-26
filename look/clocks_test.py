@@ -7,12 +7,14 @@ rest from scan to scan as moved, and three devices:
     first    12.5 MHz steps, 9 parts in a million low, moving 0.04 from scan to scan, on 40 multiples: strong, each of
              its lines with a skirt, peaks a tenth as high as the line out to the reach of the fastest drift
     second   62.5 MHz steps, 4 parts high and moving the other way, on 10 multiples, with lines 1.5625 MHz to each side
-             of six of them, which the first would hide if its lines were not taken away
+             of six of them, which the first would hide if its lines were not taken away. At 1375 MHz it is strong, four
+             times stronger in the scans on the target than off it, and one line beside is a hundredth of it throughout
     still    10 MHz steps with no error, on 30 multiples, as what keeps the observatory's own time does
 Held to: the three are found and nothing else, each at its step, its error within 0.005 of what was made in every scan;
 the skirt is no clock; the second is known by its lines 1.5625 MHz beside; an event on one of those lines is named, with
-the faint line found again off the target; one 200 Hz away is not, nor one that starts on the clock's place and does not
-move with it; and lines at random alone give no clock. It prints one line of JSON and ends with 0 where all of it holds.
+the faint line found again off the target, and is set beside the line at 1375 MHz as a hundredth of it, which leaves the
+height it has off the target; one 200 Hz away is not named, nor one that starts on the clock's place and does not move
+with it; and lines at random alone give no clock. It prints one line of JSON and ends with 0 where all of it holds.
 """
 import json
 import os
@@ -45,7 +47,8 @@ def made(dice, with_clocks=True):
                 at = m * first["step"] * (1 + first["ppm"][i] * 1e-6)
                 rows.append([[at, 900.0]] + [[at + k * 9 * CHANNEL, 90.0] for k in range(-9, 10) if k])
             for m in range(18, 28):
-                rows.append([[m * second["step"] * (1 + second["ppm"][i] * 1e-6), 30.0]])
+                high = 30.0 if m != 22 else 500.0 if i % 2 else 2000.0
+                rows.append([[m * second["step"] * (1 + second["ppm"][i] * 1e-6), high]])
             for m in range(19, 25):
                 for side in (-1.5625, 1.5625):
                     high = 5.0 if (m, side) == (22, -1.5625) and i % 2 else 20.0  # one faint in the scans off
@@ -86,12 +89,16 @@ def main():
     said["event"] = is_one
     said["named"] = bool(is_one) and is_one["step_mhz"] == 62.5 and is_one["line_mhz"] == line
     said["there_off_the_target"] = bool(is_one) and [o for o in is_one["others"][1::2]] == [5.0, 5.0, 5.0]
+    most = clocks.strongest(on, found[is_one["number"]], line, scans) if is_one else None
+    said["strongest"] = most
+    said["a_hundredth_of_the_strongest"] = (bool(most) and most["line_mhz"] == 1375.0
+                                            and most["share"] == [0.01, None] * 3 and most["left"] == [None, 5.0] * 3)
     aside = [None if f is None else f + 200e-6 for f in on]
     stays = [None if f is None else on[0] for f in on]
     said["one_beside_is_not"] = clocks.named(aside, scans, found) is None
     said["one_that_stays_is_not"] = clocks.named(stays, scans, found) is None
     said["none_in_lines_at_random"] = clocks.session(clocks.lines(made(dice, with_clocks=False))) == []
-    said["passed"] = all(v for k, v in said.items() if k not in ("found", "event"))
+    said["passed"] = all(v for k, v in said.items() if k not in ("found", "event", "strongest"))
     print(json.dumps(said))
     return 0 if said["passed"] else 1
 
